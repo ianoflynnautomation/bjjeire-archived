@@ -25,7 +25,7 @@ public class GetAllGymsControllerTests(ApiTestFixture fixture, ITestOutputHelper
     [Fact]
     public async Task GetAllGyms_AnonymousAccess_ShouldReturn200Async()
     {
-        // Arrange — deliberately no auth token
+        // Arrange
         HttpClient.DefaultRequestHeaders.Authorization = null;
 
         // Act
