@@ -23,7 +23,7 @@ public class GetAllStoreControllerTests(ApiTestFixture fixture, ITestOutputHelpe
     [Fact]
     public async Task GetAllStores_AnonymousAccess_ShouldReturn200Async()
     {
-        // Arrange — deliberately no auth token
+        // Arrange
         HttpClient.DefaultRequestHeaders.Authorization = null;
 
         // Act
