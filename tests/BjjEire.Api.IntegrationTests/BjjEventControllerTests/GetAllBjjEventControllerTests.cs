@@ -24,7 +24,7 @@ public class GetAllBjjEventControllerTests(ApiTestFixture fixture, ITestOutputHe
     [Fact]
     public async Task GetAllBjjEvents_WhenNoEventsExist_ShouldReturnOkAndEmptyListAsync()
     {
-        // Arrange
+        // Arrange & Act
         HttpResponseMessage response = await HttpClient.GetAsync(ApiRoutes.BjjEvents);
 
         // Assert

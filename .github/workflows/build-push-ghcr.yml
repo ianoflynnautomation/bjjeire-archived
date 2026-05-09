@@ -55,6 +55,12 @@ jobs:
               - '*.sln'
             frontend:
               - 'src/bjjeire-app/**'
+      - name: Summarize detected changes
+        shell: bash
+        env:
+          API_CHANGED: ${{ steps.filter.outputs.api }}
+          FRONTEND_CHANGED: ${{ steps.filter.outputs.frontend }}
+        run: echo "::notice title=Path filter::api=${API_CHANGED} frontend=${FRONTEND_CHANGED}"
 
   build-push-api:
     name: Build & Push API Image
@@ -122,6 +128,25 @@ jobs:
           subject-name: ${{ env.API_IMAGE }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
+
+      - name: Write API image summary
+        if: always() && steps.build.outputs.digest
+        shell: bash
+        env:
+          IMAGE: ${{ env.API_IMAGE }}
+          TAG: ${{ steps.meta.outputs.version }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          echo "::notice title=API image::${IMAGE}:${TAG} digest=${DIGEST}"
+          {
+            echo "### API image"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Image | \`${IMAGE}\` |"
+            echo "| Tag | \`${TAG}\` |"
+            echo "| Digest | \`${DIGEST}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # D (commented until cosign is set up): Keyless OIDC image signing with cosign.
       # Publishes a signature to the registry using the ambient GitHub OIDC token —
@@ -214,6 +239,25 @@ jobs:
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 
+      - name: Write Frontend image summary
+        if: always() && steps.build.outputs.digest
+        shell: bash
+        env:
+          IMAGE: ${{ env.FRONTEND_IMAGE }}
+          TAG: ${{ steps.meta.outputs.version }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          echo "::notice title=Frontend image::${IMAGE}:${TAG} digest=${DIGEST}"
+          {
+            echo "### Frontend image"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Image | \`${IMAGE}\` |"
+            echo "| Tag | \`${TAG}\` |"
+            echo "| Digest | \`${DIGEST}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # D (commented until cosign is set up): Keyless OIDC image signing with cosign.
       #
       # - name: Install cosign
@@ -247,14 +291,19 @@ jobs:
     steps:
       - name: Resolve image reference
         id: ref
+        shell: bash
+        env:
+          COMPONENT: ${{ matrix.component }}
+          IMAGE: ${{ matrix.image }}
+          DIGEST: ${{ matrix.component == 'api' && needs.build-push-api.outputs.image_digest || needs.build-push-frontend.outputs.image_digest }}
         run: |
-          DIGEST="${{ matrix.component == 'api' && needs.build-push-api.outputs.image_digest || needs.build-push-frontend.outputs.image_digest }}"
           if [ -z "$DIGEST" ]; then
-            echo "No digest available for ${{ matrix.component }} — skipping scan"
+            echo "::warning title=Trivy scan skipped::No digest available for ${COMPONENT} (upstream build skipped or failed)"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "image_ref=${{ matrix.image }}@${DIGEST}" >> "$GITHUB_OUTPUT"
+            echo "image_ref=${IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
             echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Trivy scan target::${IMAGE}@${DIGEST}"
           fi
 
       - name: Login to ghcr.io
@@ -282,3 +331,17 @@ jobs:
         with:
           sarif_file: trivy-${{ matrix.component }}.sarif
           category: trivy-${{ matrix.component }}
+
+      - name: Write scan summary
+        if: always() && steps.ref.outputs.skip != 'true'
+        shell: bash
+        env:
+          COMPONENT: ${{ matrix.component }}
+          IMAGE_REF: ${{ steps.ref.outputs.image_ref }}
+        run: |
+          {
+            echo "### Trivy scan — ${COMPONENT}"
+            echo ""
+            echo "- Image: \`${IMAGE_REF}\`"
+            echo "- Findings uploaded to **Security → Code scanning → trivy-${COMPONENT}**"
+          } >> "$GITHUB_STEP_SUMMARY"
