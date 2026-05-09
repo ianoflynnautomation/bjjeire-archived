@@ -31,59 +31,140 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Delete all artifacts
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh api repos/${{ github.repository }}/actions/artifacts --paginate \
-            | jq '.artifacts[].id' \
-            | xargs -r -I{} gh api --method DELETE \
-                repos/${{ github.repository }}/actions/artifacts/{}
-          echo "Artifact cleanup complete."
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        with:
+          script: |
+            core.startGroup("List artifacts");
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              { owner: context.repo.owner, repo: context.repo.repo, per_page: 100 },
+            );
+            core.info(`Found ${artifacts.length} artifact(s)`);
+            core.endGroup();
+
+            let deleted = 0;
+            let failed = 0;
+            core.startGroup("Delete artifacts");
+            for (const a of artifacts) {
+              try {
+                await github.rest.actions.deleteArtifact({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  artifact_id: a.id,
+                });
+                deleted++;
+              } catch (err) {
+                failed++;
+                core.warning(`Failed to delete artifact ${a.id} (${a.name}): ${err.message}`);
+              }
+            }
+            core.endGroup();
+
+            core.notice(`Deleted ${deleted} artifact(s); ${failed} failure(s)`, {
+              title: "Artifact cleanup",
+            });
+            core.exportVariable("ARTIFACTS_DELETED", String(deleted));
+            core.exportVariable("ARTIFACTS_FAILED", String(failed));
 
       - name: Delete all caches
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh api repos/${{ github.repository }}/actions/caches --paginate \
-            | jq '.actions_caches[].id' \
-            | xargs -r -I{} gh api --method DELETE \
-                repos/${{ github.repository }}/actions/caches/{}
-          echo "Cache cleanup complete."
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        with:
+          script: |
+            core.startGroup("List caches");
+            const caches = await github.paginate(
+              github.rest.actions.getActionsCacheList,
+              { owner: context.repo.owner, repo: context.repo.repo, per_page: 100 },
+            );
+            core.info(`Found ${caches.length} cache(s)`);
+            core.endGroup();
+
+            let deleted = 0;
+            let failed = 0;
+            core.startGroup("Delete caches");
+            for (const c of caches) {
+              try {
+                await github.rest.actions.deleteActionsCacheById({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  cache_id: c.id,
+                });
+                deleted++;
+              } catch (err) {
+                failed++;
+                core.warning(`Failed to delete cache ${c.id} (${c.key}): ${err.message}`);
+              }
+            }
+            core.endGroup();
+
+            core.notice(`Deleted ${deleted} cache(s); ${failed} failure(s)`, {
+              title: "Cache cleanup",
+            });
+            core.exportVariable("CACHES_DELETED", String(deleted));
+            core.exportVariable("CACHES_FAILED", String(failed));
 
       - name: Delete workflow runs older than ${{ env.RETENTION_DAYS }} days
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          CUTOFF=$(date -d "${RETENTION_DAYS} days ago" --utc +%Y-%m-%dT%H:%M:%SZ)
-          echo "Cutoff date: $CUTOFF"
-          echo "Dry run: ${DRY_RUN}"
+          RETENTION_DAYS: ${{ env.RETENTION_DAYS }}
+          DRY_RUN: ${{ env.DRY_RUN }}
+        with:
+          script: |
+            const retentionDays = parseInt(process.env.RETENTION_DAYS, 10);
+            const dryRun = process.env.DRY_RUN === "true";
+            const cutoff = new Date(Date.now() - retentionDays * 86400 * 1000);
+            core.info(`Cutoff: ${cutoff.toISOString()} (${retentionDays} day(s) ago)`);
+            core.info(`Dry run: ${dryRun}`);
 
-          # Collect IDs of completed non-main runs older than the cutoff
-          # Main branch runs are kept permanently as a deployment audit trail
-          mapfile -t RUN_IDS < <(
-            gh api repos/${{ github.repository }}/actions/runs --paginate \
-              | jq --arg cutoff "$CUTOFF" \
-                  '.workflow_runs[]
-                   | select(
-                       .status == "completed"
-                       and .created_at < $cutoff
-                       and .head_branch != "main"
-                     )
-                   | .id'
-          )
+            core.startGroup("List candidate runs");
+            const all = await github.paginate(
+              github.rest.actions.listWorkflowRunsForRepo,
+              { owner: context.repo.owner, repo: context.repo.repo, per_page: 100, status: "completed" },
+            );
+            // Keep main-branch runs as deployment audit trail
+            const candidates = all.filter(
+              (r) => r.head_branch !== "main" && new Date(r.created_at) < cutoff,
+            );
+            core.info(`Total completed runs: ${all.length}`);
+            core.info(`Eligible for deletion: ${candidates.length}`);
+            core.endGroup();
 
-          echo "Found ${#RUN_IDS[@]} completed non-main run(s) to delete."
+            let deleted = 0;
+            let failed = 0;
+            if (dryRun) {
+              core.startGroup("Dry-run — runs that would be deleted");
+              for (const r of candidates) {
+                core.info(`#${r.id}  ${r.name}  branch=${r.head_branch}  created=${r.created_at}`);
+              }
+              core.endGroup();
+            } else {
+              core.startGroup("Delete runs");
+              for (const r of candidates) {
+                try {
+                  await github.rest.actions.deleteWorkflowRun({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    run_id: r.id,
+                  });
+                  deleted++;
+                } catch (err) {
+                  failed++;
+                  core.warning(`Failed to delete run ${r.id}: ${err.message}`);
+                }
+              }
+              core.endGroup();
+            }
 
-          if [[ "${DRY_RUN}" == "true" ]]; then
-            echo "Dry run — the following run IDs would be deleted:"
-            printf '%s\n' "${RUN_IDS[@]}"
-          else
-            DELETED=0
-            for id in "${RUN_IDS[@]}"; do
-              if gh api --method DELETE \
-                  repos/${{ github.repository }}/actions/runs/"$id"; then
-                DELETED=$((DELETED + 1))
-              fi
-            done
-            echo "Deleted ${DELETED} workflow run(s)."
-          fi
+            const action = dryRun ? "would delete" : "deleted";
+            core.notice(`Workflow-run cleanup: ${action} ${dryRun ? candidates.length : deleted}; ${failed} failure(s)`, {
+              title: "Workflow-run cleanup",
+            });
+
+            await core.summary
+              .addHeading("Cleanup summary", 3)
+              .addTable([
+                [{ data: "Resource", header: true }, { data: "Outcome", header: true }],
+                ["Artifacts", `${process.env.ARTIFACTS_DELETED ?? "?"} deleted, ${process.env.ARTIFACTS_FAILED ?? "?"} failed`],
+                ["Caches", `${process.env.CACHES_DELETED ?? "?"} deleted, ${process.env.CACHES_FAILED ?? "?"} failed`],
+                ["Workflow runs", `${dryRun ? candidates.length + " (dry-run)" : deleted + " deleted"}, ${failed} failed`],
+              ])
+              .write();

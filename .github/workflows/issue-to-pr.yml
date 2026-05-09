@@ -36,7 +36,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p src/BjjEire.Seeder/data/gyms
+          echo "::group::issue-to-gym.mjs"
           node .github/scripts/issue-to-gym.mjs
+          echo "::endgroup::"
+          echo "::notice title=Gym JSON::Generated from issue #${ISSUE_NUMBER}"
 
       - name: Create pull request
         id: cpr
@@ -66,18 +69,47 @@ jobs:
             type:gym
             community-submission
 
-      - name: Comment on issue with PR link
+      - name: Comment on issue with PR link (idempotent)
         if: steps.cpr.outputs.pull-request-url
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        env:
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
         with:
           script: |
-            const url = "${{ steps.cpr.outputs.pull-request-url }}";
-            github.rest.issues.createComment({
+            const marker = "<!-- bjjeire-bot:issue-to-pr -->";
+            const url = process.env.PR_URL;
+            const body = `${marker}\nThanks! A draft pull request has been opened: ${url}\n\nA maintainer will review and merge once everything checks out.`;
+
+            const existing = await github.paginate(github.rest.issues.listComments, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `Thanks! A draft pull request has been opened: ${url}\n\nA maintainer will review and merge once everything checks out.`
+              per_page: 100,
             });
+            const sticky = existing.find((c) => c.body && c.body.includes(marker));
+
+            if (sticky) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: sticky.id,
+                body,
+              });
+              core.notice(`Updated existing comment on issue #${context.issue.number}`, { title: "Issue → PR" });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+              core.notice(`Posted PR link comment on issue #${context.issue.number}`, { title: "Issue → PR" });
+            }
+
+            await core.summary
+              .addHeading("Issue → PR", 3)
+              .addRaw(`Issue #${context.issue.number} → PR ${url}`)
+              .write();
 
   event-from-issue:
     if: github.event.label.name == 'approved:event'
@@ -102,7 +134,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p src/BjjEire.Seeder/data/bjj-events
+          echo "::group::issue-to-event.mjs"
           node .github/scripts/issue-to-event.mjs
+          echo "::endgroup::"
+          echo "::notice title=Event JSON::Generated from issue #${ISSUE_NUMBER}"
 
       - name: Create pull request
         id: cpr
@@ -130,15 +165,44 @@ jobs:
             type:event
             community-submission
 
-      - name: Comment on issue with PR link
+      - name: Comment on issue with PR link (idempotent)
         if: steps.cpr.outputs.pull-request-url
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        env:
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
         with:
           script: |
-            const url = "${{ steps.cpr.outputs.pull-request-url }}";
-            github.rest.issues.createComment({
+            const marker = "<!-- bjjeire-bot:issue-to-pr -->";
+            const url = process.env.PR_URL;
+            const body = `${marker}\nThanks! A draft pull request has been opened: ${url}`;
+
+            const existing = await github.paginate(github.rest.issues.listComments, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `Thanks! A draft pull request has been opened: ${url}`
+              per_page: 100,
             });
+            const sticky = existing.find((c) => c.body && c.body.includes(marker));
+
+            if (sticky) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: sticky.id,
+                body,
+              });
+              core.notice(`Updated existing comment on issue #${context.issue.number}`, { title: "Issue → PR" });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+              core.notice(`Posted PR link comment on issue #${context.issue.number}`, { title: "Issue → PR" });
+            }
+
+            await core.summary
+              .addHeading("Issue → PR", 3)
+              .addRaw(`Issue #${context.issue.number} → PR ${url}`)
+              .write();

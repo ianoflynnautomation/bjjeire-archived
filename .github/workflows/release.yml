@@ -279,10 +279,49 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Purge index.html from Cloudflare edge
-        run: |
-          curl -s -X POST \
-            "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" \
-            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
-            -H "Content-Type: application/json" \
-            --data '{"files":["https://bjjeire.com/","https://bjjeire.com/index.html","https://www.bjjeire.com/","https://www.bjjeire.com/index.html"]}' \
-            | jq '.success'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        env:
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        with:
+          script: |
+            const { CLOUDFLARE_ZONE_ID, CLOUDFLARE_API_TOKEN } = process.env;
+            core.setSecret(CLOUDFLARE_API_TOKEN);
+            const files = [
+              "https://bjjeire.com/",
+              "https://bjjeire.com/index.html",
+              "https://www.bjjeire.com/",
+              "https://www.bjjeire.com/index.html",
+            ];
+            core.startGroup("Cloudflare purge request");
+            core.info(`Zone: ${CLOUDFLARE_ZONE_ID}`);
+            core.info(`Files: ${files.join(", ")}`);
+            const res = await fetch(
+              `https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ files }),
+              },
+            );
+            const body = await res.json();
+            core.endGroup();
+            if (!res.ok || body.success !== true) {
+              core.error(
+                `Cloudflare purge failed (HTTP ${res.status}): ${JSON.stringify(body.errors ?? body)}`,
+                { title: "Cloudflare purge" },
+              );
+              core.setFailed("Cloudflare cache purge failed");
+              return;
+            }
+            core.notice(`Purged ${files.length} URL(s) from Cloudflare`, {
+              title: "Cloudflare purge",
+            });
+            await core.summary
+              .addHeading("Cloudflare cache purge", 3)
+              .addRaw(`Zone \`${CLOUDFLARE_ZONE_ID}\` — ${files.length} URL(s) purged.`)
+              .addList(files)
+              .write();

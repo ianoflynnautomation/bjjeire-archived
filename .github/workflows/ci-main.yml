@@ -54,6 +54,21 @@ jobs:
               - 'Directory.*.props'
             frontend:
               - 'src/bjjeire-app/**'
+      - name: Summarize detected changes
+        shell: bash
+        env:
+          API_CHANGED: ${{ steps.filter.outputs.api }}
+          FRONTEND_CHANGED: ${{ steps.filter.outputs.frontend }}
+        run: |
+          {
+            echo "### Detected changes"
+            echo ""
+            echo "| Layer | Changed |"
+            echo "| --- | --- |"
+            echo "| api | ${API_CHANGED} |"
+            echo "| frontend | ${FRONTEND_CHANGED} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Path filter::api=${API_CHANGED} frontend=${FRONTEND_CHANGED}"
 
   smoke_tests:
     name: Smoke Tests (Docker Compose)
@@ -74,6 +89,131 @@ jobs:
       test_tags: "@smoke|@contract"
       playwright_projects: '["api","chromium-desktop"]'
     secrets: inherit
+
+  publish_contracts_ghcr:
+    name: Publish Contracts to GHCR
+    runs-on: ubuntu-latest
+    needs: [detect-changes, smoke_tests]
+    if: |
+      always() &&
+      needs.smoke_tests.result == 'success' &&
+      (needs.detect-changes.outputs.api == 'true' || needs.detect-changes.outputs.frontend == 'true' || startsWith(github.ref, 'refs/tags/'))
+    timeout-minutes: 20
+    env:
+      HUSKY: "0"
+      OPENAPI_ARTIFACT_PATH: artifacts/contracts/openapi-v1.json
+      PACT_ARTIFACT_PATH: artifacts/contracts/BjjEireWeb-BjjEireApi.json
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: ./.github/actions/setup-dotnet
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.REACT_APP_PATH }}/package-lock.json
+      - uses: oras-project/setup-oras@v1
+      - name: Compute GHCR contract package names
+        id: ghcr_names
+        shell: bash
+        env:
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          owner="$(echo "${REPO_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          openapi="ghcr.io/${owner}/bjjeire-openapi-contract"
+          pact="ghcr.io/${owner}/bjjeire-web-pacts"
+          {
+            echo "OPENAPI_IMAGE=${openapi}"
+            echo "PACT_IMAGE=${pact}"
+          } >> "$GITHUB_ENV"
+          {
+            echo "openapi_image=${openapi}"
+            echo "pact_image=${pact}"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice title=GHCR targets::openapi=${openapi} pact=${pact}"
+      - name: Generate OpenAPI contract
+        shell: bash
+        run: |
+          mkdir -p "$(dirname "$OPENAPI_ARTIFACT_PATH")"
+          echo "::group::dotnet test (OpenApi contract generation)"
+          dotnet test tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj \
+            --configuration ${{ env.CONFIGURATION }} \
+            --filter "Feature=OpenApi&FullyQualifiedName~OpenApiDocument_ShouldBeAvailableInTestHostAndDescribePublicApiContractsAsync"
+          echo "::endgroup::"
+          if ! test -s "$OPENAPI_ARTIFACT_PATH"; then
+            echo "::error title=OpenAPI contract::Artifact not generated at $OPENAPI_ARTIFACT_PATH"
+            exit 1
+          fi
+          echo "::notice title=OpenAPI contract::Generated $(wc -c < "$OPENAPI_ARTIFACT_PATH") bytes"
+      - name: Generate frontend Pact contract
+        shell: bash
+        working-directory: ${{ env.REACT_APP_PATH }}
+        run: |
+          echo "::group::npm ci"
+          npm ci
+          echo "::endgroup::"
+          echo "::group::npm run test:pact"
+          npm run test:pact
+          echo "::endgroup::"
+          if ! test -s pacts/BjjEireWeb-BjjEireApi.json; then
+            echo "::error title=Pact contract::pacts/BjjEireWeb-BjjEireApi.json was not generated"
+            exit 1
+          fi
+          mkdir -p "${GITHUB_WORKSPACE}/$(dirname "$PACT_ARTIFACT_PATH")"
+          cp pacts/BjjEireWeb-BjjEireApi.json "${GITHUB_WORKSPACE}/${PACT_ARTIFACT_PATH}"
+          echo "::notice title=Pact contract::Generated $(wc -c < pacts/BjjEireWeb-BjjEireApi.json) bytes"
+      - name: Login to GHCR with ORAS
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          echo "::add-mask::${GHCR_TOKEN}"
+          echo "::group::oras login ghcr.io"
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GHCR_USER" --password-stdin
+          echo "::endgroup::"
+      - name: Publish OpenAPI contract to GHCR
+        id: push_openapi
+        shell: bash
+        run: |
+          echo "::group::oras push (openapi)"
+          for tag in "$GITHUB_SHA" main latest; do
+            oras push "${OPENAPI_IMAGE}:${tag}" \
+              --artifact-type application/vnd.bjjeire.openapi.v1 \
+              "$OPENAPI_ARTIFACT_PATH:application/vnd.oai.openapi+json"
+          done
+          echo "::endgroup::"
+          echo "::notice title=OpenAPI published::${OPENAPI_IMAGE} tags=sha,main,latest"
+      - name: Publish Pact contract to GHCR
+        id: push_pact
+        shell: bash
+        run: |
+          echo "::group::oras push (pact)"
+          for tag in "$GITHUB_SHA" main latest; do
+            oras push "${PACT_IMAGE}:${tag}" \
+              --artifact-type application/vnd.pact.consumer-contract \
+              "$PACT_ARTIFACT_PATH:application/vnd.pact.consumer-contract+json"
+          done
+          echo "::endgroup::"
+          echo "::notice title=Pact published::${PACT_IMAGE} tags=sha,main,latest"
+      - name: Write contracts summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Published contracts"
+            echo ""
+            echo "| Contract | Image | Tags |"
+            echo "| --- | --- | --- |"
+            echo "| OpenAPI | \`${OPENAPI_IMAGE}\` | \`${GITHUB_SHA}\`, \`main\`, \`latest\` |"
+            echo "| Pact (web → api) | \`${PACT_IMAGE}\` | \`${GITHUB_SHA}\`, \`main\`, \`latest\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload contract artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: published-contracts
+          path: artifacts/contracts/
+          if-no-files-found: error
+          retention-days: 30
 
   build_push:
     name: Build & Push Images
