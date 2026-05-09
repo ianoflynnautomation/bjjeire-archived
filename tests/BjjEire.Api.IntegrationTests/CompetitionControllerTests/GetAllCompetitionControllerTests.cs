@@ -23,7 +23,7 @@ public class GetAllCompetitionControllerTests(ApiTestFixture fixture, ITestOutpu
     [Fact]
     public async Task GetAllCompetitions_AnonymousAccess_ShouldReturn200Async()
     {
-        // Arrange — deliberately no auth token
+        // Arrange
         HttpClient.DefaultRequestHeaders.Authorization = null;
 
         // Act
