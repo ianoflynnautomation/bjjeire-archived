@@ -3,8 +3,11 @@ import { render, type RenderResult } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
-import { FeatureFlagProvider } from '@/features/feature-flags'
-import type { FeatureFlagsMap } from '@/features/feature-flags'
+import {
+  FeatureFlagProvider,
+  resolveFlags,
+  type FeatureFlagsMap,
+} from '@/features/feature-flags'
 
 interface RenderWithProvidersOptions {
   initialRoutes?: string[]
@@ -27,14 +30,19 @@ export function createTestQueryClient(): QueryClient {
   })
 }
 
+function buildFlags(overrides?: Partial<FeatureFlagsMap>): FeatureFlagsMap {
+  return resolveFlags(overrides ? [overrides] : [])
+}
+
 export function makeFeatureFlagWrapper(
-  flags?: Partial<FeatureFlagsMap>
+  overrides?: Partial<FeatureFlagsMap>
 ): ({ children }: { children: ReactNode }) => ReactElement {
   const queryClient = createTestQueryClient()
+  const flags = buildFlags(overrides)
   return function Wrapper({ children }: { children: ReactNode }): ReactElement {
     return (
       <QueryClientProvider client={queryClient}>
-        <FeatureFlagProvider overrides={flags}>
+        <FeatureFlagProvider flags={flags}>
           <MemoryRouter>{children}</MemoryRouter>
         </FeatureFlagProvider>
       </QueryClientProvider>
@@ -65,9 +73,10 @@ function Providers({
   featureFlags?: Partial<FeatureFlagsMap>
 }>): ReactElement {
   const queryClient = createTestQueryClient()
+  const flags = buildFlags(featureFlags)
   return (
     <QueryClientProvider client={queryClient}>
-      <FeatureFlagProvider overrides={featureFlags}>
+      <FeatureFlagProvider flags={flags}>
         <MemoryRouter initialEntries={initialRoutes}>{children}</MemoryRouter>
       </FeatureFlagProvider>
     </QueryClientProvider>

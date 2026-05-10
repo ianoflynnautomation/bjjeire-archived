@@ -1,118 +1,84 @@
 import { http, HttpResponse } from 'msw'
-import {
-  renderHook,
-  waitFor,
-  type RenderHookResult,
-} from '@testing-library/react'
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
-import { useContext } from 'react'
-import { FeatureFlagContext } from '../context/feature-flag-context'
-import { DEFAULT_FLAGS } from '../types'
-import type { FeatureFlagsMap } from '../types'
 import { API_ROUTES } from '@/config/api-routes'
 import { server } from '@/testing/msw/server'
-import { makeFeatureFlagWrapper } from '@/testing/render-utils'
+import { DEFAULT_FLAGS } from '../definitions'
+import {
+  loadFeatureFlags,
+  resolveFlags,
+  TEST_OVERRIDES_GLOBAL,
+} from '../resolve'
 
 const API = `http://localhost${API_ROUTES.featureFlags}`
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+  server.resetHandlers()
+  delete (globalThis as Record<string, unknown>)[TEST_OVERRIDES_GLOBAL]
+})
 
-function renderProvider(
-  overrides?: Parameters<typeof makeFeatureFlagWrapper>[0]
-): RenderHookResult<FeatureFlagsMap, unknown> {
-  return renderHook(() => useContext(FeatureFlagContext), {
-    wrapper: makeFeatureFlagWrapper(overrides),
-  })
-}
-
-describe('FeatureFlagProvider (integration)', () => {
-  it('uses DEFAULT_FLAGS before the API resolves', () => {
-    server.use(http.get(API, () => new Promise(() => {})))
-
-    const { result } = renderProvider()
-
-    expect(result.current).toEqual(DEFAULT_FLAGS)
+describe('resolveFlags (pure)', () => {
+  it('returns DEFAULT_FLAGS when no layers are supplied', () => {
+    expect(resolveFlags([])).toEqual(DEFAULT_FLAGS)
   })
 
-  it('merges API response into context once the fetch resolves', async () => {
+  it('applies layers in precedence order — later layers override earlier', () => {
+    const result = resolveFlags([
+      { Gyms: true, Stores: true },
+      { Stores: false },
+    ])
+    expect(result.Gyms).toBe(true)
+    expect(result.Stores).toBe(false)
+  })
+
+  it('preserves DEFAULT_FLAGS for keys absent from every layer', () => {
+    const result = resolveFlags([{ Gyms: true }])
+    expect(result.BjjEvents).toBe(DEFAULT_FLAGS.BjjEvents)
+    expect(result.Competitions).toBe(DEFAULT_FLAGS.Competitions)
+  })
+})
+
+describe('loadFeatureFlags (boot loader)', () => {
+  it('merges API response into DEFAULT_FLAGS', async () => {
     server.use(
       http.get(API, () => HttpResponse.json({ BjjEvents: true, Gyms: true }))
     )
-
-    const { result } = renderProvider()
-
-    await waitFor(() => {
-      expect(result.current.BjjEvents).toBe(true)
-    })
-    expect(result.current.Gyms).toBe(true)
-  })
-
-  it('keeps DEFAULT_FLAGS when the API returns flags disabled', async () => {
-    let called = 0
-    server.use(
-      http.get(API, () => {
-        called++
-        return HttpResponse.json({ BjjEvents: false, Gyms: false })
-      })
-    )
-
-    const { result } = renderProvider()
-
-    await waitFor(() => expect(called).toBe(1))
-    expect(result.current).toEqual(DEFAULT_FLAGS)
+    const flags = await loadFeatureFlags()
+    expect(flags.BjjEvents).toBe(true)
+    expect(flags.Gyms).toBe(true)
+    expect(flags.Stores).toBe(DEFAULT_FLAGS.Stores)
   })
 
   it('falls back to DEFAULT_FLAGS when the API request fails', async () => {
-    let called = 0
-    server.use(
-      http.get(API, () => {
-        called++
-        return HttpResponse.json(null, { status: 500 })
-      })
-    )
-
-    const { result } = renderProvider()
-
-    await waitFor(() => expect(called).toBe(1))
-    expect(result.current).toEqual(DEFAULT_FLAGS)
+    server.use(http.get(API, () => HttpResponse.json(null, { status: 500 })))
+    const flags = await loadFeatureFlags()
+    expect(flags).toEqual(DEFAULT_FLAGS)
   })
 
-  it('does not call the API when overrides are provided', async () => {
-    let called = 0
-    server.use(
-      http.get(API, () => {
-        called++
-        return HttpResponse.json({ BjjEvents: true })
-      })
-    )
-
-    const { result } = renderProvider({ BjjEvents: true })
-
-    await new Promise(r => setTimeout(r, 10))
-    expect(called).toBe(0)
-    expect(result.current.BjjEvents).toBe(true)
+  it('lets the test override global win over API + defaults', async () => {
+    server.use(http.get(API, () => HttpResponse.json({ Gyms: false })))
+    ;(globalThis as Record<string, unknown>)[TEST_OVERRIDES_GLOBAL] = {
+      Gyms: true,
+      Stores: true,
+    }
+    const flags = await loadFeatureFlags()
+    expect(flags.Gyms).toBe(true)
+    expect(flags.Stores).toBe(true)
   })
 
-  it('merges partial overrides with DEFAULT_FLAGS', () => {
-    const { result } = renderProvider({ BjjEvents: true })
-
-    expect(result.current.BjjEvents).toBe(true)
-    expect(result.current.Gyms).toBe(false)
+  it('drops unknown keys returned by a stale backend', async () => {
+    server.use(
+      http.get(API, () => HttpResponse.json({ Gyms: true, RetiredFlag: true }))
+    )
+    const flags = await loadFeatureFlags()
+    expect(flags.Gyms).toBe(true)
+    expect((flags as Record<string, unknown>).RetiredFlag).toBeUndefined()
   })
 
-  it('requests flags from the correct API endpoint', async () => {
-    let requestedPath: string | null = null
-    server.use(
-      http.get(API, ({ request }) => {
-        requestedPath = new URL(request.url).pathname
-        return HttpResponse.json({ BjjEvents: true, Gyms: true })
-      })
-    )
-
-    renderProvider()
-
-    await waitFor(() => expect(requestedPath).toBe(API_ROUTES.featureFlags))
+  it('coerces non-boolean values from a stale backend to defaults', async () => {
+    server.use(http.get(API, () => HttpResponse.json({ Gyms: 'yes' })))
+    const flags = await loadFeatureFlags()
+    expect(flags.Gyms).toBe(DEFAULT_FLAGS.Gyms)
   })
 })

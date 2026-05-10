@@ -1,35 +1,23 @@
-import { type ReactNode, type JSX, useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { type ReactNode, type JSX } from 'react'
 import { FeatureFlagContext } from './feature-flag-context'
-import { getFeatureFlags } from '../api/get-feature-flags'
-import { DEFAULT_FLAGS } from '../types'
-import type { FeatureFlagsMap } from '../types'
+import type { FeatureFlagsMap } from '../definitions'
 
 interface FeatureFlagProviderProps {
   children: ReactNode
-  overrides?: Partial<FeatureFlagsMap>
+  /**
+   * Resolved flag map. The boot loader (see `resolve.ts`) computes this
+   * once before render in `main.tsx`; the provider is a pure pass-through
+   * to context — no fetching, no race, no useEffect.
+   *
+   * Tests pass an explicit map via `renderWithProviders({ featureFlags })`.
+   */
+  flags: FeatureFlagsMap
 }
 
 export function FeatureFlagProvider({
   children,
-  overrides,
+  flags,
 }: FeatureFlagProviderProps): JSX.Element {
-  const { data } = useQuery({
-    queryKey: ['feature-flags'],
-    queryFn: getFeatureFlags,
-    staleTime: 5 * 60 * 1000,
-    retry: 0,
-    enabled: overrides === undefined,
-  })
-
-  const flags = useMemo<FeatureFlagsMap>(
-    () =>
-      overrides !== undefined
-        ? { ...DEFAULT_FLAGS, ...overrides }
-        : { ...DEFAULT_FLAGS, ...data },
-    [data, overrides]
-  )
-
   return (
     <FeatureFlagContext.Provider value={flags}>
       {children}
