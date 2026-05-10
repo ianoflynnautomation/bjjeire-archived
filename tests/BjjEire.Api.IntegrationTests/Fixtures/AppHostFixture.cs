@@ -26,7 +26,7 @@ public sealed class AppHostFixture : IAsyncLifetime
 
     public HttpClient ApiClient { get; private set; } = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         IDistributedApplicationTestingBuilder appHost = await DistributedApplicationTestingBuilder
             .CreateAsync<AppHost::Projects.BjjEire_Aspire_AppHost>();
@@ -49,12 +49,13 @@ public sealed class AppHostFixture : IAsyncLifetime
         ApiClient = _app.CreateHttpClient("api");
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         ApiClient?.Dispose();
         if (_app is not null)
         {
             await _app.DisposeAsync();
         }
+        GC.SuppressFinalize(this);
     }
 }

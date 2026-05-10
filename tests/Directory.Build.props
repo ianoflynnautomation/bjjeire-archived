@@ -1,0 +1,10 @@
+<Project>
+  <Import Project="../Directory.Build.props" />
+  <PropertyGroup>
+    <!-- xUnit1051: threading TestContext.Current.CancellationToken through every HttpClient/MediatR
+         call would be ~50 mechanical edits with no correctness benefit for fast tests. Suppressed
+         centrally here (root Directory.Build.props can't reach this — IsTestProject isn't set until
+         csproj evaluation, which happens after the root props file is read). -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+</Project>

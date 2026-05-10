@@ -3,12 +3,14 @@
     <PropertyGroup>
         <RootNamespace>BjjEire.Application.IntegrationTests</RootNamespace>
         <AssemblyName>BjjEire.Application.IntegrationTests</AssemblyName>
+        <OutputType>Exe</OutputType>
+        <IsTestProject>true</IsTestProject>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="Shouldly" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
-        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.v3" />
         <PackageReference Include="xunit.runner.visualstudio" >
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>

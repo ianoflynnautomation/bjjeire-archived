@@ -9,14 +9,22 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.TestBases;
 
 /// <summary>
-/// An "isolation" base class for sequential integration tests.
-/// It creates and destroys a new database container for each individual TEST METHOD.
-/// Use this only for highly sensitive tests where performance is not a concern.
+/// Sequential isolation base for tests that need a fresh in-process API host
+/// (new <see cref="CustomWebApplicationFactory"/>, new DI container, new in-memory state)
+/// per test method. Each test gets its own <see cref="ApiTestFixture"/>, which yields a
+/// unique Mongo database name; the underlying Mongo container is shared assembly-wide
+/// (see <see cref="MongoDbTestContainerFixture"/>) so per-test cost is a DB drop, not a
+/// container restart. Tests in this collection run sequentially to avoid contention on
+/// process-global state (rate-limit windows, etc.).
+/// <para>
+/// Use only for tests that need a fresh API process. Tests that touch Mongo
+/// server-level state (cluster admin, replication, server-side JS) need a dedicated
+/// container and should bypass this base.
+/// </para>
 /// </summary>
 [Collection(IsolatedFixtureCollection.Name)]
 public abstract class IsolationTestBase : IAsyncLifetime
@@ -24,16 +32,11 @@ public abstract class IsolationTestBase : IAsyncLifetime
     private IServiceScope _scope = null!;
     private IDisposable? _logContext;
     private ApiTestFixture _fixture = null!;
-    private readonly ITestOutputHelper _output;
     protected ILogger Logger { get; }
     protected HttpClient HttpClient { get; private set; } = null!;
     protected ITestDatabaseService Database { get; private set; } = null!;
 
-    protected IsolationTestBase(ITestOutputHelper output)
-    {
-        _output = output;
-        Logger = LoggingExtension.ConfigureTestLogger(_output);
-    }
+    protected IsolationTestBase() => Logger = LoggingExtension.ConfigureTestLogger();
 
     protected void SetBearerToken(string token) =>
         HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -46,10 +49,9 @@ public abstract class IsolationTestBase : IAsyncLifetime
         return result!;
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
-        ITest test = (ITest)_output.GetType().GetField("test", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(_output)!;
-        string testName = test.DisplayName;
+        string testName = TestContext.Current.Test?.TestDisplayName ?? "<unknown>";
         Guid correlationId = Guid.NewGuid();
 
         _logContext = Serilog.Context.LogContext.Push(
@@ -71,7 +73,7 @@ public abstract class IsolationTestBase : IAsyncLifetime
         Logger.LogInformation("Isolated fixture and services initialized successfully.");
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         Logger.LogInformation(TestLoggingEvents.TestLifecycle.TestFinished, "Tearing down isolated fixture.");
         _logContext?.Dispose();
@@ -84,5 +86,6 @@ public abstract class IsolationTestBase : IAsyncLifetime
         }
 
         Logger.LogInformation("Isolated fixture torn down successfully.");
+        GC.SuppressFinalize(this);
     }
 }

@@ -3,6 +3,8 @@
     <PropertyGroup>
         <RootNamespace>BjjEire.Api.UnitTests</RootNamespace>
         <AssemblyName>BjjEire.Api.UnitTests</AssemblyName>
+        <OutputType>Exe</OutputType>
+        <IsTestProject>true</IsTestProject>
     </PropertyGroup>
 
     <ItemGroup>
@@ -12,7 +14,7 @@
     <ItemGroup>
         <PackageReference Include="Shouldly" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
-        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.v3" />
         <PackageReference Include="Moq" />
         <PackageReference Include="xunit.runner.visualstudio">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

@@ -12,9 +12,8 @@
     <PackageReference Include="Testcontainers.MongoDb" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="Xunit.Extensions.Logging" />
-    <PackageReference Include="Serilog.Sinks.XUnit" />
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="Serilog.Sinks.XUnit3" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.AspNetCore" />
     <PackageReference Include="Serilog.Enrichers.Thread" />

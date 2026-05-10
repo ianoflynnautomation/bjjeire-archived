@@ -10,15 +10,14 @@ using BjjEire.Domain.Entities.Competitions;
 using Shouldly;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.CompetitionControllerTests;
 
 [Collection(CompetitionApiCollection.Name)]
 [Trait("Feature", "Competitions")]
 [Trait("Category", "Integration")]
-public class GetAllCompetitionControllerTests(ApiTestFixture fixture, ITestOutputHelper output)
-    : ApiIntegrationTestBase(fixture, output)
+public class GetAllCompetitionControllerTests(ApiTestFixture fixture)
+    : ApiIntegrationTestBase(fixture)
 {
     [Fact]
     public async Task GetAllCompetitions_AnonymousAccess_ShouldReturn200Async()

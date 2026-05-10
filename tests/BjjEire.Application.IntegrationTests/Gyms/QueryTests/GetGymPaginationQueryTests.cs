@@ -6,8 +6,8 @@ namespace BjjEire.Application.IntegrationTests.Gyms.QueryTests;
 [Collection(GymApplicationCollection.Name)]
 [Trait("Feature", "Gyms")]
 [Trait("Category", "Integration")]
-public class GetGymPaginationQueryTests(CustomApiFactory apiFactory, ITestOutputHelper outputHelper)
-    : ApplicationTestBase(apiFactory, outputHelper)
+public class GetGymPaginationQueryTests(CustomApiFactory apiFactory)
+    : ApplicationTestBase(apiFactory)
 {
     [Fact]
     public async Task GetGyms_WithNoData_ReturnsEmptyResult()

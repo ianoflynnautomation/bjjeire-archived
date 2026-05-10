@@ -6,8 +6,8 @@ namespace BjjEire.Application.IntegrationTests.Gyms.CommandTests;
 [Collection(GymApplicationCollection.Name)]
 [Trait("Feature", "Gyms")]
 [Trait("Category", "Integration")]
-public class DeleteGymCommandTests(CustomApiFactory apiFactory, ITestOutputHelper outputHelper)
-    : ApplicationTestBase(apiFactory, outputHelper)
+public class DeleteGymCommandTests(CustomApiFactory apiFactory)
+    : ApplicationTestBase(apiFactory)
 {
     [Fact]
     public async Task DeleteGym_WithValidId_RemovesGymFromDatabase()

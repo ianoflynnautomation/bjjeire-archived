@@ -10,15 +10,14 @@ using BjjEire.Api.IntegrationTests.OpenApiContractTests.Support;
 using Shouldly;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.OpenApiContractTests;
 
 [Collection(GymApiCollection.Name)]
 [Trait("Feature", "OpenApi")]
 [Trait("Category", "Integration")]
-public sealed class OpenApiContractTests(ApiTestFixture fixture, ITestOutputHelper output)
-    : ApiIntegrationTestBase(fixture, output)
+public sealed class OpenApiContractTests(ApiTestFixture fixture)
+    : ApiIntegrationTestBase(fixture)
 {
     [Fact]
     public async Task OpenApiDocument_ShouldBeAvailableInTestHostAndDescribePublicApiContractsAsync()

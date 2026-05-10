@@ -6,7 +6,7 @@ namespace BjjEire.Application.IntegrationTests.Gyms.CommandTests;
 [Collection(GymApplicationCollection.Name)]
 [Trait("Feature", "Gyms")]
 [Trait("Category", "Integration")]
-public class CreateGymCommandTests(CustomApiFactory apiFactory, ITestOutputHelper outputHelper) : ApplicationTestBase(apiFactory, outputHelper)
+public class CreateGymCommandTests(CustomApiFactory apiFactory) : ApplicationTestBase(apiFactory)
 {
     [Fact]
     public async Task CreateGym_WithValidData_ShouldCreateGymAsync()
