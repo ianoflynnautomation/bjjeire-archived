@@ -10,13 +10,14 @@ import Footer from '@/components/layout/footer'
 import { PageSuspenseFallback } from '@/components/layout/page-suspense-fallback'
 import { paths } from '@/config/paths'
 import { features } from '@/config/features'
-import { FeatureFlagProvider } from '@/features/feature-flags'
 import { FeatureFlagContext } from '@/features/feature-flags/context/feature-flag-context'
 import '@/index.css'
 
 const AboutPage = lazy(() => import('@/pages/AboutPage'))
 
 function AppRoutes(): ReactElement {
+  // Flags are resolved synchronously at boot (see main.tsx → loadFeatureFlags)
+  // so this read is hot from the start — no race, no flash redirect.
   const flags = useContext(FeatureFlagContext)
 
   const defaultPath =
@@ -46,17 +47,15 @@ function AppRoutes(): ReactElement {
 export default function App(): ReactElement {
   return (
     <Router>
-      <FeatureFlagProvider>
-        <div className="min-h-screen text-slate-900 dark:text-slate-100">
-          <Navigation />
-          <main className="grow">
-            <Suspense fallback={<PageSuspenseFallback />}>
-              <AppRoutes />
-            </Suspense>
-          </main>
-          <Footer />
-        </div>
-      </FeatureFlagProvider>
+      <div className="min-h-screen text-slate-900 dark:text-slate-100">
+        <Navigation />
+        <main className="grow">
+          <Suspense fallback={<PageSuspenseFallback />}>
+            <AppRoutes />
+          </Suspense>
+        </main>
+        <Footer />
+      </div>
     </Router>
   )
 }
