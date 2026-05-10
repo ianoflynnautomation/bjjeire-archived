@@ -13,29 +13,27 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Core.TestBases;
 
 public class ApplicationTestBase : IAsyncLifetime
 {
     private readonly IServiceScope _scope;
-    protected readonly ITestOutputHelper _testOutputHelper;
     protected ITestDatabaseService Database { get; }
 
-    protected ApplicationTestBase(CustomApiFactory apiFactory, ITestOutputHelper testOutputHelper)
+    protected ApplicationTestBase(CustomApiFactory apiFactory)
     {
-        _testOutputHelper = testOutputHelper;
         _scope = apiFactory.Services.CreateScope();
         Database = _scope.ServiceProvider.GetRequiredService<ITestDatabaseService>();
     }
 
-    public virtual async Task InitializeAsync() => await Database.ClearCollectionsAsync().ConfigureAwait(false);
+    public virtual async ValueTask InitializeAsync() => await Database.ClearCollectionsAsync().ConfigureAwait(false);
 
-    public virtual Task DisposeAsync()
+    public virtual ValueTask DisposeAsync()
     {
         _scope.Dispose();
-        return Task.CompletedTask;
+        GC.SuppressFinalize(this);
+        return ValueTask.CompletedTask;
     }
 
     protected Task<TResponse> SendAsync<TResponse>(IRequest<TResponse> request)

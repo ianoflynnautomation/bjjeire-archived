@@ -9,26 +9,28 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.TestBases;
 
+/// <summary>
+/// Sequential base for rate-limit tests. Each test method gets its own
+/// <see cref="RateLimitApiTestFixture"/>, giving it a fresh API host with a fresh
+/// in-memory rate-limit partition. The Mongo container is shared assembly-wide
+/// (see <see cref="MongoDbTestContainerFixture"/>) — only the DB name is unique
+/// per fixture. Tests run sequentially because rate-limit state is process-global
+/// and concurrent runs would interfere.
+/// </summary>
 [Collection(IsolatedFixtureCollection.Name)]
 public abstract class RateLimitSequentialIntegrationTestBase : IAsyncLifetime
 {
     private IServiceScope _scope = null!;
     private IDisposable? _logContext;
     private RateLimitApiTestFixture _fixture = null!;
-    private readonly ITestOutputHelper _output;
     protected ILogger Logger { get; }
     protected HttpClient HttpClient { get; private set; } = null!;
     protected ITestDatabaseService Database { get; private set; } = null!;
 
-    protected RateLimitSequentialIntegrationTestBase(ITestOutputHelper output)
-    {
-        _output = output;
-        Logger = LoggingExtension.ConfigureTestLogger(_output);
-    }
+    protected RateLimitSequentialIntegrationTestBase() => Logger = LoggingExtension.ConfigureTestLogger();
 
     protected void SetBearerToken(string token) =>
         HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -41,10 +43,9 @@ public abstract class RateLimitSequentialIntegrationTestBase : IAsyncLifetime
         return result!;
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
-        ITest test = (ITest)_output.GetType().GetField("test", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(_output)!;
-        string testName = test.DisplayName;
+        string testName = TestContext.Current.Test?.TestDisplayName ?? "<unknown>";
         Guid correlationId = Guid.NewGuid();
 
         _logContext = Serilog.Context.LogContext.Push(
@@ -65,7 +66,7 @@ public abstract class RateLimitSequentialIntegrationTestBase : IAsyncLifetime
         Logger.LogInformation("Rate limit isolated fixture and services initialized successfully.");
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         Logger.LogInformation(TestLoggingEvents.TestLifecycle.TestFinished, "Tearing down isolated fixture.");
         _logContext?.Dispose();
@@ -78,5 +79,6 @@ public abstract class RateLimitSequentialIntegrationTestBase : IAsyncLifetime
         }
 
         Logger.LogInformation("Rate limit isolated fixture torn down successfully.");
+        GC.SuppressFinalize(this);
     }
 }

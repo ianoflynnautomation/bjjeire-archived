@@ -7,13 +7,15 @@ using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Core;
 using Serilog.Formatting.Compact;
-
-using Xunit.Abstractions;
+using Serilog.Sinks.XUnit3;
 
 namespace BjjEire.Core.Extensions;
 
 public static class LoggingExtension
 {
+    private const string TestOutputTemplate =
+        "[{Timestamp:HH:mm:ss} {Level:u3}] [{EventId.Name}] {Message:lj}{NewLine}{Exception}";
+
     private static readonly object SyncRoot = new();
     private static readonly List<ILoggerFactory> LoggerFactories = [];
 
@@ -55,14 +57,16 @@ public static class LoggingExtension
         return builder;
     }
 
-    public static Microsoft.Extensions.Logging.ILogger ConfigureTestLogger(ITestOutputHelper output)
+    // The v3 xUnit sink resolves ITestOutputHelper via TestContext.Current at Emit time,
+    // so callers no longer need to thread the helper through manually.
+    public static Microsoft.Extensions.Logging.ILogger ConfigureTestLogger()
     {
         Logger serilogLogger = new LoggerConfiguration()
             .MinimumLevel.Debug()
             .Enrich.FromLogContext()
             .Enrich.WithThreadId()
             .Enrich.WithProperty("Environment", "IntegrationTests")
-            .WriteTo.TestOutput(output, outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] [{EventId.Name}] {Message:lj}{NewLine}{Exception}")
+            .WriteTo.XUnit3TestOutput(outputTemplate: TestOutputTemplate, formatProvider: null)
             .WriteTo.Console(new CompactJsonFormatter())
             .CreateLogger();
 

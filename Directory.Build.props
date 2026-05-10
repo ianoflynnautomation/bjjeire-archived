@@ -27,7 +27,8 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Keep missing docs non-blocking in developer loops and tests -->
     <NoWarn Condition="'$(Configuration)' == 'Debug'">$(NoWarn);CS1591</NoWarn>
-    <!-- CA1873: test infrastructure logging doesn't need high-perf LoggerMessage pattern -->
+    <!-- CA1873: test infrastructure logging doesn't need high-perf LoggerMessage pattern.
+         (xUnit1051 is suppressed in tests/Directory.Build.props — IsTestProject isn't set yet here.) -->
     <NoWarn Condition="'$(IsTestProject)' == 'true'">$(NoWarn);CS1591;CA1873</NoWarn>
     <!-- CA1014: CLSCompliant is only relevant for public cross-language .NET libraries;
          not applicable to internal service/API/test projects in this solution. -->

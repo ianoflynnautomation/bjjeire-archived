@@ -6,8 +6,8 @@ namespace BjjEire.Application.IntegrationTests.Gyms.CommandTests;
 [Collection(GymApplicationCollection.Name)]
 [Trait("Feature", "Gyms")]
 [Trait("Category", "Integration")]
-public class UpdateGymCommandTests(CustomApiFactory apiFactory, ITestOutputHelper outputHelper)
-    : ApplicationTestBase(apiFactory, outputHelper)
+public class UpdateGymCommandTests(CustomApiFactory apiFactory)
+    : ApplicationTestBase(apiFactory)
 {
     [Fact]
     public async Task UpdateGym_WithValidData_PersistsChanges()

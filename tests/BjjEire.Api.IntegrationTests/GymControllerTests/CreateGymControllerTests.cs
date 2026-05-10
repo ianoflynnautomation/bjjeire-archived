@@ -9,15 +9,14 @@ using BjjEire.Application.Features.Gyms.Commands;
 using Shouldly;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.GymControllerTests;
 
 [Collection(GymApiCollection.Name)]
 [Trait("Feature", "Gyms")]
 [Trait("Category", "Integration")]
-public class CreateGymControllerTests(ApiTestFixture fixture, ITestOutputHelper output)
-    : ApiIntegrationTestBase(fixture, output)
+public class CreateGymControllerTests(ApiTestFixture fixture)
+    : ApiIntegrationTestBase(fixture)
 {
     [Fact]
     public async Task CreateGym_WithValidData_ShouldCreateGymAsync()

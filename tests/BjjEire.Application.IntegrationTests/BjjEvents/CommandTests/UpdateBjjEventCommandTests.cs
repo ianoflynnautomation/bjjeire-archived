@@ -6,8 +6,8 @@ namespace BjjEire.Application.IntegrationTests.BjjEvents.CommandTests;
 [Collection(BjjEventApplicationCollection.Name)]
 [Trait("Feature", "BjjEvents")]
 [Trait("Category", "Integration")]
-public class UpdateBjjEventCommandTests(CustomApiFactory apiFactory, ITestOutputHelper outputHelper)
-    : ApplicationTestBase(apiFactory, outputHelper)
+public class UpdateBjjEventCommandTests(CustomApiFactory apiFactory)
+    : ApplicationTestBase(apiFactory)
 {
     [Fact]
     public async Task UpdateBjjEvent_WithValidData_PersistsChanges()

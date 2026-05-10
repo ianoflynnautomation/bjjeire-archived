@@ -8,15 +8,14 @@ using Microsoft.AspNetCore.Http;
 using Shouldly;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.GymControllerTests;
 
 [Trait("Feature", "Gyms")]
 [Trait("Category", "Integration")]
 [Trait("Category", "RateLimit")]
-public class GetGymControllerRateLimitTests(ITestOutputHelper output)
-: RateLimitSequentialIntegrationTestBase(output)
+public class GetGymControllerRateLimitTests()
+    : RateLimitSequentialIntegrationTestBase()
 {
     private const int ConfiguredPermitLimit = 2;
     private const int ConfiguredWindowInSeconds = 5;

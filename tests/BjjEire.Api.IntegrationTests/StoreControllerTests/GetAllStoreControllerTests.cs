@@ -10,15 +10,14 @@ using BjjEire.Domain.Entities.Stores;
 using Shouldly;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.StoreControllerTests;
 
 [Collection(StoreApiCollection.Name)]
 [Trait("Feature", "Stores")]
 [Trait("Category", "Integration")]
-public class GetAllStoreControllerTests(ApiTestFixture fixture, ITestOutputHelper output)
-    : ApiIntegrationTestBase(fixture, output)
+public class GetAllStoreControllerTests(ApiTestFixture fixture)
+    : ApiIntegrationTestBase(fixture)
 {
     [Fact]
     public async Task GetAllStores_AnonymousAccess_ShouldReturn200Async()

@@ -11,15 +11,14 @@ using BjjEire.Domain.Enums;
 using Shouldly;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.GymControllerTests;
 
 [Collection(GymApiCollection.Name)]
 [Trait("Feature", "Gyms")]
 [Trait("Category", "Integration")]
-public class DeleteGymControllerTests(ApiTestFixture fixture, ITestOutputHelper output)
-    : ApiIntegrationTestBase(fixture, output)
+public class DeleteGymControllerTests(ApiTestFixture fixture)
+    : ApiIntegrationTestBase(fixture)
 {
 
     [Fact]

@@ -10,16 +10,17 @@ public class ApiTestFixture : IAsyncLifetime
     private readonly MongoDbTestContainerFixture _dbContainerFixture = new();
     public CustomWebApplicationFactory Factory { get; private set; } = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _dbContainerFixture.StartContainerAsync().ConfigureAwait(false);
         Factory = new CustomWebApplicationFactory(_dbContainerFixture.ConnectionString);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await Factory.DisposeAsync().ConfigureAwait(false);
-        await _dbContainerFixture.StopContainerAsync().ConfigureAwait(false);
+        // Mongo container is shared assembly-wide and disposed at process exit.
         await _dbContainerFixture.DisposeAsync().ConfigureAwait(false);
+        GC.SuppressFinalize(this);
     }
 }

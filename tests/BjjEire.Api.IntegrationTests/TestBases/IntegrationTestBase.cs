@@ -2,7 +2,6 @@
 // Licensed under the MIT License.
 
 using System.Net.Http.Headers;
-using System.Reflection;
 
 using BjjEire.Api.IntegrationTests.Fixtures;
 
@@ -13,7 +12,6 @@ using Serilog.Context;
 using Serilog.Core.Enrichers;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.TestBases;
 
@@ -21,18 +19,16 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
 {
     private readonly IServiceScope _scope;
     private IDisposable? _logContext;
-    private readonly ITestOutputHelper _output;
     protected ILogger Logger { get; }
     protected HttpClient HttpClient { get; }
     protected ITestDatabaseService Database { get; }
 
-    protected ApiIntegrationTestBase(ApiTestFixture fixture, ITestOutputHelper output)
+    protected ApiIntegrationTestBase(ApiTestFixture fixture)
     {
         ArgumentNullException.ThrowIfNull(fixture);
 
-        _output = output;
         HttpClient = fixture.Factory.CreateClient();
-        Logger = LoggingExtension.ConfigureTestLogger(_output);
+        Logger = LoggingExtension.ConfigureTestLogger();
 
         _scope = fixture.Factory.Services.CreateScope();
         Database = _scope.ServiceProvider.GetRequiredService<ITestDatabaseService>();
@@ -49,10 +45,9 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
         return result!;
     }
 
-    public virtual async Task InitializeAsync()
+    public virtual ValueTask InitializeAsync()
     {
-        ITest test = (ITest)_output.GetType().GetField("test", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(_output)!;
-        string testName = test.DisplayName;
+        string testName = TestContext.Current.Test?.TestDisplayName ?? "<unknown>";
         Guid correlationId = Guid.NewGuid();
 
         _logContext = LogContext.Push(
@@ -64,11 +59,10 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
             "Test execution started: {TestName} | CorrelationId: {CorrelationId}", testName, correlationId);
 
         Logger.LogInformation("Clearing database for test...");
-        await Database.ClearCollectionsAsync().ConfigureAwait(false);
-        Logger.LogInformation("Database cleared. Test initialized.");
+        return new ValueTask(Database.ClearCollectionsAsync());
     }
 
-    public virtual Task DisposeAsync()
+    public virtual ValueTask DisposeAsync()
     {
         Logger.LogInformation(TestLoggingEvents.TestLifecycle.TestFinished, "Test execution scope finished.");
 
@@ -76,7 +70,8 @@ public abstract class ApiIntegrationTestBase : IAsyncLifetime
         _scope.Dispose();
         HttpClient.Dispose();
 
-        return Task.CompletedTask;
+        GC.SuppressFinalize(this);
+        return ValueTask.CompletedTask;
     }
 
     protected static Task AssertValidationErrorAsync(HttpResponseMessage response, params (string Field, string? ErrorCode, string? MessageContains)[] expectedErrors) =>

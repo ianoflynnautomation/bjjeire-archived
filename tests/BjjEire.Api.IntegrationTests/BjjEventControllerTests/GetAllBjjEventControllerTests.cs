@@ -11,15 +11,14 @@ using BjjEire.Domain.Enums;
 using Shouldly;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.BjjEventControllerTests;
 
 [Collection(BjjEventApiCollection.Name)]
 [Trait("Feature", "BjjEvents")]
 [Trait("Category", "Integration")]
-public class GetAllBjjEventControllerTests(ApiTestFixture fixture, ITestOutputHelper output)
-    : ApiIntegrationTestBase(fixture, output)
+public class GetAllBjjEventControllerTests(ApiTestFixture fixture)
+    : ApiIntegrationTestBase(fixture)
 {
     [Fact]
     public async Task GetAllBjjEvents_WhenNoEventsExist_ShouldReturnOkAndEmptyListAsync()

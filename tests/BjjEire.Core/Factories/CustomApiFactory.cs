@@ -115,7 +115,7 @@ public class CustomApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         _fixtureLogger.LogInformation("WebHost configuration for integration tests complete.");
     }
 
-    public virtual async Task InitializeAsync()
+    public virtual async ValueTask InitializeAsync()
     {
         _fixtureLogger.LogInformation(TestLoggingEvents.Fixture.ContainerStarting, "Starting MongoDB Testcontainer ({MongoImage})...", MongoImage);
         await _dbContainer.StartAsync().ConfigureAwait(false);
@@ -123,15 +123,15 @@ public class CustomApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         _fixtureLogger.LogInformation(TestLoggingEvents.Fixture.SetupComplete, "CustomApiFactory InitializeAsync complete.");
     }
 
-    public new virtual async Task DisposeAsync()
+    public override async ValueTask DisposeAsync()
     {
         _fixtureLogger.LogInformation(TestLoggingEvents.Fixture.TeardownStarting, "CustomApiFactory DisposeAsync starting...");
         _fixtureLogger.LogInformation(TestLoggingEvents.Fixture.ContainerStopping, "Stopping MongoDB Testcontainer...");
-        await _dbContainer.StopAsync().ConfigureAwait(false);
-        _fixtureLogger.LogInformation(TestLoggingEvents.Fixture.ContainerStopped, "MongoDB Testcontainer stopped.");
         await _dbContainer.DisposeAsync().ConfigureAwait(false);
+        _fixtureLogger.LogInformation(TestLoggingEvents.Fixture.ContainerStopped, "MongoDB Testcontainer stopped.");
         _fixtureLogger.LogInformation(TestLoggingEvents.Fixture.TeardownComplete, "CustomApiFactory DisposeAsync complete.");
         _loggerFactory.Dispose();
         await base.DisposeAsync().ConfigureAwait(false);
+        GC.SuppressFinalize(this);
     }
 }

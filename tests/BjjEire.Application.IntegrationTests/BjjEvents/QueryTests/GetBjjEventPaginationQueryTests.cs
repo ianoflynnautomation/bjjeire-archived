@@ -6,8 +6,8 @@ namespace BjjEire.Application.IntegrationTests.BjjEvents.QueryTests;
 [Collection(BjjEventApplicationCollection.Name)]
 [Trait("Feature", "BjjEvents")]
 [Trait("Category", "Integration")]
-public class GetBjjEventPaginationQueryTests(CustomApiFactory apiFactory, ITestOutputHelper outputHelper)
-    : ApplicationTestBase(apiFactory, outputHelper)
+public class GetBjjEventPaginationQueryTests(CustomApiFactory apiFactory)
+    : ApplicationTestBase(apiFactory)
 {
     [Fact]
     public async Task GetBjjEvents_WithNoData_ReturnsEmptyResult()

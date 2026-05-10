@@ -8,15 +8,14 @@ using Microsoft.AspNetCore.Http;
 using Shouldly;
 
 using Xunit;
-using Xunit.Abstractions;
 
 namespace BjjEire.Api.IntegrationTests.BjjEventControllerTests;
 
 [Trait("Feature", "BjjEvents")]
 [Trait("Category", "Integration")]
 [Trait("Category", "RateLimit")]
-public class GetBjjEventControllerRateLimitTests(ITestOutputHelper output)
-    : RateLimitSequentialIntegrationTestBase(output)
+public class GetBjjEventControllerRateLimitTests()
+    : RateLimitSequentialIntegrationTestBase()
 {
     private const int ConfiguredPermitLimit = 2;
     private const int ConfiguredWindowInSeconds = 5;

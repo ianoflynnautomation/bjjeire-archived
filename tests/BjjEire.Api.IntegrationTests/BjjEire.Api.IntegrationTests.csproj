@@ -3,6 +3,8 @@
   <PropertyGroup>
     <RootNamespace>BjjEire.Api.IntegrationTests</RootNamespace>
     <PackageId>BjjEire.Api.IntegrationTests</PackageId>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>
@@ -10,9 +12,8 @@
     <PackageReference Include="Shouldly" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="Xunit.Extensions.Logging" />
-    <PackageReference Include="Serilog.Sinks.XUnit" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Serilog.Sinks.XUnit3" />
     <PackageReference Include="xunit.runner.visualstudio">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
