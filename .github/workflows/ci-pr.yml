@@ -35,6 +35,18 @@ permissions:
   pull-requests: read
 
 jobs:
+  lint_workflows:
+    name: Lint Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - name: Run actionlint
+        uses: reviewdog/action-actionlint@6fb7acc99f4a1008869fa8a0f09cfca740837d9d  # v1.72.0
+        with:
+          fail_level: error
+          reporter: github-check
+
   detect-changes:
     name: Detect Changed Paths
     runs-on: ubuntu-latest
@@ -108,12 +120,7 @@ jobs:
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
-      - name: Install dependencies
-        shell: bash
-        run: |
-          echo "::group::npm ci"
-          npm ci
-          echo "::endgroup::"
+          install: 'true'
       - name: TypeScript type check
         shell: bash
         run: |
@@ -236,21 +243,16 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
       - uses: ./.github/actions/setup-dotnet
       - name: Generate OpenAPI contract artifact
+        id: gen
+        uses: ./.github/actions/generate-openapi-contract
+        with:
+          output-path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
+          configuration: ${{ env.CONFIGURATION }}
+      - name: Write OpenAPI summary
         shell: bash
         env:
-          OPENAPI_ARTIFACT_PATH: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
+          BYTES: ${{ steps.gen.outputs.bytes }}
         run: |
-          echo "::group::dotnet test (OpenApi contract generation)"
-          dotnet test tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj \
-            --configuration ${{ env.CONFIGURATION }} \
-            --filter "Feature=OpenApi&FullyQualifiedName~OpenApiDocument_ShouldBeAvailableInTestHostAndDescribePublicApiContractsAsync"
-          echo "::endgroup::"
-          if ! test -s "$OPENAPI_ARTIFACT_PATH"; then
-            echo "::error file=tests/BjjEire.Api.IntegrationTests/OpenApiContractTests::OpenAPI artifact was not generated at $OPENAPI_ARTIFACT_PATH"
-            exit 1
-          fi
-          BYTES=$(wc -c < "$OPENAPI_ARTIFACT_PATH")
-          echo "::notice title=OpenAPI contract::Generated ${BYTES} bytes"
           {
             echo "### OpenAPI contract"
             echo ""
@@ -259,7 +261,7 @@ jobs:
             echo "| openapi-v1.json | ${BYTES} |"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload OpenAPI contract
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
           name: openapi-v1-json
           path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
@@ -287,7 +289,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
       - name: Cache NuGet packages
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae  # v5.0.5
         with:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj') }}
@@ -296,44 +298,31 @@ jobs:
       - name: Prepare artifact directory
         shell: bash
         run: mkdir -p "${{ github.workspace }}/artifacts/openapi"
-      - name: Generate base OpenAPI contract
+      - name: Probe base branch for OpenAPI artifact support
         id: base_contract
         shell: bash
         working-directory: base
-        env:
-          OPENAPI_ARTIFACT_PATH: ${{ github.workspace }}/artifacts/openapi/base-openapi-v1.json
         run: |
           if ! grep -R "OPENAPI_ARTIFACT_PATH" -n tests/BjjEire.Api.IntegrationTests/OpenApiContractTests >/dev/null 2>&1; then
             echo "::warning title=OpenAPI compatibility::Base branch lacks artifact-generating OpenAPI tests; skipping check"
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "::group::dotnet test (base OpenApi)"
-          dotnet test tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj \
-            --configuration ${{ env.CONFIGURATION }} \
-            --filter "Feature=OpenApi&FullyQualifiedName~OpenApiDocument_ShouldBeAvailableInTestHostAndDescribePublicApiContractsAsync"
-          echo "::endgroup::"
-          if ! test -s "$OPENAPI_ARTIFACT_PATH"; then
-            echo "::error title=OpenAPI compatibility::Base OpenAPI artifact was not generated at $OPENAPI_ARTIFACT_PATH"
-            exit 1
-          fi
-          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Generate base OpenAPI contract
+        if: steps.base_contract.outputs.skip != 'true'
+        uses: ./.github/actions/generate-openapi-contract
+        with:
+          working-directory: base
+          output-path: ${{ github.workspace }}/artifacts/openapi/base-openapi-v1.json
+          configuration: ${{ env.CONFIGURATION }}
       - name: Generate current OpenAPI contract
         if: steps.base_contract.outputs.skip != 'true'
-        shell: bash
-        working-directory: current
-        env:
-          OPENAPI_ARTIFACT_PATH: ${{ github.workspace }}/artifacts/openapi/current-openapi-v1.json
-        run: |
-          echo "::group::dotnet test (current OpenApi)"
-          dotnet test tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj \
-            --configuration ${{ env.CONFIGURATION }} \
-            --filter "Feature=OpenApi&FullyQualifiedName~OpenApiDocument_ShouldBeAvailableInTestHostAndDescribePublicApiContractsAsync"
-          echo "::endgroup::"
-          if ! test -s "$OPENAPI_ARTIFACT_PATH"; then
-            echo "::error title=OpenAPI compatibility::Current OpenAPI artifact was not generated at $OPENAPI_ARTIFACT_PATH"
-            exit 1
-          fi
+        uses: ./.github/actions/generate-openapi-contract
+        with:
+          working-directory: current
+          output-path: ${{ github.workspace }}/artifacts/openapi/current-openapi-v1.json
+          configuration: ${{ env.CONFIGURATION }}
       - name: Install oasdiff
         if: steps.base_contract.outputs.skip != 'true'
         shell: bash
@@ -378,14 +367,9 @@ jobs:
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
-      - name: Install dependencies
-        shell: bash
-        run: |
-          echo "::group::npm ci"
-          npm ci
-          echo "::endgroup::"
+          install: 'true'
       - name: Download OpenAPI contract artifact
-        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16  # v4
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
           name: openapi-v1-json
           path: ${{ env.REACT_APP_PATH }}
@@ -422,12 +406,7 @@ jobs:
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
-      - name: Install dependencies
-        shell: bash
-        run: |
-          echo "::group::npm ci"
-          npm ci
-          echo "::endgroup::"
+          install: 'true'
       - name: Build
         shell: bash
         run: |
@@ -454,12 +433,7 @@ jobs:
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
-      - name: Install dependencies
-        shell: bash
-        run: |
-          echo "::group::npm ci"
-          npm ci
-          echo "::endgroup::"
+          install: 'true'
       - name: Run unit tests
         shell: bash
         run: |
@@ -485,12 +459,7 @@ jobs:
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
-      - name: Install dependencies
-        shell: bash
-        run: |
-          echo "::group::npm ci"
-          npm ci
-          echo "::endgroup::"
+          install: 'true'
       - name: Run Pact consumer contract tests
         shell: bash
         run: |
@@ -499,7 +468,7 @@ jobs:
           echo "::endgroup::"
           echo "::notice title=Pact contracts::Consumer contracts generated"
       - name: Upload Pact contracts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
           name: frontend-pacts
           path: ${{ env.REACT_APP_PATH }}/pacts/*.json
@@ -524,12 +493,7 @@ jobs:
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
-      - name: Install dependencies
-        shell: bash
-        run: |
-          echo "::group::npm ci"
-          npm ci
-          echo "::endgroup::"
+          install: 'true'
       - name: Run integration tests
         shell: bash
         run: |
@@ -564,3 +528,30 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
       - uses: ./.github/actions/publish_reports
+
+  pr_complete:
+    name: PR Checks Complete
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - lint_workflows
+      - detect-changes
+      - lint_api
+      - lint_frontend
+      - build_dotnet_solution
+      - test_dotnet_unit
+      - test_dotnet_integration
+      - publish_openapi_contract
+      - check_openapi_compatibility
+      - check_frontend_api_compat
+      - build_frontend
+      - test_frontend_unit
+      - test_frontend_pact
+      - test_frontend_integration
+      - test_frontend_browser
+      - publish_reports
+    steps:
+      - name: Verify all required checks succeeded or were intentionally skipped
+        uses: re-actors/alls-green@05ac9388f0aebcb5727afa17fcccfecd6f8ec5fe  # v1.2.2
+        with:
+          jobs: ${{ toJson(needs) }}

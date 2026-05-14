@@ -69,99 +69,35 @@ jobs:
     if: needs.detect-changes.outputs.api == 'true' || startsWith(github.ref, 'refs/tags/')
     outputs:
       image_digest: ${{ steps.build.outputs.digest }}
-      image_tag: ${{ steps.meta.outputs.version }}
-
+      image_tag: ${{ steps.build.outputs.tag }}
+    env:
+      SHOULD_PUSH: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
         with:
           fetch-depth: 0
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130  # v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f  # v3
+      - name: Build & push API image
+        id: build
+        uses: ./.github/actions/docker-build-push-ghcr
         with:
-          driver: docker-container
-
-      - name: Login to ghcr.io
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract Docker metadata
-        id: meta
-        uses: docker/metadata-action@030e881283bb7a6894de51c315a6bfe6a94e05cf  # v6.0.0
-        with:
-          images: ${{ env.API_IMAGE }}
+          component: api
+          image: ${{ env.API_IMAGE }}
+          dockerfile: ./src/BjjEire.Api/Dockerfile
+          cache_scope: api-${{ github.ref_name }}
+          push: ${{ env.SHOULD_PUSH }}
+          sign: ${{ env.SHOULD_PUSH }}
+          attest: ${{ env.SHOULD_PUSH }}
           tags: |
             type=sha,format=short
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-
-      - name: Build & push API image
-        id: build
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6
-        env:
-          DOCKER_BUILD_SUMMARY: false
-        with:
-          context: .
-          file: ./src/BjjEire.Api/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          provenance: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
-          sbom: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
-          build-args: |
-            APP_VERSION=${{ steps.meta.outputs.version }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=min
-
-      - name: Attest build provenance
-        if: inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
-        uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45  # v2
-        with:
-          subject-name: ${{ env.API_IMAGE }}
-          subject-digest: ${{ steps.build.outputs.digest }}
-          push-to-registry: true
-
-      - name: Write API image summary
-        if: always() && steps.build.outputs.digest
-        shell: bash
-        env:
-          IMAGE: ${{ env.API_IMAGE }}
-          TAG: ${{ steps.meta.outputs.version }}
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          echo "::notice title=API image::${IMAGE}:${TAG} digest=${DIGEST}"
-          {
-            echo "### API image"
-            echo ""
-            echo "| Field | Value |"
-            echo "| --- | --- |"
-            echo "| Image | \`${IMAGE}\` |"
-            echo "| Tag | \`${TAG}\` |"
-            echo "| Digest | \`${DIGEST}\` |"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # D (commented until cosign is set up): Keyless OIDC image signing with cosign.
-      # Publishes a signature to the registry using the ambient GitHub OIDC token —
-      # no long-lived keys, Sigstore Rekor transparency log receives the record.
-      #
-      # - name: Install cosign
-      #   if: inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
-      #   uses: sigstore/cosign-installer@v3
-      #
-      # - name: Sign API image (keyless OIDC)
-      #   if: inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
-      #   env:
-      #     COSIGN_EXPERIMENTAL: "1"
-      #   run: |
-      #     cosign sign --yes "${{ env.API_IMAGE }}@${{ steps.build.outputs.digest }}"
+          labels: |
+            org.opencontainers.image.title=bjjeire-api
+            org.opencontainers.image.description=BjjEire Clean Architecture .NET 10 API
+            org.opencontainers.image.vendor=BjjEire
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.url=https://bjjeire.com
 
   build-push-frontend:
     name: Build & Push Frontend Image
@@ -170,55 +106,36 @@ jobs:
     if: needs.detect-changes.outputs.frontend == 'true' || startsWith(github.ref, 'refs/tags/')
     outputs:
       image_digest: ${{ steps.build.outputs.digest }}
-      image_tag: ${{ steps.meta.outputs.version }}
-
+      image_tag: ${{ steps.build.outputs.tag }}
+    env:
+      SHOULD_PUSH: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
         with:
           fetch-depth: 0
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130  # v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f  # v3
+      - name: Build & push frontend image
+        id: build
+        uses: ./.github/actions/docker-build-push-ghcr
         with:
-          driver: docker-container
-
-      - name: Login to ghcr.io
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract Docker metadata
-        id: meta
-        uses: docker/metadata-action@030e881283bb7a6894de51c315a6bfe6a94e05cf  # v6.0.0
-        with:
-          images: ${{ env.FRONTEND_IMAGE }}
+          component: frontend
+          image: ${{ env.FRONTEND_IMAGE }}
+          dockerfile: ./src/bjjeire-app/Dockerfile
+          cache_scope: frontend-${{ github.ref_name }}
+          push: ${{ env.SHOULD_PUSH }}
+          sign: ${{ env.SHOULD_PUSH }}
+          attest: ${{ env.SHOULD_PUSH }}
           tags: |
             type=sha,format=short
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-
-      - name: Build & push frontend image
-        id: build
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6
-        env:
-          DOCKER_BUILD_SUMMARY: false
-        with:
-          context: .
-          file: ./src/bjjeire-app/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          provenance: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
-          sbom: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
-          build-args: |
-            APP_VERSION=${{ steps.meta.outputs.version }}
+          labels: |
+            org.opencontainers.image.title=bjjeire-frontend
+            org.opencontainers.image.description=BjjEire React 19 + Vite + nginx frontend
+            org.opencontainers.image.vendor=BjjEire
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.url=https://bjjeire.com
+          build_args: |
             VITE_APP_MSAL_CLIENT_ID=${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
             VITE_APP_MSAL_AUTHORITY=${{ secrets.VITE_APP_MSAL_AUTHORITY }}
             VITE_APP_MSAL_API_SCOPE=${{ secrets.VITE_APP_MSAL_API_SCOPE }}
@@ -228,48 +145,6 @@ jobs:
             VITE_APP_SOCIAL_INSTAGRAM_URL=${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
             VITE_APP_SOCIAL_FACEBOOK_URL=${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
             VITE_APP_GITHUB_URL=${{ secrets.VITE_APP_GITHUB_URL }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=min
-
-      - name: Attest build provenance
-        if: inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
-        uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45  # v2
-        with:
-          subject-name: ${{ env.FRONTEND_IMAGE }}
-          subject-digest: ${{ steps.build.outputs.digest }}
-          push-to-registry: true
-
-      - name: Write Frontend image summary
-        if: always() && steps.build.outputs.digest
-        shell: bash
-        env:
-          IMAGE: ${{ env.FRONTEND_IMAGE }}
-          TAG: ${{ steps.meta.outputs.version }}
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          echo "::notice title=Frontend image::${IMAGE}:${TAG} digest=${DIGEST}"
-          {
-            echo "### Frontend image"
-            echo ""
-            echo "| Field | Value |"
-            echo "| --- | --- |"
-            echo "| Image | \`${IMAGE}\` |"
-            echo "| Tag | \`${TAG}\` |"
-            echo "| Digest | \`${DIGEST}\` |"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # D (commented until cosign is set up): Keyless OIDC image signing with cosign.
-      #
-      # - name: Install cosign
-      #   if: inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
-      #   uses: sigstore/cosign-installer@v3
-      #
-      # - name: Sign frontend image (keyless OIDC)
-      #   if: inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
-      #   env:
-      #     COSIGN_EXPERIMENTAL: "1"
-      #   run: |
-      #     cosign sign --yes "${{ env.FRONTEND_IMAGE }}@${{ steps.build.outputs.digest }}"
 
   scan-images:
     name: Scan ${{ matrix.component }} Image (Trivy)
@@ -295,24 +170,40 @@ jobs:
         env:
           COMPONENT: ${{ matrix.component }}
           IMAGE: ${{ matrix.image }}
-          DIGEST: ${{ matrix.component == 'api' && needs.build-push-api.outputs.image_digest || needs.build-push-frontend.outputs.image_digest }}
+          TAG: ${{ matrix.component == 'api' && needs.build-push-api.outputs.image_tag || needs.build-push-frontend.outputs.image_tag }}
         run: |
-          if [ -z "$DIGEST" ]; then
-            echo "::warning title=Trivy scan skipped::No digest available for ${COMPONENT} (upstream build skipped or failed)"
+          if [ -z "$TAG" ]; then
+            echo "::warning title=Trivy scan skipped::No tag available for ${COMPONENT} (upstream build skipped or failed)"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "image_ref=${IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
+            echo "image_ref=${IMAGE}:${TAG}" >> "$GITHUB_OUTPUT"
             echo "skip=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Trivy scan target::${IMAGE}@${DIGEST}"
+            echo "::notice title=Trivy scan target::${IMAGE}:${TAG}"
           fi
 
       - name: Login to ghcr.io
         if: steps.ref.outputs.skip != 'true'
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3
+        uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121  # v4.1.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Warm Docker daemon (surface push/registry errors before scan)
+        if: steps.ref.outputs.skip != 'true'
+        shell: bash
+        env:
+          IMAGE_REF: ${{ steps.ref.outputs.image_ref }} 
+        run: |
+          for i in 1 2 3; do
+            if docker pull "$IMAGE_REF"; then
+              exit 0
+            fi
+            echo "::warning::Pull attempt $i for $IMAGE_REF failed; retrying in 5s"
+            sleep 5
+          done
+          echo "::error title=Trivy::Image not pullable from registry: $IMAGE_REF"
+          exit 1
 
       - name: Run Trivy vulnerability scanner
         if: steps.ref.outputs.skip != 'true'

@@ -144,6 +144,67 @@ env:
 - `permissions.security-events: write` for Trivy SARIF upload
 - Never hardcode secrets — use `${{ secrets.SECRET_NAME }}`
 
+### Secrets in shell steps — env-only rule
+**Never** interpolate `${{ secrets.X }}` directly into a shell command body. The
+template expands into the script text on disk and into any `set -x` trace.
+Funnel through `env:` instead:
+
+```yaml
+# BAD — secret appears in the script body
+- run: |
+    echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io ...
+
+# GOOD — secret lives in env, script reads via $VAR
+- env:
+    GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  run: |
+    printf '%s' "$GH_TOKEN" | helm registry login "$REGISTRY" --password-stdin
+```
+
+The same rule applies to `--set key=${{ secrets.X }}` patterns (helm/kubectl/etc.) — pass the secret via `env:` and reference `$VAR` in the command.
+
+## Logging conventions
+
+Workflow output is read in two places: live logs and the PR Files annotations panel. Use the official commands so both work.
+
+### Levels
+| Command | Use for |
+|---------|---------|
+| `::debug::` | Diagnostic detail (only printed when `ACTIONS_STEP_DEBUG=true`) |
+| `::notice title=…::` | Milestone events (artifact published, image pushed, scan clean) |
+| `::warning title=…[,file=…,line=…]::` | Soft failures, drift, deprecation hints |
+| `::error title=…[,file=…,line=…]::` | Hard failures — always immediately precede `exit 1` |
+
+Always include a `title=`. For warning/error, include `file=` + `line=` whenever the finding maps to a source location — they then surface inline on the PR Files diff.
+
+### Grouping
+Wrap any multi-line `run:` block in `::group::Title` / `::endgroup::`. One group per logical phase (restore → build → publish). Never leave a group unclosed.
+
+### Step summaries
+Hand-rolled `echo ... >> $GITHUB_STEP_SUMMARY` is acceptable for trivial cases. For anything richer than a 2-row table, use `actions/github-script` + `core.summary`:
+
+```yaml
+- uses: actions/github-script@<sha>  # v9
+  env:
+    IMAGE_REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+  with:
+    script: |
+      await core.summary
+        .addHeading('Image published', 2)
+        .addTable([[{data:'Field',header:true},{data:'Value',header:true}], ['Image', `\`${process.env.IMAGE_REF}\``]])
+        .write();
+```
+
+### PR comments
+Use `actions/github-script` + a marker-based sticky-comment pattern (see `pr-env-validation.yml` `pr-comment` job for the canonical implementation). Never call `gh pr comment` or curl the GitHub API from a workflow — github-script handles auth, retry, and rate-limit headers.
+
+### Banned patterns
+- `::set-output` / `::set-env` — deprecated since 2022. Use `$GITHUB_OUTPUT` / `$GITHUB_ENV` heredocs.
+- `set -x` in any step that handles secrets.
+- Raw `${{ secrets.* }}` in script bodies — see "Secrets in shell steps" above.
+
+The `lint_workflows` job in `ci-pr.yml` enforces the deprecated-command rule via grep and runs `actionlint` for everything else.
+
 ## Concurrency
 ```yaml
 concurrency:

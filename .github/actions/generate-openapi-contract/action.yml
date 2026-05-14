@@ -1,0 +1,55 @@
+name: 'Generate OpenAPI Contract'
+description: 'Runs the OpenAPI integration test that writes the public OpenAPI spec to the requested path, then verifies the resulting JSON is non-empty.'
+
+inputs:
+  output-path:
+    description: 'Absolute path where the OpenAPI JSON artifact should be written. Passed to the test host via OPENAPI_ARTIFACT_PATH.'
+    required: true
+  working-directory:
+    description: 'Working directory containing the .NET solution to test from.'
+    required: false
+    default: '.'
+  configuration:
+    description: '.NET build configuration.'
+    required: false
+    default: 'Release'
+  test-project:
+    description: 'Path to the integration test project (relative to working-directory).'
+    required: false
+    default: 'tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj'
+  filter:
+    description: 'dotnet test filter expression that triggers OpenAPI generation.'
+    required: false
+    default: 'Feature=OpenApi&FullyQualifiedName~OpenApiDocument_ShouldBeAvailableInTestHostAndDescribePublicApiContractsAsync'
+
+outputs:
+  bytes:
+    description: 'Size of the generated artifact in bytes.'
+    value: ${{ steps.run.outputs.bytes }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Generate OpenAPI artifact
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        OPENAPI_ARTIFACT_PATH: ${{ inputs.output-path }}
+        CONFIGURATION: ${{ inputs.configuration }}
+        TEST_PROJECT: ${{ inputs.test-project }}
+        FILTER: ${{ inputs.filter }}
+      run: |
+        mkdir -p "$(dirname "$OPENAPI_ARTIFACT_PATH")"
+        echo "::group::dotnet test (OpenAPI contract generation)"
+        dotnet test "$TEST_PROJECT" \
+          --configuration "$CONFIGURATION" \
+          --filter "$FILTER"
+        echo "::endgroup::"
+        if ! test -s "$OPENAPI_ARTIFACT_PATH"; then
+          echo "::error title=OpenAPI contract::Artifact was not generated at $OPENAPI_ARTIFACT_PATH"
+          exit 1
+        fi
+        BYTES=$(wc -c < "$OPENAPI_ARTIFACT_PATH")
+        echo "bytes=${BYTES}" >> "$GITHUB_OUTPUT"
+        echo "::notice title=OpenAPI contract::Generated ${BYTES} bytes at $OPENAPI_ARTIFACT_PATH"

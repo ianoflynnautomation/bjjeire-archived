@@ -114,53 +114,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130  # v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f  # v3
-        with:
-          driver: docker-container
-
-      - name: Login to GHCR
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Build & push API image
-        id: build
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6
-        env:
-          DOCKER_BUILD_SUMMARY: false
+        uses: ./.github/actions/docker-build-push-ghcr
         with:
-          context: .
-          file: ./src/BjjEire.Api/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
+          component: api
+          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-api
+          dockerfile: ./src/BjjEire.Api/Dockerfile
+          cache_scope: api-main
           tags: |
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-api:${{ needs.release-please.outputs.api_version }}
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-api:latest
+            type=raw,value=${{ needs.release-please.outputs.api_version }}
+            type=raw,value=latest
           labels: |
             org.opencontainers.image.title=bjjeire-api
             org.opencontainers.image.version=${{ needs.release-please.outputs.api_version }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          provenance: true
-          sbom: true
-          build-args: |
+          build_args: |
             APP_VERSION=${{ needs.release-please.outputs.api_version }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=min
-
-      - name: Attest API image provenance
-        uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45  # v2
-        with:
-          subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-api
-          subject-digest: ${{ steps.build.outputs.digest }}
-          push-to-registry: true
 
   build-push-seeder-image:
     name: Build & Push Seeder Image (Release)
@@ -170,41 +140,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130  # v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f  # v3
-        with:
-          driver: docker-container
-
-      - name: Login to GHCR
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Build & push seeder image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6
-        env:
-          DOCKER_BUILD_SUMMARY: false
+        uses: ./.github/actions/docker-build-push-ghcr
         with:
-          context: .
-          file: ./src/BjjEire.Seeder/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
+          component: seeder
+          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-seeder
+          dockerfile: ./src/BjjEire.Seeder/Dockerfile
+          cache_scope: seeder-main
           tags: |
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-seeder:${{ needs.release-please.outputs.api_version }}
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-seeder:latest
+            type=raw,value=${{ needs.release-please.outputs.api_version }}
+            type=raw,value=latest
           labels: |
             org.opencontainers.image.title=bjjeire-seeder
             org.opencontainers.image.version=${{ needs.release-please.outputs.api_version }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=min
+          build_args: |
+            APP_VERSION=${{ needs.release-please.outputs.api_version }}
 
   build-push-frontend-image:
     name: Build & Push Frontend Image (Release)
@@ -214,43 +166,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130  # v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f  # v3
-        with:
-          driver: docker-container
-
-      - name: Login to GHCR
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Build & push frontend image
-        id: build
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6
-        env:
-          DOCKER_BUILD_SUMMARY: false
+        uses: ./.github/actions/docker-build-push-ghcr
         with:
-          context: .
-          file: ./src/bjjeire-app/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
+          component: frontend
+          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-frontend
+          dockerfile: ./src/bjjeire-app/Dockerfile
+          cache_scope: frontend-main
           tags: |
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-frontend:${{ needs.release-please.outputs.frontend_version }}
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-frontend:latest
+            type=raw,value=${{ needs.release-please.outputs.frontend_version }}
+            type=raw,value=latest
           labels: |
             org.opencontainers.image.title=bjjeire-frontend
             org.opencontainers.image.version=${{ needs.release-please.outputs.frontend_version }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          provenance: true
-          sbom: true
-          build-args: |
+          build_args: |
             APP_VERSION=${{ needs.release-please.outputs.frontend_version }}
             VITE_APP_MSAL_CLIENT_ID=${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
             VITE_APP_MSAL_AUTHORITY=${{ secrets.VITE_APP_MSAL_AUTHORITY }}
@@ -261,15 +192,6 @@ jobs:
             VITE_APP_SOCIAL_INSTAGRAM_URL=${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
             VITE_APP_SOCIAL_FACEBOOK_URL=${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
             VITE_APP_GITHUB_URL=${{ secrets.VITE_APP_GITHUB_URL }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=min
-
-      - name: Attest frontend image provenance
-        uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45  # v2
-        with:
-          subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-frontend
-          subject-digest: ${{ steps.build.outputs.digest }}
-          push-to-registry: true
 
   purge-cloudflare-cache:
     name: Purge Cloudflare CDN Cache
