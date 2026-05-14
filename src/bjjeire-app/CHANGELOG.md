@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.18](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.17...frontend-v0.1.18) (2026-05-14)
+
+
+### ### Features
+
+* improve ui feature flag init ([#148](https://github.com/ianoflynnautomation/bjjeire/issues/148)) ([d6fcc5b](https://github.com/ianoflynnautomation/bjjeire/commit/d6fcc5b55eac998566ac0e678c0bd1e017cfa8f5))
+
 ## [0.1.17](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.16...frontend-v0.1.17) (2026-04-26)
 
 
