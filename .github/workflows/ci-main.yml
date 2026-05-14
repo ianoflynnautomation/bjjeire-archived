@@ -230,9 +230,29 @@ jobs:
       - build_push
     steps:
       - name: Verify all required main-branch jobs succeeded or were intentionally skipped
-        uses: re-actors/alls-green@05ac9388f0aebcb5727afa17fcccfecd6f8ec5fe  # v1.2.2
-        with:
-          jobs: ${{ toJson(needs) }}
+        shell: bash
+        env:
+          NEEDS_JSON: ${{ toJson(needs) }}
+        run: |
+          echo "::group::needs context"
+          echo "$NEEDS_JSON" | jq .
+          echo "::endgroup::"
+          FAILED=$(echo "$NEEDS_JSON" | jq -r 'to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key')
+          {
+            echo "### Main delivery"
+            echo ""
+            echo "| Job | Result |"
+            echo "| --- | --- |"
+            echo "$NEEDS_JSON" | jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$FAILED" ]; then
+            echo "::error title=Main delivery::One or more required jobs did not pass"
+            printf '%s\n' "$FAILED" | while IFS= read -r job; do
+              echo "  - ${job}"
+            done
+            exit 1
+          fi
+          echo "::notice title=Main delivery::All required jobs succeeded or were skipped"
 
   # deploy_production:
   #   name: Deploy to Production
