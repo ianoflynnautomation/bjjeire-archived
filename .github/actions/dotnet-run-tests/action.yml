@@ -23,20 +23,27 @@ runs:
 
     - name: Run Tests
       shell: bash
+      env:
+        PROJECT_PATH: ${{ inputs.project-path }}
+        RESULTS_PREFIX: ${{ inputs.test-results-name-prefix }}
+        FILTER_CRITERIA: ${{ inputs.test-filter-criteria }}
       run: |
-        FILTER_ARG=""
-        if [ -n "${{ inputs.test-filter-criteria }}" ]; then
-          FILTER_ARG="--filter ${{ inputs.test-filter-criteria }}"
+        echo "::group::dotnet test (${RESULTS_PREFIX})"
+        FILTER_ARG=()
+        if [ -n "$FILTER_CRITERIA" ]; then
+          FILTER_ARG=(--filter "$FILTER_CRITERIA")
         fi
-        dotnet test "${{ inputs.project-path }}" \
+        dotnet test "$PROJECT_PATH" \
           --configuration Release \
-          --logger "trx;LogFileName=${{ inputs.test-results-name-prefix }}.trx" \
-          --results-directory "TestResults/${{ inputs.test-results-name-prefix }}" \
-          $FILTER_ARG
+          --logger "trx;LogFileName=${RESULTS_PREFIX}.trx" \
+          --results-directory "TestResults/${RESULTS_PREFIX}" \
+          "${FILTER_ARG[@]}"
+        echo "::endgroup::"
+        echo "::notice title=Tests passed::${RESULTS_PREFIX}"
 
     - name: Upload Test Results
       if: always()
-      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
       with:
         name: test_results_${{ inputs.test-results-name-prefix }}
         path: TestResults/${{ inputs.test-results-name-prefix }}

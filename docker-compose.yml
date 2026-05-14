@@ -98,3 +98,4 @@ secrets:
 networks:
   bjj-network:
     driver: bridge
+

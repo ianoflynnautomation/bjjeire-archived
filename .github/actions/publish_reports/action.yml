@@ -10,12 +10,23 @@ runs:
   using: "composite"
   steps:
     - name: Download all workflow artifacts
-      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
       with:
         path: ${{ inputs.download-path }}
 
+    - name: List downloaded artifacts
+      shell: bash
+      env:
+        DOWNLOAD_PATH: ${{ inputs.download-path }}
+      run: |
+        echo "::group::Downloaded test artifacts"
+        find "$DOWNLOAD_PATH" -maxdepth 3 -type f -name '*.trx' -printf '%p\n' | sort
+        echo "::endgroup::"
+        TRX_COUNT="$(find "$DOWNLOAD_PATH" -type f -name '*.trx' | wc -l | tr -d ' ')"
+        echo "::notice title=Test artifacts::Found ${TRX_COUNT} TRX file(s) under ${DOWNLOAD_PATH}"
+
     - name: Publish Test Results Summary
-      uses: dorny/test-reporter@4a2e97665d5fa767581ef38eca97b9694bd4eef4  # v2
+      uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2  # v3.0.0
       with:
         name: Test Results
         path: "${{ inputs.download-path }}/**/*.trx"
