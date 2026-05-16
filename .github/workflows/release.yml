@@ -122,7 +122,7 @@ jobs:
           dockerfile: ./src/BjjEire.Api/Dockerfile
           cache_scope: api-main
           tags: |
-            type=raw,value=${{ needs.release-please.outputs.api_version }}
+            type=raw,value=v${{ needs.release-please.outputs.api_version }}
             type=raw,value=latest
           labels: |
             org.opencontainers.image.title=bjjeire-api
@@ -148,7 +148,7 @@ jobs:
           dockerfile: ./src/BjjEire.Seeder/Dockerfile
           cache_scope: seeder-main
           tags: |
-            type=raw,value=${{ needs.release-please.outputs.api_version }}
+            type=raw,value=v${{ needs.release-please.outputs.api_version }}
             type=raw,value=latest
           labels: |
             org.opencontainers.image.title=bjjeire-seeder
@@ -174,7 +174,7 @@ jobs:
           dockerfile: ./src/bjjeire-app/Dockerfile
           cache_scope: frontend-main
           tags: |
-            type=raw,value=${{ needs.release-please.outputs.frontend_version }}
+            type=raw,value=v${{ needs.release-please.outputs.frontend_version }}
             type=raw,value=latest
           labels: |
             org.opencontainers.image.title=bjjeire-frontend
