@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.11](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.10...api-v0.1.11) (2026-05-17)
+
+
+### ### Bug Fixes
+
+* **api:** re-publish container image with fixed ([a03bb0c](https://github.com/ianoflynnautomation/bjjeire/commit/a03bb0cf546003dc788a569365eca436afb68994))
+* **api:** re-publish container image with fixed ([8a42557](https://github.com/ianoflynnautomation/bjjeire/commit/8a425573fb667a9a49d4e55d4d4fcfdb35aee85d))
+
 ## [0.1.10](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.9...api-v0.1.10) (2026-05-17)
 
 
