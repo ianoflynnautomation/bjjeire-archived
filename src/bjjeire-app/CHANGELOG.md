@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.20](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.19...frontend-v0.1.20) (2026-05-17)
+
+
+### ### Bug Fixes
+
+* **api:** re-publish v0.1.10 container image ([8e1c4ed](https://github.com/ianoflynnautomation/bjjeire/commit/8e1c4eddf5572ae39b9ff2294a09201fd68ebb87))
+
 ## [0.1.19](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.18...frontend-v0.1.19) (2026-05-16)
 
 
