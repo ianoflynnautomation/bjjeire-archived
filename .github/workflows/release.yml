@@ -26,18 +26,52 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      api_released: ${{ steps.release.outputs['src/BjjEire.Api--release_created'] }}
-      api_tag: ${{ steps.release.outputs['src/BjjEire.Api--tag_name'] }}
-      api_version: ${{ steps.release.outputs['src/BjjEire.Api--version'] }}
-      frontend_released: ${{ steps.release.outputs['src/bjjeire-app--release_created'] }}
-      frontend_tag: ${{ steps.release.outputs['src/bjjeire-app--tag_name'] }}
-      frontend_version: ${{ steps.release.outputs['src/bjjeire-app--version'] }}
+      api_released: ${{ steps.parse.outputs.api_released }}
+      api_tag: ${{ steps.parse.outputs.api_tag }}
+      api_version: ${{ steps.parse.outputs.api_version }}
+      frontend_released: ${{ steps.parse.outputs.frontend_released }}
+      frontend_tag: ${{ steps.parse.outputs.frontend_tag }}
+      frontend_version: ${{ steps.parse.outputs.frontend_version }}
     steps:
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7  # v5.0.0
         id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - name: Parse release-please outputs (manifest-anchored, path-key-agnostic)
+        id: parse
+        env:
+          PATHS_RELEASED: ${{ steps.release.outputs.paths_released }}
+        run: |
+          set -euo pipefail
+          PATHS="${PATHS_RELEASED:-[]}"
+          if [ -z "$PATHS" ] || [ "$PATHS" = "null" ]; then PATHS='[]'; fi
+          echo "::notice title=paths_released::$PATHS"
+
+          released() {
+            echo "$PATHS" | jq -e --arg p "$1" 'index($p) != null' >/dev/null \
+              && echo "true" || echo "false"
+          }
+          version_of() {
+            jq -r --arg p "$1" '.[$p]' .release-please-manifest.json
+          }
+
+          API_RELEASED=$(released "src/BjjEire.Api")
+          FRONTEND_RELEASED=$(released "src/bjjeire-app")
+          API_VERSION=$(version_of "src/BjjEire.Api")
+          FRONTEND_VERSION=$(version_of "src/bjjeire-app")
+
+          {
+            echo "api_released=$API_RELEASED"
+            echo "api_tag=api-v${API_VERSION}"
+            echo "api_version=$API_VERSION"
+            echo "frontend_released=$FRONTEND_RELEASED"
+            echo "frontend_tag=frontend-v${FRONTEND_VERSION}"
+            echo "frontend_version=$FRONTEND_VERSION"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "::notice title=Resolved::api_released=$API_RELEASED api_version=$API_VERSION | frontend_released=$FRONTEND_RELEASED frontend_version=$FRONTEND_VERSION"
 
   publish-api-artifacts:
     name: Publish API NuGet Artifacts
