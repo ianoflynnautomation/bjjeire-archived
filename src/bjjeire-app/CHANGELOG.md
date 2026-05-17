@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.19](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.18...frontend-v0.1.19) (2026-05-16)
+
+
+### ### Bug Fixes
+
+* msal config ([#168](https://github.com/ianoflynnautomation/bjjeire/issues/168)) ([e3b4e5f](https://github.com/ianoflynnautomation/bjjeire/commit/e3b4e5f126ca90fdf54568703144c708a220fbf2))
+
 ## [0.1.18](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.17...frontend-v0.1.18) (2026-05-14)
 
 
