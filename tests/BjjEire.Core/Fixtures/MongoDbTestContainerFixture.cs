@@ -70,8 +70,7 @@ public class MongoDbTestContainerFixture : DatabaseBaseFixture<MongoDbContainer>
         }
     }
 
-    // No-ops: the shared container's lifetime is bound to the test process,
-    // not to any single fixture instance. Cleanup runs from ProcessExit.
+
     public override Task StopContainerAsync() => Task.CompletedTask;
 
     public override Task DisposeAsync() => Task.CompletedTask;

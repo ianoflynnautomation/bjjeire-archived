@@ -20,10 +20,6 @@ internal static class CollectionRunner
         new("Store",       "stores",       typeof(Store),       (s, f) => s.SeedAsync<Store>("Store", f)),
     ];
 
-    /// <summary>
-    /// Returns every <c>*.json</c> file in <c>data/{slug}/</c>, excluding files
-    /// whose names start with <c>_</c> (templates, drafts).
-    /// </summary>
     internal static string[] ResolveDataSources(string slug)
     {
         string dir = Path.Combine("data", slug);
