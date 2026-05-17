@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.9...api-v0.1.10) (2026-05-17)
+
+
+### ### Bug Fixes
+
+* **api:** re-publish v0.1.10 container image ([8e1c4ed](https://github.com/ianoflynnautomation/bjjeire/commit/8e1c4eddf5572ae39b9ff2294a09201fd68ebb87))
+
 ## [0.1.9](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.8...api-v0.1.9) (2026-04-26)
 
 
