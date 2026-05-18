@@ -43,8 +43,8 @@
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(AspnetVersion)" />
   </ItemGroup>
   <ItemGroup Label="MongoDB">
-    <PackageVersion Include="MongoDB.Bson" Version="3.8.0" />
-    <PackageVersion Include="MongoDB.Driver" Version="3.8.0" />
+    <PackageVersion Include="MongoDB.Bson" Version="3.8.1" />
+    <PackageVersion Include="MongoDB.Driver" Version="3.8.1" />
   </ItemGroup>
   <ItemGroup Label="Prometheus">
     <PackageVersion Include="prometheus-net.AspNetCore" Version="8.2.1" />
