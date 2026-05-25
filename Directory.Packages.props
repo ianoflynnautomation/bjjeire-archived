@@ -2,7 +2,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <AspireVersion>13.2.4</AspireVersion>
+    <AspireVersion>13.3.5</AspireVersion>
     <AspnetVersion>10.0.7</AspnetVersion>
     <MicrosoftExtensionsVersion>10.0.7</MicrosoftExtensionsVersion>
   </PropertyGroup>
