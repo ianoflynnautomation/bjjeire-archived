@@ -87,7 +87,7 @@
     <PackageVersion Include="Aspire.Hosting.Orchestration.$(NETCoreSdkRuntimeIdentifier)" Version="$(AspireVersion)" />
   </ItemGroup>
   <ItemGroup Label="QrCode">
-    <PackageVersion Include="Net.Codecrete.QrCodeGenerator" Version="2.1.0" />
+    <PackageVersion Include="Net.Codecrete.QrCodeGenerator" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup Label="Versioning">
     <PackageVersion Include="MinVer" Version="7.0.0" />
