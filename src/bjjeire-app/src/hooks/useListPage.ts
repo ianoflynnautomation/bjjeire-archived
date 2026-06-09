@@ -10,7 +10,7 @@ import {
   type UseListPageSearchResult,
 } from '@/hooks/useListPageSearch'
 
-const DEFAULT_SEARCH_PAGE_SIZE = 200
+const DEFAULT_SEARCH_PAGE_SIZE = 100
 
 interface UseListPageParams<T, TParams extends { page?: number }> {
   queryKeyBase: string[]
