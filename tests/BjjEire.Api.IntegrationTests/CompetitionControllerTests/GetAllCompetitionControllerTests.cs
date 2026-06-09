@@ -203,49 +203,26 @@ public class GetAllCompetitionControllerTests(ApiTestFixture fixture)
     [Theory]
     [InlineData("page=0")]
     [InlineData("page=-1")]
-    public async Task GetAllCompetitions_WithInvalidPageNumber_ShouldUseDefaultPageNumberAsync(string invalidPageQuery)
+    public async Task GetAllCompetitions_WithInvalidPageNumber_ShouldReturnBadRequestAsync(string invalidPageQuery)
     {
-        // Arrange
-        await Database.SeedEntitiesAsync(CompetitionTestDataFactory.CreateCompetition(c =>
-        {
-            c.StartDate = DateTime.UtcNow.AddDays(7);
-            c.EndDate = DateTime.UtcNow.AddDays(8);
-        }));
-
         // Act
         HttpResponseMessage response = await HttpClient.GetAsync($"{ApiRoutes.Competitions}?{invalidPageQuery}");
 
         // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        PagedResponse<CompetitionDto> pagedResponse = await ReadJsonAsync<PagedResponse<CompetitionDto>>(response);
-        _ = pagedResponse.ShouldNotBeNull();
-        pagedResponse.Pagination.CurrentPage.ShouldBe(1);
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
     [Theory]
     [InlineData("pageSize=0")]
     [InlineData("pageSize=-1")]
     [InlineData("pageSize=101")]
-    public async Task GetAllCompetitions_WithInvalidPageSize_ShouldUseDefaultPageSizeAsync(string invalidPageSizeQuery)
+    public async Task GetAllCompetitions_WithInvalidPageSize_ShouldReturnBadRequestAsync(string invalidPageSizeQuery)
     {
-        // Arrange
-        Competition[] competitions = Enumerable.Range(1, 25).Select(i =>
-            CompetitionTestDataFactory.CreateCompetition(c =>
-            {
-                c.StartDate = DateTime.UtcNow.AddDays(i);
-                c.EndDate = DateTime.UtcNow.AddDays(i + 1);
-            })).ToArray();
-        await Database.SeedEntitiesAsync(competitions);
-
         // Act
         HttpResponseMessage response = await HttpClient.GetAsync($"{ApiRoutes.Competitions}?{invalidPageSizeQuery}");
 
         // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        PagedResponse<CompetitionDto> pagedResponse = await ReadJsonAsync<PagedResponse<CompetitionDto>>(response);
-        _ = pagedResponse.ShouldNotBeNull();
-        pagedResponse.Pagination.PageSize.ShouldBe(20);
-        pagedResponse.Data.Count.ShouldBe(20);
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
     [Fact]

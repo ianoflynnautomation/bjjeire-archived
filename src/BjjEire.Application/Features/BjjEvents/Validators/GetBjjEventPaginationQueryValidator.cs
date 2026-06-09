@@ -1,12 +1,12 @@
 // Copyright (c) BjjEire. All rights reserved.
 // Licensed under the MIT License.
 
-
+using BjjEire.Application.Common.Validators;
 using BjjEire.Application.Features.BjjEvents.Queries;
 
 namespace BjjEire.Application.Features.BjjEvents.Validators;
 
-public class GetBjjEventPaginationQueryValidator : AbstractValidator<GetBjjEventPaginationQuery>
+public class GetBjjEventPaginationQueryValidator : BasePaginationQueryValidator<GetBjjEventPaginationQuery>
 {
     public GetBjjEventPaginationQueryValidator()
     {
