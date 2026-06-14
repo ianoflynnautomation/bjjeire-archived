@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.22](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.21...frontend-v0.1.22) (2026-06-14)
+
+
+### ### Bug Fixes
+
+* add pagination max page validation ([#200](https://github.com/ianoflynnautomation/bjjeire/issues/200)) ([069c769](https://github.com/ianoflynnautomation/bjjeire/commit/069c769bd1438a7299faa8341a14e4a76d05e515))
+
 ## [0.1.21](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.20...frontend-v0.1.21) (2026-05-17)
 
 
