@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - name: Run actionlint
         uses: reviewdog/action-actionlint@6fb7acc99f4a1008869fa8a0f09cfca740837d9d  # v1.72.0
         with:
@@ -54,7 +54,7 @@ jobs:
       api: ${{ steps.filter.outputs.api }}
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - id: filter
         uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d  # v4.0.1
         with:
@@ -91,7 +91,7 @@ jobs:
     if: needs.detect-changes.outputs.api == 'true'
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/setup-dotnet
       - name: Check .NET code formatting
         shell: bash
@@ -116,7 +116,7 @@ jobs:
       run:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -152,7 +152,7 @@ jobs:
     outputs:
       build_successful: ${{ steps.build_step.outcome == 'success' }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/setup-dotnet
       - name: Restore dependencies
         shell: bash
@@ -194,7 +194,7 @@ jobs:
             project-path: "tests/BjjEire.Infrastructure.UnitTests/BjjEire.Infrastructure.UnitTests.csproj"
             test-filter-criteria: "Category!=Ignore"
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - name: Run .NET Tests - ${{ matrix.test-type }}
         uses: ./.github/actions/dotnet-run-tests
         with:
@@ -222,7 +222,7 @@ jobs:
             project-path: "tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj"
             test-filter-criteria: "Category!=Ignore"
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - name: Run .NET Tests - ${{ matrix.test-type }}
         uses: ./.github/actions/dotnet-run-tests
         with:
@@ -240,7 +240,7 @@ jobs:
     if: needs.build_dotnet_solution.outputs.build_successful == 'true'
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/setup-dotnet
       - name: Generate OpenAPI contract artifact
         id: gen
@@ -280,9 +280,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout PR
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - name: Checkout base
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
@@ -361,7 +361,7 @@ jobs:
       run:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -400,7 +400,7 @@ jobs:
       run:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -427,7 +427,7 @@ jobs:
       run:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -453,7 +453,7 @@ jobs:
       run:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -487,7 +487,7 @@ jobs:
       run:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -510,7 +510,7 @@ jobs:
     env:
       HUSKY: "0"
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/react-test-browser
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -524,7 +524,7 @@ jobs:
       (needs.test_dotnet_integration.result == 'success' || needs.test_dotnet_integration.result == 'failure') &&
       (needs.test_dotnet_unit.result == 'success' || needs.test_dotnet_unit.result == 'failure')
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - uses: ./.github/actions/publish_reports
 
   pr_complete:
