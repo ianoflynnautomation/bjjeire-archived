@@ -38,7 +38,7 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - name: Parse release-please outputs (manifest-anchored, path-key-agnostic)
         id: parse
         env:
@@ -82,7 +82,7 @@ jobs:
     if: needs.release-please.outputs.api_released == 'true'
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
 
       - name: Pack
         shell: bash
@@ -107,7 +107,7 @@ jobs:
     if: needs.release-please.outputs.frontend_released == 'true'
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
 
       - name: Install dependencies
         working-directory: src/bjjeire-app
@@ -147,7 +147,7 @@ jobs:
     if: needs.release-please.outputs.api_released == 'true'
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - name: Build & push API image
         uses: ./.github/actions/docker-build-push-ghcr
         with:
@@ -173,7 +173,7 @@ jobs:
     if: needs.release-please.outputs.api_released == 'true'
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - name: Build & push seeder image
         uses: ./.github/actions/docker-build-push-ghcr
         with:
@@ -199,7 +199,7 @@ jobs:
     if: needs.release-please.outputs.frontend_released == 'true'
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
       - name: Build & push frontend image
         uses: ./.github/actions/docker-build-push-ghcr
         with:
