@@ -7,12 +7,18 @@ using BjjEire.Application.Common.Services;
 using BjjEire.Domain.Entities.BjjEvents;
 using BjjEire.Domain.Entities.Competitions;
 using BjjEire.Infrastructure;
+using BjjEire.Infrastructure.Configuration;
 using BjjEire.Infrastructure.Data.Mongo;
 using BjjEire.Infrastructure.Features.BjjEvents;
 using BjjEire.Infrastructure.Features.Common;
 using BjjEire.Infrastructure.Features.Competitions;
 
 using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+using MongoDB.Driver.Core.Compression;
+using MongoDB.Driver.Core.Configuration;
 
 #pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Microsoft.Extensions.DependencyInjection;
@@ -36,6 +42,7 @@ public static class DependencyInjection
         ConfigureMongoDb(builder.Services, builder.Configuration);
         _ = builder.Services.AddScoped<IDatabaseContext, MongoDBContext>();
         _ = builder.Services.AddScoped(typeof(IRepository<>), typeof(MongoRepository<>));
+        _ = builder.Services.AddScoped<ILeaderElection, MongoLeaderElection>();
 
         _ = builder.Services.AddHybridCache(options =>
             options.DefaultEntryOptions = new HybridCacheEntryOptions
@@ -76,11 +83,27 @@ public static class DependencyInjection
             throw new InvalidOperationException($"Connection string '{MongoDbConnectionStringName}' not found or is empty in ConnectionStrings.");
         }
 
-        _ = services.AddSingleton<IMongoClient>(_ =>
+        _ = services.AddOptions<MongoDbOptions>()
+            .Bind(configuration.GetSection(MongoDbOptions.SectionName))
+            .ValidateOnStart();
+
+        _ = services.AddSingleton<IMongoClient>(sp =>
         {
+            MongoDbOptions options = sp.GetRequiredService<IOptions<MongoDbOptions>>().Value;
+            ILoggerFactory loggerFactory = sp.GetRequiredService<ILoggerFactory>();
+
             MongoClientSettings clientSettings = MongoClientSettings.FromConnectionString(connectionString);
             clientSettings.ServerApi = new ServerApi(ServerApiVersion.V1);
-            clientSettings.MaxConnectionPoolSize = 100;
+            clientSettings.MaxConnectionPoolSize = options.MaxConnectionPoolSize;
+            clientSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(options.ServerSelectionTimeoutSeconds);
+            clientSettings.ConnectTimeout = TimeSpan.FromSeconds(options.ConnectTimeoutSeconds);
+            clientSettings.SocketTimeout = TimeSpan.FromSeconds(options.SocketTimeoutSeconds);
+            clientSettings.Compressors = options.EnableCompression
+                ? [new CompressorConfiguration(CompressorType.Snappy)]
+                : [];
+            clientSettings.RetryReads = true;
+            clientSettings.RetryWrites = true;
+            clientSettings.LoggingSettings = new LoggingSettings(loggerFactory);
             return new MongoClient(clientSettings);
         });
 

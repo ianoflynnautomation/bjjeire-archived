@@ -3,6 +3,7 @@
 
 using System.Diagnostics;
 
+using BjjEire.Application.Common.Interfaces;
 using BjjEire.Application.Common.Services;
 using BjjEire.Domain.Entities;
 
@@ -54,6 +55,15 @@ public sealed class PeriodicDeactivationService<TEntity>(
         try
         {
             await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
+
+            ILeaderElection leaderElection = scope.ServiceProvider.GetRequiredService<ILeaderElection>();
+            bool isLeader = await leaderElection.TryAcquireAsync(EntityName, _options.LeaseDuration, cancellationToken);
+            if (!isLeader)
+            {
+                PeriodicDeactivationServiceLog.SweepSkippedNotLeader(logger, EntityName);
+                return;
+            }
+
             IDeactivator<TEntity> deactivator = scope.ServiceProvider.GetRequiredService<IDeactivator<TEntity>>();
 
             long deactivatedCount = await deactivator.DeactivateExpiredAsync(cancellationToken);

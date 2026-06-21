@@ -21,7 +21,7 @@ public class GymService(
         GymLog.GettingById(logger, id);
         return await hybridCache.GetOrCreateAsync(
             GymCacheKeys.ById(id),
-            async ct => await gymRepository.GetByIdAsync(id),
+            async ct => await gymRepository.GetByIdAsync(id, ct),
             tags: [GymCacheKeys.Tag]);
     }
 
@@ -30,7 +30,7 @@ public class GymService(
         ArgumentNullException.ThrowIfNull(gym);
         Gym inserted = await gymRepository.InsertAsync(gym);
         GymLog.Inserted(logger, inserted.Id);
-        await hybridCache.RemoveByTagAsync(GymCacheKeys.Tag);
+        await InvalidateAndPrimeAsync(inserted);
     }
 
     public virtual async Task UpdateAsync(Gym gym)
@@ -38,7 +38,7 @@ public class GymService(
         ArgumentNullException.ThrowIfNull(gym);
         Gym updated = await gymRepository.UpdateAsync(gym);
         GymLog.Updated(logger, updated.Id);
-        await hybridCache.RemoveByTagAsync(GymCacheKeys.Tag);
+        await InvalidateAndPrimeAsync(updated);
     }
 
     public virtual async Task DeleteAsync(Gym gym)
@@ -46,6 +46,21 @@ public class GymService(
         ArgumentNullException.ThrowIfNull(gym);
         _ = await gymRepository.DeleteAsync(gym);
         GymLog.Deleted(logger, gym.Id);
+        // Hard invalidate only — no write-through after delete.
+        await hybridCache.RemoveAsync(GymCacheKeys.ById(gym.Id));
         await hybridCache.RemoveByTagAsync(GymCacheKeys.Tag);
+    }
+
+    // Write-through: evict tag-scoped entries (list pages + by-id) so any stale
+    // value is gone, then immediately prime the by-id key with the fresh entity.
+    // Order matters — Set must come after RemoveByTag, otherwise the tag-remove
+    // would clobber the freshly-set value.
+    private async Task InvalidateAndPrimeAsync(Gym fresh)
+    {
+        await hybridCache.RemoveByTagAsync(GymCacheKeys.Tag);
+        await hybridCache.SetAsync(
+            GymCacheKeys.ById(fresh.Id),
+            fresh,
+            tags: [GymCacheKeys.Tag]);
     }
 }

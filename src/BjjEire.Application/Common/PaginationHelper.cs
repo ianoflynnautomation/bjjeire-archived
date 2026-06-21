@@ -17,11 +17,14 @@ public static class PaginationHelper
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(filter);
 
-        int totalRecords = await source.CountAsync(cancellationToken);
-        List<T> pagedData = await source
+        Task<int> countTask = source.CountAsync(cancellationToken);
+        Task<List<T>> dataTask = source
             .Skip((filter.PageNumber - 1) * filter.PageSize)
             .Take(filter.PageSize)
             .ToListAsync(cancellationToken);
+
+        int totalRecords = await countTask.ConfigureAwait(false);
+        List<T> pagedData = await dataTask.ConfigureAwait(false);
 
         int totalPages = (int)Math.Ceiling(totalRecords / (double)filter.PageSize);
 

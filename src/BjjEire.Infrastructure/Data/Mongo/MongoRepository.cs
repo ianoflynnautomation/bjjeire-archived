@@ -2,8 +2,6 @@
 // Licensed under the MIT License.
 
 
-using System.Reflection;
-
 using BjjEire.Application.Common;
 using BjjEire.Application.Common.Exceptions;
 using BjjEire.Application.Common.Interfaces;
@@ -15,6 +13,11 @@ namespace BjjEire.Infrastructure.Data.Mongo;
 
 public class MongoRepository<T> : IRepository<T> where T : BaseEntity
 {
+    private const string BulkUpdateGuidanceMessage =
+        "Empty 'id' is not allowed on per-document operations. " +
+        "For collection-wide bulk updates use UpdateManyAsync(filterExpression, updateBuilder) " +
+        "or DeleteManyAsync(filterExpression) with an explicit filter.";
+
     private readonly IAuditInfoProvider _auditInfoProvider;
     private readonly ILogger<MongoRepository<T>> _logger;
 
@@ -35,193 +38,166 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         Collection = Database.GetCollection<T>(collectionName);
     }
 
-    public virtual Task<T> GetByIdAsync(string id) => Collection.Find(e => e.Id == id).FirstOrDefaultAsync();
+    public virtual Task<T> GetByIdAsync(string id, CancellationToken cancellationToken = default) =>
+        Collection.Find(e => e.Id == id).FirstOrDefaultAsync(cancellationToken);
 
-    public virtual Task<T> GetOneAsync(Expression<Func<T, bool>> predicate) => Collection.Find(predicate).FirstOrDefaultAsync();
+    public virtual Task<T> GetOneAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default) =>
+        Collection.Find(predicate).FirstOrDefaultAsync(cancellationToken);
 
-    public virtual async Task<T> InsertAsync(T entity)
+    public virtual async Task<T> InsertAsync(T entity, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entity);
         entity.CreatedOnUtc = _auditInfoProvider.GetCurrentDateTime();
         entity.CreatedBy = _auditInfoProvider.GetCurrentUser();
-        await Collection.InsertOneAsync(entity);
+        StampExpiry(entity);
+        await Collection.InsertOneAsync(entity, cancellationToken: cancellationToken);
         return entity;
     }
 
-    public virtual async Task<T> UpdateAsync(T entity)
+    public virtual async Task<T> UpdateAsync(T entity, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entity);
         entity.UpdatedOnUtc = _auditInfoProvider.GetCurrentDateTime();
         entity.UpdatedBy = _auditInfoProvider.GetCurrentUser();
+        StampExpiry(entity);
         _ = await Collection.ReplaceOneAsync(x => x.Id == entity.Id, entity,
-            new ReplaceOptions { IsUpsert = false });
+            new ReplaceOptions { IsUpsert = false }, cancellationToken);
         return entity;
     }
 
-    public virtual async Task UpdateFieldAsync<TU>(string id, Expression<Func<T, TU>> expression, TU value)
+    // For entities that opt in via IExpiringEntity, recompute ExpiresAt from
+    // their domain rule. Keeps the TTL field in sync with EndDate changes.
+    private static void StampExpiry(T entity)
     {
-        FilterDefinitionBuilder<T> builder = Builders<T>.Filter;
-        FilterDefinition<T> filter = builder.Eq(x => x.Id, id);
+        if (entity is IExpiringEntity expiring)
+            expiring.ExpiresAt = expiring.ComputeExpiresAt();
+    }
+
+    public virtual async Task UpdateFieldAsync<TU>(string id, Expression<Func<T, TU>> expression, TU value, CancellationToken cancellationToken = default)
+    {
+        RequireId(id);
+        FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, id);
         UpdateDefinition<T> update = Builders<T>.Update
             .Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime())
             .Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser())
             .Set(expression, value);
 
-        _ = await Collection.UpdateOneAsync(filter, update);
+        _ = await Collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
 
-    public virtual async Task IncFieldAsync<TU>(string id, Expression<Func<T, TU>> expression, TU value)
+    public virtual async Task IncFieldAsync<TU>(string id, Expression<Func<T, TU>> expression, TU value, CancellationToken cancellationToken = default)
     {
-        FilterDefinitionBuilder<T> builder = Builders<T>.Filter;
-        FilterDefinition<T> filter = builder.Eq(x => x.Id, id);
-        UpdateDefinition<T> update = Builders<T>.Update
-            .Inc(expression, value);
+        RequireId(id);
+        FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, id);
+        UpdateDefinition<T> update = Builders<T>.Update.Inc(expression, value);
 
-        _ = await Collection.UpdateOneAsync(filter, update);
+        _ = await Collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
 
     public virtual async Task UpdateOneAsync(Expression<Func<T, bool>> filterexpression,
-        UpdateBuilder<T> updateBuilder)
+        UpdateBuilder<T> updateBuilder, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(updateBuilder);
         _ = updateBuilder.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime());
         _ = updateBuilder.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
         UpdateDefinition<T> update = Builders<T>.Update.Combine(updateBuilder.Fields);
-        _ = await Collection.UpdateOneAsync(filterexpression, update);
+        _ = await Collection.UpdateOneAsync(filterexpression, update, cancellationToken: cancellationToken);
     }
 
     public virtual async Task<long> UpdateManyAsync(Expression<Func<T, bool>> filterexpression,
-        UpdateBuilder<T> updateBuilder)
+        UpdateBuilder<T> updateBuilder, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(updateBuilder);
         _ = updateBuilder.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime());
         _ = updateBuilder.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
         UpdateDefinition<T> update = Builders<T>.Update.Combine(updateBuilder.Fields);
-        UpdateResult result = await Collection.UpdateManyAsync(filterexpression, update);
+        UpdateResult result = await Collection.UpdateManyAsync(filterexpression, update, cancellationToken: cancellationToken);
         return result.IsAcknowledged ? result.ModifiedCount : 0;
     }
 
-    public virtual async Task AddToSetAsync<TU>(string id, Expression<Func<T, IEnumerable<TU>>> field, TU value)
+    public virtual async Task AddToSetAsync<TU>(string id, Expression<Func<T, IEnumerable<TU>>> field, TU value, CancellationToken cancellationToken = default)
     {
-        FilterDefinitionBuilder<T> builder = Builders<T>.Filter;
-        FilterDefinition<T> filter = builder.Eq(x => x.Id, id);
-        UpdateDefinition<T> update = Builders<T>.Update.AddToSet(field, value);
+        RequireId(id);
+        FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, id);
+        UpdateDefinition<T> update = WithAudit(Builders<T>.Update.AddToSet(field, value));
 
-        UpdateDefinition<T> updateDate = Builders<T>.Update.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime());
-        UpdateDefinition<T> updateUser = Builders<T>.Update.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
-        UpdateDefinition<T> combinedUpdate = Builders<T>.Update.Combine(update, updateDate, updateUser);
-        _ = await Collection.UpdateOneAsync(filter, combinedUpdate);
+        _ = await Collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
 
     public virtual async Task UpdateToSetAsync<TU, TZ>(string id, Expression<Func<T, IEnumerable<TU>>> field,
-        Expression<Func<TU, TZ>> elemFieldMatch, TZ elemMatch, TU value)
+        Expression<Func<TU, TZ>> elemFieldMatch, TZ elemMatch, TU value, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(field);
+        RequireId(id);
+
         FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, id)
                      & Builders<T>.Filter.ElemMatch(field, Builders<TU>.Filter.Eq(elemFieldMatch, elemMatch));
 
-        ArgumentNullException.ThrowIfNull(field);
-        MemberExpression me = (MemberExpression)field.Body;
-        MemberInfo minfo = me.Member;
-        UpdateDefinition<T> update = Builders<T>.Update.Set($"{minfo.Name}.$", value);
-        UpdateDefinition<T> updateDate = Builders<T>.Update.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime());
-        UpdateDefinition<T> updateUser = Builders<T>.Update.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
-        UpdateDefinition<T> combinedUpdate = Builders<T>.Update.Combine(update, updateDate, updateUser);
+        UpdateDefinition<T> update = WithAudit(Builders<T>.Update.Set($"{GetMemberName(field)}.$", value));
 
-        _ = await Collection.UpdateOneAsync(filter, combinedUpdate);
+        _ = await Collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
 
     public virtual async Task UpdateToSetAsync<TU>(string id, Expression<Func<T, IEnumerable<TU>>> field,
-        Expression<Func<TU, bool>> elemFieldMatch, TU value)
+        Expression<Func<TU, bool>> elemFieldMatch, TU value, CancellationToken cancellationToken = default)
     {
-        FilterDefinition<T> filter = string.IsNullOrEmpty(id)
-            ? Builders<T>.Filter.Where(x => true)
-            : Builders<T>.Filter.Eq(x => x.Id, id)
-              & Builders<T>.Filter.ElemMatch(field, elemFieldMatch);
-
         ArgumentNullException.ThrowIfNull(field);
-        MemberExpression me = (MemberExpression)field.Body;
-        MemberInfo minfo = me.Member;
-        UpdateDefinition<T> update = Builders<T>.Update.Set($"{minfo.Name}.$", value);
+        RequireId(id);
 
-        UpdateDefinition<T> updateDate = Builders<T>.Update.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime());
-        UpdateDefinition<T> updateUser = Builders<T>.Update.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
-        UpdateDefinition<T> combinedUpdate = Builders<T>.Update.Combine(update, updateDate, updateUser);
-        _ = string.IsNullOrEmpty(id)
-            ? await Collection.UpdateManyAsync(filter, combinedUpdate)
-            : await Collection.UpdateOneAsync(filter, combinedUpdate);
+        FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, id)
+                                   & Builders<T>.Filter.ElemMatch(field, elemFieldMatch);
+
+        UpdateDefinition<T> update = WithAudit(Builders<T>.Update.Set($"{GetMemberName(field)}.$", value));
+
+        _ = await Collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
 
-    public virtual async Task UpdateToSetAsync<TU>(Expression<Func<T, IEnumerable<TU>>> field, TU elemFieldMatch, TU value)
+    public virtual async Task UpdateToSetAsync<TU>(Expression<Func<T, IEnumerable<TU>>> field, TU elemFieldMatch, TU value, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(field);
-        MemberExpression me = (MemberExpression)field.Body;
-        MemberInfo minfo = me.Member;
 
-#pragma warning disable CS8602 // Dereference of a possibly null reference.
-        BsonDocument filter =
-        [
-            new BsonElement(minfo.Name, elemFieldMatch.ToString())
-        ];
-#pragma warning restore CS8602 // Dereference of a possibly null reference.
+        // Collection-wide bulk update: in every doc whose array contains elemFieldMatch, replace that element with value.
+        FilterDefinition<T> filter = Builders<T>.Filter.AnyEq(field, elemFieldMatch);
+        UpdateDefinition<T> update = WithAudit(Builders<T>.Update.Set($"{GetMemberName(field)}.$", value));
 
-        UpdateDefinition<T> update = Builders<T>.Update.Set($"{minfo.Name}.$", value);
-
-        UpdateDefinition<T> updateDate = Builders<T>.Update.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime());
-        UpdateDefinition<T> updateUser = Builders<T>.Update.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
-        UpdateDefinition<T> combinedUpdate = Builders<T>.Update.Combine(update, updateDate, updateUser);
-
-        _ = await Collection.UpdateManyAsync(filter, combinedUpdate);
+        _ = await Collection.UpdateManyAsync(filter, update, cancellationToken: cancellationToken);
     }
 
     public virtual async Task PullFilterAsync<TU, TZ>(string id, Expression<Func<T, IEnumerable<TU>>> field,
-        Expression<Func<TU, TZ>> elemFieldMatch, TZ elemMatch)
+        Expression<Func<TU, TZ>> elemFieldMatch, TZ elemMatch, CancellationToken cancellationToken = default)
     {
-        FilterDefinition<T> filter = string.IsNullOrEmpty(id)
-            ? Builders<T>.Filter.Where(x => true)
-            : Builders<T>.Filter.Eq(x => x.Id, id);
-        UpdateDefinition<T> update = Builders<T>.Update.PullFilter(field, Builders<TU>.Filter.Eq(elemFieldMatch, elemMatch));
+        RequireId(id);
+        FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, id);
+        UpdateDefinition<T> update = WithAudit(Builders<T>.Update.PullFilter(field, Builders<TU>.Filter.Eq(elemFieldMatch, elemMatch)));
 
-        UpdateDefinition<T> updateDate = Builders<T>.Update.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime());
-        UpdateDefinition<T> updateUser = Builders<T>.Update.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
-        UpdateDefinition<T> combinedUpdate = Builders<T>.Update.Combine(update, updateDate, updateUser);
-
-        _ = string.IsNullOrEmpty(id)
-            ? await Collection.UpdateManyAsync(filter, combinedUpdate)
-            : await Collection.UpdateOneAsync(filter, combinedUpdate);
+        _ = await Collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
 
     public virtual async Task PullFilterAsync<TU>(string id, Expression<Func<T, IEnumerable<TU>>> field,
-        Expression<Func<TU, bool>> elemFieldMatch)
+        Expression<Func<TU, bool>> elemFieldMatch, CancellationToken cancellationToken = default)
     {
+        RequireId(id);
         FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, id);
-        UpdateDefinition<T> update = Builders<T>.Update.PullFilter(field, elemFieldMatch);
+        UpdateDefinition<T> update = WithAudit(Builders<T>.Update.PullFilter(field, elemFieldMatch));
 
-        UpdateDefinition<T> updateDate = Builders<T>.Update.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime());
-        UpdateDefinition<T> updateUser = Builders<T>.Update.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
-        UpdateDefinition<T> combinedUpdate = Builders<T>.Update.Combine(update, updateDate, updateUser);
-
-        _ = await Collection.UpdateOneAsync(filter, combinedUpdate);
+        _ = await Collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
 
-    public virtual async Task PullAsync(string id, Expression<Func<T, IEnumerable<string>>> field, string element)
+    public virtual async Task PullAsync(string id, Expression<Func<T, IEnumerable<string>>> field, string element, CancellationToken cancellationToken = default)
     {
-        UpdateDefinition<T> update = Builders<T>.Update.Pull(field, element);
+        RequireId(id);
+        FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, id);
+        UpdateDefinition<T> update = WithAudit(Builders<T>.Update.Pull(field, element));
 
-        UpdateDefinition<T> updateDate = Builders<T>.Update.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime());
-        UpdateDefinition<T> updateUser = Builders<T>.Update.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
-        UpdateDefinition<T> combinedUpdate = Builders<T>.Update.Combine(update, updateDate, updateUser);
-
-        _ = string.IsNullOrEmpty(id)
-            ? await Collection.UpdateManyAsync(Builders<T>.Filter.Where(x => true), combinedUpdate)
-            : await Collection.UpdateOneAsync(Builders<T>.Filter.Eq(x => x.Id, id), combinedUpdate);
+        _ = await Collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
 
-    public virtual async Task<T> DeleteAsync(T entity)
+    public virtual async Task<T> DeleteAsync(T entity, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entity);
 
         FilterDefinition<T> filter = Builders<T>.Filter.Eq(e => e.Id, entity.Id);
-        DeleteResult result = await Collection.DeleteOneAsync(filter);
+        DeleteResult result = await Collection.DeleteOneAsync(filter, cancellationToken);
 
         if (result.IsAcknowledged && result.DeletedCount == 0)
         {
@@ -232,20 +208,42 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         return entity;
     }
 
-    public virtual async Task DeleteAsync(IEnumerable<T> entities)
+    public virtual async Task DeleteAsync(IEnumerable<T> entities, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entities);
         List<string> ids = entities.Select(e => e.Id).ToList();
         if (ids.Count == 0)
             return;
         FilterDefinition<T> filter = Builders<T>.Filter.In(e => e.Id, ids);
-        _ = await Collection.DeleteManyAsync(filter);
+        _ = await Collection.DeleteManyAsync(filter, cancellationToken);
     }
 
-    public virtual async Task DeleteManyAsync(Expression<Func<T, bool>> filterExpression) => _ = await Collection.DeleteManyAsync(filterExpression);
-    public Task ClearAsync() => Collection.DeleteManyAsync(Builders<T>.Filter.Empty);
+    public virtual async Task DeleteManyAsync(Expression<Func<T, bool>> filterExpression, CancellationToken cancellationToken = default) =>
+        _ = await Collection.DeleteManyAsync(filterExpression, cancellationToken);
+
+    public Task ClearAsync(CancellationToken cancellationToken = default) =>
+        Collection.DeleteManyAsync(Builders<T>.Filter.Empty, cancellationToken);
 
     public virtual IQueryable<T> Table => Collection.AsQueryable();
 
     public virtual IQueryable<TC> TableCollection<TC>() where TC : class => Database.GetCollection<TC>(typeof(T).Name).AsQueryable();
+
+    private static void RequireId(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            throw new ArgumentException(BulkUpdateGuidanceMessage, nameof(id));
+    }
+
+    private UpdateDefinition<T> WithAudit(UpdateDefinition<T> update) =>
+        Builders<T>.Update.Combine(
+            update,
+            Builders<T>.Update.Set(x => x.UpdatedOnUtc, _auditInfoProvider.GetCurrentDateTime()),
+            Builders<T>.Update.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser()));
+
+    private static string GetMemberName<TField>(Expression<Func<T, TField>> expression)
+    {
+        if (expression.Body is MemberExpression member)
+            return member.Member.Name;
+        throw new ArgumentException($"Expression must select a member directly (got {expression.Body.NodeType}).", nameof(expression));
+    }
 }

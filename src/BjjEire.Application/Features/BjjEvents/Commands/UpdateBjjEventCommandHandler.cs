@@ -8,16 +8,15 @@ using BjjEire.Domain.Entities.BjjEvents;
 
 namespace BjjEire.Application.Features.BjjEvents.Commands;
 
-public sealed class UpdateBjjEventCommandHandler(IBjjEventService bjjEventService, IMapper mapper)
+public sealed class UpdateBjjEventCommandHandler(IBjjEventService bjjEventService, IRepository<BjjEvent> bjjEventRepository, IMapper mapper)
     : IRequestHandler<UpdateBjjEventCommand, UpdateBjjEventResponse>
 {
-
     public async Task<UpdateBjjEventResponse> Handle(UpdateBjjEventCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        BjjEvent bjjEventEntity = await bjjEventService.GetByIdAsync(request.Data.Id)
- ?? throw new NotFoundException(nameof(BjjEvent), request.Data.Id);
+        BjjEvent bjjEventEntity = await bjjEventRepository.GetByIdAsync(request.Data.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(BjjEvent), request.Data.Id);
 
         _ = mapper.Map(request.Data, bjjEventEntity);
         await bjjEventService.UpdateAsync(bjjEventEntity);

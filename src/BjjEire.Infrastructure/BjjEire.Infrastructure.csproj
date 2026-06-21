@@ -17,4 +17,9 @@
     <ProjectReference Include="../BjjEire.SharedKernel/BjjEire.SharedKernel.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="BjjEire.Application.IntegrationTests" />
+    <InternalsVisibleTo Include="BjjEire.Infrastructure.UnitTests" />
+  </ItemGroup>
+
 </Project>

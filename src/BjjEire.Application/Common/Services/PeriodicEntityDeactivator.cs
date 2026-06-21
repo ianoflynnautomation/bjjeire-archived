@@ -29,7 +29,8 @@ public abstract class PeriodicEntityDeactivator<TEntity>(
 
         long deactivatedCount = await repository.UpdateManyAsync(
             ExpiredPredicate(nowUtc),
-            DeactivationUpdate);
+            DeactivationUpdate,
+            cancellationToken);
 
         if (deactivatedCount > 0)
         {

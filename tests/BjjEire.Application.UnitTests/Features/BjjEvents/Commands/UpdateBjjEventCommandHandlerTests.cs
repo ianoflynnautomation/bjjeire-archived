@@ -20,12 +20,13 @@ namespace BjjEire.Application.UnitTests.Features.BjjEvents.Commands;
 public sealed class UpdateBjjEventCommandHandlerTests
 {
     private readonly Mock<IBjjEventService> _serviceMock = new();
+    private readonly Mock<IRepository<BjjEvent>> _repositoryMock = new();
     private readonly Mock<IMapper> _mapperMock = new();
     private readonly UpdateBjjEventCommandHandler _handler;
 
     public UpdateBjjEventCommandHandlerTests()
     {
-        _handler = new UpdateBjjEventCommandHandler(_serviceMock.Object, _mapperMock.Object);
+        _handler = new UpdateBjjEventCommandHandler(_serviceMock.Object, _repositoryMock.Object, _mapperMock.Object);
     }
 
     [Fact]
@@ -38,8 +39,8 @@ public sealed class UpdateBjjEventCommandHandlerTests
         BjjEvent existingEntity = BjjEventTestData.ValidEntity(ObjectIds.Valid1);
         BjjEventDto resultDto = BjjEventTestData.ValidDto(ObjectIds.Valid1);
 
-        _serviceMock
-            .Setup(s => s.GetByIdAsync(ObjectIds.Valid1))
+        _repositoryMock
+            .Setup(r => r.GetByIdAsync(ObjectIds.Valid1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingEntity);
 
         _mapperMock
@@ -61,7 +62,7 @@ public sealed class UpdateBjjEventCommandHandlerTests
         response.ShouldNotBeNull();
         response.Data.ShouldBe(resultDto);
 
-        _serviceMock.Verify(s => s.GetByIdAsync(ObjectIds.Valid1), Times.Once);
+        _repositoryMock.Verify(r => r.GetByIdAsync(ObjectIds.Valid1, It.IsAny<CancellationToken>()), Times.Once);
         _serviceMock.Verify(s => s.UpdateAsync(existingEntity), Times.Once);
     }
 
@@ -72,8 +73,8 @@ public sealed class UpdateBjjEventCommandHandlerTests
         UpdateBjjEventCommand command = new()
         { Data = BjjEventTestData.ValidDto(ObjectIds.Valid1) };
 
-        _serviceMock
-            .Setup(s => s.GetByIdAsync(ObjectIds.Valid1))
+        _repositoryMock
+            .Setup(r => r.GetByIdAsync(ObjectIds.Valid1, It.IsAny<CancellationToken>()))
             .Returns(Task.FromResult<BjjEvent>(null!));
 
         // Act & Assert
@@ -99,7 +100,7 @@ public sealed class UpdateBjjEventCommandHandlerTests
         { Data = dto };
         BjjEvent entity = BjjEventTestData.ValidEntity(ObjectIds.Valid1);
 
-        _serviceMock.Setup(s => s.GetByIdAsync(ObjectIds.Valid1)).ReturnsAsync(entity);
+        _repositoryMock.Setup(r => r.GetByIdAsync(ObjectIds.Valid1, It.IsAny<CancellationToken>())).ReturnsAsync(entity);
         _mapperMock.Setup(m => m.Map(It.IsAny<BjjEventDto>(), It.IsAny<BjjEvent>())).Returns(entity);
         _serviceMock.Setup(s => s.UpdateAsync(It.IsAny<BjjEvent>())).Returns(Task.CompletedTask);
         _mapperMock.Setup(m => m.Map<BjjEventDto>(It.IsAny<object>())).Returns(dto);

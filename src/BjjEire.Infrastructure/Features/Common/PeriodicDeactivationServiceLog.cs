@@ -22,4 +22,8 @@ internal static partial class PeriodicDeactivationServiceLog
     [LoggerMessage(42004, LogLevel.Information,
         "PeriodicDeactivationService<{EntityName}> stopping.")]
     public static partial void ServiceStopping(ILogger logger, string entityName);
+
+    [LoggerMessage(42005, LogLevel.Debug,
+        "{EntityName} sweep skipped — another replica holds the deactivation lease.")]
+    public static partial void SweepSkippedNotLeader(ILogger logger, string entityName);
 }
