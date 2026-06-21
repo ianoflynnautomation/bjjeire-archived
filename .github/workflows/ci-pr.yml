@@ -18,8 +18,8 @@ env:
   DOTNET_VERSION: "10.x"
   NODE_VERSION: "24.x"
   DOTNET_CONTAINER: "mcr.microsoft.com/dotnet/sdk:10.0"
-  NODE_CONTAINER: "node:24-bookworm-slim"
-  PLAYWRIGHT_CONTAINER: "mcr.microsoft.com/playwright:v1.59.1-noble"
+  NODE_CONTAINER: "node:26-bookworm-slim"
+  PLAYWRIGHT_CONTAINER: "mcr.microsoft.com/playwright:v1.60.0-noble"
   SOLUTION_PATH: "BjjEire.sln"
   REACT_APP_PATH: "src/bjjeire-app"
   CONFIGURATION: Release
@@ -108,7 +108,7 @@ jobs:
     name: Lint Frontend
     runs-on: ubuntu-latest
     container:
-      image: node:24-bookworm-slim
+      image: node:26-bookworm-slim
     needs: detect-changes
     if: needs.detect-changes.outputs.frontend == 'true'
     timeout-minutes: 10
@@ -351,7 +351,7 @@ jobs:
     name: Check Frontend API Compatibility
     runs-on: ubuntu-latest
     container:
-      image: node:24-bookworm-slim
+      image: node:26-bookworm-slim
     needs: [publish_openapi_contract]
     if: needs.publish_openapi_contract.result == 'success'
     timeout-minutes: 10
@@ -389,7 +389,7 @@ jobs:
     name: Build Frontend
     runs-on: ubuntu-latest
     container:
-      image: node:24-bookworm-slim
+      image: node:26-bookworm-slim
     needs: detect-changes
     if: needs.detect-changes.outputs.frontend == 'true'
     timeout-minutes: 15
@@ -417,7 +417,7 @@ jobs:
     name: Test Frontend Unit
     runs-on: ubuntu-latest
     container:
-      image: node:24-bookworm-slim
+      image: node:26-bookworm-slim
     needs: detect-changes
     if: needs.detect-changes.outputs.frontend == 'true'
     timeout-minutes: 10
@@ -443,7 +443,7 @@ jobs:
     name: Test Frontend Pact Contracts
     runs-on: ubuntu-latest
     container:
-      image: node:24-bookworm-slim
+      image: node:26-bookworm-slim
     needs: detect-changes
     if: needs.detect-changes.outputs.frontend == 'true'
     timeout-minutes: 10
@@ -477,7 +477,7 @@ jobs:
     name: Test Frontend Integration
     runs-on: ubuntu-latest
     container:
-      image: node:24-bookworm-slim
+      image: node:26-bookworm-slim
     needs: [lint_frontend, build_frontend, test_frontend_unit]
     if: needs.lint_frontend.result == 'success' && needs.build_frontend.result == 'success' && needs.test_frontend_unit.result == 'success'
     timeout-minutes: 10
@@ -503,7 +503,7 @@ jobs:
     name: Test Frontend Browser
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.59.1-noble
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
     needs: [lint_frontend, build_frontend, test_frontend_unit]
     if: needs.lint_frontend.result == 'success' && needs.build_frontend.result == 'success' && needs.test_frontend_unit.result == 'success'
     timeout-minutes: 15

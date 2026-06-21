@@ -18,7 +18,7 @@ permissions:
 env:
   REGISTRY: ghcr.io
   DOTNET_CONTAINER: "mcr.microsoft.com/dotnet/sdk:10.0"
-  NODE_CONTAINER: "node:24-bookworm-slim"
+  NODE_CONTAINER: "node:26-bookworm-slim"
 
 jobs:
   release-please:
@@ -102,7 +102,7 @@ jobs:
     name: Publish Frontend Dist Artifacts
     runs-on: ubuntu-latest
     container:
-      image: node:24-bookworm-slim
+      image: node:26-bookworm-slim
     needs: release-please
     if: needs.release-please.outputs.frontend_released == 'true'
     timeout-minutes: 15

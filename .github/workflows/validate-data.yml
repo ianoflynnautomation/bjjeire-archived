@@ -17,7 +17,7 @@ concurrency:
 
 env:
   DOTNET_CONTAINER: "mcr.microsoft.com/dotnet/sdk:10.0"
-  NODE_CONTAINER: "node:24-bookworm-slim"
+  NODE_CONTAINER: "node:26-bookworm-slim"
 
 jobs:
   validate-data:
@@ -41,7 +41,7 @@ jobs:
     name: Coordinates within Ireland bounding box
     runs-on: ubuntu-latest
     container:
-      image: node:24-bookworm-slim
+      image: node:26-bookworm-slim
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
