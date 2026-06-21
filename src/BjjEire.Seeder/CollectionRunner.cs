@@ -31,10 +31,9 @@ internal static class CollectionRunner
         if (!Directory.Exists(dir))
             return [];
 
-        return Directory.EnumerateFiles(dir, "*.json", SearchOption.TopDirectoryOnly)
+        return [.. Directory.EnumerateFiles(dir, "*.json", SearchOption.TopDirectoryOnly)
             .Where(f => !Path.GetFileName(f).StartsWith('_'))
-            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)];
     }
 
     internal static async Task<int> RunAsync(SeederService seeder, string? filter, bool prune)

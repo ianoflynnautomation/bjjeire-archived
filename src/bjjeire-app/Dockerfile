@@ -1,4 +1,4 @@
-FROM node:25-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
@@ -32,7 +32,7 @@ ENV VITE_APP_GITHUB_URL=${VITE_APP_GITHUB_URL}
 
 RUN npm run build
 
-FROM caddy:2.11.2-alpine
+FROM caddy:2.11.4-alpine
 ARG APP_VERSION=dev
 LABEL org.opencontainers.image.version="${APP_VERSION}"
 
