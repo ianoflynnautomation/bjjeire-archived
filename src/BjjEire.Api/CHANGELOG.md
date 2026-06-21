@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.13](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.12...api-v0.1.13) (2026-06-21)
+
+
+### ### Features
+
+* add mongo leader election and lock features ([#213](https://github.com/ianoflynnautomation/bjjeire/issues/213)) ([01a18dd](https://github.com/ianoflynnautomation/bjjeire/commit/01a18dde9dd4d6043c1b5832966b4ce13308267e))
+
 ## [0.1.12](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.11...api-v0.1.12) (2026-06-14)
 
 
