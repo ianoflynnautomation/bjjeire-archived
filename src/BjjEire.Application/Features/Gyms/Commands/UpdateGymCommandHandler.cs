@@ -8,16 +8,15 @@ using BjjEire.Domain.Entities.Gyms;
 
 namespace BjjEire.Application.Features.Gyms.Commands;
 
-public sealed class UpdateGymCommandHandler(IGymService gymService, IMapper mapper)
+public sealed class UpdateGymCommandHandler(IGymService gymService, IRepository<Gym> gymRepository, IMapper mapper)
     : IRequestHandler<UpdateGymCommand, UpdateGymResponse>
 {
-
     public async Task<UpdateGymResponse> Handle(UpdateGymCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        Gym gymEntity = await gymService.GetByIdAsync(request.Data.Id)
- ?? throw new NotFoundException(nameof(Gym), request.Data.Id);
+        Gym gymEntity = await gymRepository.GetByIdAsync(request.Data.Id, cancellationToken)
+            ?? throw new NotFoundException(nameof(Gym), request.Data.Id);
 
         _ = mapper.Map(request.Data, gymEntity);
         await gymService.UpdateAsync(gymEntity);

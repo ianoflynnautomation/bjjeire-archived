@@ -4,8 +4,17 @@
 namespace BjjEire.Domain.Entities.Competitions;
 
 
-public class Competition : BaseEntity
+public class Competition : BaseEntity, IExpiringEntity
 {
+    public static readonly TimeSpan ExpiryGrace = TimeSpan.FromDays(365 * 2);
+
+    [BsonElement("expiresAt")]
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
+    public DateTime? ExpiresAt { get; set; }
+
+    public DateTime? ComputeExpiresAt() =>
+        EndDate is { } end ? end.Add(ExpiryGrace) : null;
+
     [BsonElement("slug")]
     public string Slug { get; set; } = string.Empty;
 

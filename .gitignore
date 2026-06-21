@@ -111,6 +111,7 @@ certs/
 
 # Build and Test Artifacts
 test-results/
+target/
 *.trx
 *.coverage
 *.coveragexml

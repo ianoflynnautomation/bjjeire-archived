@@ -10,14 +10,19 @@ namespace BjjEire.Seeder;
 
 internal static class CollectionRunner
 {
-    internal sealed record Collection(string Name, string Slug, Type EntityType, Func<SeederService, string, Task<int>> Seed);
+    internal sealed record Collection(
+        string Name,
+        string Slug,
+        Type EntityType,
+        Func<SeederService, string, Task<SeedResult>> Seed,
+        Func<SeederService, IReadOnlyCollection<string>, Task<int>> Prune);
 
     internal static readonly Collection[] All =
     [
-        new("Gym",         "gyms",         typeof(Gym),         (s, f) => s.SeedAsync<Gym>("Gym", f)),
-        new("BjjEvent",    "bjj-events",   typeof(BjjEvent),    (s, f) => s.SeedAsync<BjjEvent>("BjjEvent", f)),
-        new("Competition", "competitions", typeof(Competition), (s, f) => s.SeedAsync<Competition>("Competition", f)),
-        new("Store",       "stores",       typeof(Store),       (s, f) => s.SeedAsync<Store>("Store", f)),
+        new("Gym",         "gyms",         typeof(Gym),         (s, f) => s.SeedAsync<Gym>("Gym", f),                 (s, ids) => s.PruneAsync<Gym>("Gym", ids)),
+        new("BjjEvent",    "bjj-events",   typeof(BjjEvent),    (s, f) => s.SeedAsync<BjjEvent>("BjjEvent", f),       (s, ids) => s.PruneAsync<BjjEvent>("BjjEvent", ids)),
+        new("Competition", "competitions", typeof(Competition), (s, f) => s.SeedAsync<Competition>("Competition", f), (s, ids) => s.PruneAsync<Competition>("Competition", ids)),
+        new("Store",       "stores",       typeof(Store),       (s, f) => s.SeedAsync<Store>("Store", f),             (s, ids) => s.PruneAsync<Store>("Store", ids)),
     ];
 
     internal static string[] ResolveDataSources(string slug)
@@ -32,7 +37,7 @@ internal static class CollectionRunner
             .ToArray();
     }
 
-    internal static async Task<int> RunAsync(SeederService seeder, string? filter)
+    internal static async Task<int> RunAsync(SeederService seeder, string? filter, bool prune)
     {
         Collection[] toRun = filter is null
             ? All
@@ -45,10 +50,18 @@ internal static class CollectionRunner
         }
 
         int exitCode = 0;
-        foreach (Collection? c in toRun)
+        foreach (Collection c in toRun)
         {
+            List<string> seededIds = [];
             foreach (string file in ResolveDataSources(c.Slug))
-                exitCode |= await c.Seed(seeder, file);
+            {
+                SeedResult result = await c.Seed(seeder, file);
+                exitCode |= result.ExitCode;
+                seededIds.AddRange(result.Ids);
+            }
+
+            if (prune)
+                exitCode |= await c.Prune(seeder, seededIds);
         }
 
         return exitCode;

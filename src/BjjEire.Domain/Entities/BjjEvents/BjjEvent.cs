@@ -7,8 +7,19 @@ using BjjEire.Domain.Enums;
 
 namespace BjjEire.Domain.Entities.BjjEvents;
 
-public class BjjEvent : BaseEntity
+public class BjjEvent : BaseEntity, IExpiringEntity
 {
+    // Grace period kept past the event's end date before Mongo's TTL monitor
+    // hard-deletes the document. Preserves audit / historical-search semantics.
+    public static readonly TimeSpan ExpiryGrace = TimeSpan.FromDays(365 * 2);
+
+    [BsonElement("expiresAt")]
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
+    public DateTime? ExpiresAt { get; set; }
+
+    public DateTime? ComputeExpiresAt() =>
+        Schedule?.EndDate is { } end ? end.Add(ExpiryGrace) : null;
+
     [BsonElement("name")]
     public string Name { get; set; } = string.Empty;
 

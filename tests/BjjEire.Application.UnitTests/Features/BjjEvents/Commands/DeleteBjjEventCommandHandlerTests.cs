@@ -21,11 +21,12 @@ namespace BjjEire.Application.UnitTests.Features.BjjEvents.Commands;
 public sealed class DeleteBjjEventCommandHandlerTests
 {
     private readonly Mock<IBjjEventService> _serviceMock = new();
+    private readonly Mock<IRepository<BjjEvent>> _repositoryMock = new();
     private readonly DeleteBjjEventCommandHandler _handler;
 
     public DeleteBjjEventCommandHandlerTests()
     {
-        _handler = new DeleteBjjEventCommandHandler(_serviceMock.Object);
+        _handler = new DeleteBjjEventCommandHandler(_serviceMock.Object, _repositoryMock.Object);
     }
 
     [Fact]
@@ -36,8 +37,8 @@ public sealed class DeleteBjjEventCommandHandlerTests
         DeleteBjjEventCommand command = new()
         { Id = ObjectIds.Valid1 };
 
-        _serviceMock
-            .Setup(s => s.GetByIdAsync(ObjectIds.Valid1))
+        _repositoryMock
+            .Setup(r => r.GetByIdAsync(ObjectIds.Valid1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(entity);
 
         _serviceMock
@@ -51,7 +52,7 @@ public sealed class DeleteBjjEventCommandHandlerTests
         response.ShouldNotBeNull();
         response.IsSuccess.ShouldBeTrue();
 
-        _serviceMock.Verify(s => s.GetByIdAsync(ObjectIds.Valid1), Times.Once);
+        _repositoryMock.Verify(r => r.GetByIdAsync(ObjectIds.Valid1, It.IsAny<CancellationToken>()), Times.Once);
         _serviceMock.Verify(s => s.DeleteAsync(entity), Times.Once);
     }
 
@@ -62,8 +63,8 @@ public sealed class DeleteBjjEventCommandHandlerTests
         DeleteBjjEventCommand command = new()
         { Id = ObjectIds.Valid1 };
 
-        _serviceMock
-            .Setup(s => s.GetByIdAsync(ObjectIds.Valid1))
+        _repositoryMock
+            .Setup(r => r.GetByIdAsync(ObjectIds.Valid1, It.IsAny<CancellationToken>()))
             .Returns(Task.FromResult<BjjEvent>(null!));
 
         // Act & Assert
@@ -88,7 +89,7 @@ public sealed class DeleteBjjEventCommandHandlerTests
         DeleteBjjEventCommand command = new()
         { Id = ObjectIds.Valid1 };
 
-        _serviceMock.Setup(s => s.GetByIdAsync(ObjectIds.Valid1)).ReturnsAsync(entity);
+        _repositoryMock.Setup(r => r.GetByIdAsync(ObjectIds.Valid1, It.IsAny<CancellationToken>())).ReturnsAsync(entity);
         _serviceMock.Setup(s => s.DeleteAsync(It.IsAny<BjjEvent>())).Returns(Task.CompletedTask);
 
         await _handler.Handle(command, CancellationToken.None);
