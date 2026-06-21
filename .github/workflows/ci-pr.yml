@@ -19,7 +19,7 @@ env:
   NODE_VERSION: "24.x"
   DOTNET_CONTAINER: "mcr.microsoft.com/dotnet/sdk:10.0"
   NODE_CONTAINER: "node:26-bookworm-slim"
-  PLAYWRIGHT_CONTAINER: "mcr.microsoft.com/playwright:v1.60.0-noble"
+  PLAYWRIGHT_CONTAINER: "mcr.microsoft.com/playwright:v1.61.0-noble"
   SOLUTION_PATH: "BjjEire.sln"
   REACT_APP_PATH: "src/bjjeire-app"
   CONFIGURATION: Release
@@ -326,7 +326,7 @@ jobs:
         shell: bash
         run: |
           echo "::group::Install oasdiff v1.14.0"
-          curl -sSfL https://raw.githubusercontent.com/Tufin/oasdiff/main/install.sh | sh -s -- -b /usr/local/bin v1.14.0
+          curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.14.0 sh
           echo "::endgroup::"
       - name: Compare OpenAPI contracts
         if: steps.base_contract.outputs.skip != 'true'
@@ -503,7 +503,7 @@ jobs:
     name: Test Frontend Browser
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      image: mcr.microsoft.com/playwright:v1.61.0-noble
     needs: [lint_frontend, build_frontend, test_frontend_unit]
     if: needs.lint_frontend.result == 'success' && needs.build_frontend.result == 'success' && needs.test_frontend_unit.result == 'success'
     timeout-minutes: 15
