@@ -6,6 +6,8 @@ using BjjEire.Application.Common;
 using BjjEire.Application.Common.Exceptions;
 using BjjEire.Application.Common.Interfaces;
 using BjjEire.Domain.Entities;
+using BjjEire.Domain.Entities.Auditing;
+using BjjEire.Domain.Enums;
 
 using Microsoft.Extensions.Logging;
 
@@ -19,13 +21,18 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         "or DeleteManyAsync(filterExpression) with an explicit filter.";
 
     private readonly IAuditInfoProvider _auditInfoProvider;
+    private readonly IAuditLogRepository? _auditLog;
     private readonly ILogger<MongoRepository<T>> _logger;
 
     public IMongoCollection<T> Collection { get; }
 
     protected IMongoDatabase Database { get; }
 
-    public MongoRepository(IMongoDatabase database, IAuditInfoProvider auditInfoProvider, ILogger<MongoRepository<T>> logger)
+    public MongoRepository(
+        IMongoDatabase database,
+        IAuditInfoProvider auditInfoProvider,
+        ILogger<MongoRepository<T>> logger,
+        IAuditLogRepository? auditLog = null)
     {
         ArgumentNullException.ThrowIfNull(database);
         ArgumentNullException.ThrowIfNull(auditInfoProvider);
@@ -33,6 +40,7 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
 
         Database = database;
         _auditInfoProvider = auditInfoProvider;
+        _auditLog = auditLog;
         _logger = logger;
         string collectionName = typeof(T).Name;
         Collection = Database.GetCollection<T>(collectionName);
@@ -112,7 +120,9 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         _ = updateBuilder.Set(x => x.UpdatedBy, _auditInfoProvider.GetCurrentUser());
         UpdateDefinition<T> update = Builders<T>.Update.Combine(updateBuilder.Fields);
         UpdateResult result = await Collection.UpdateManyAsync(filterexpression, update, cancellationToken: cancellationToken);
-        return result.IsAcknowledged ? result.ModifiedCount : 0;
+        long modified = result.IsAcknowledged ? result.ModifiedCount : 0;
+        await RecordAuditAsync(AuditAction.UpdateMany, modified, null, null, cancellationToken);
+        return modified;
     }
 
     public virtual async Task AddToSetAsync<TU>(string id, Expression<Func<T, IEnumerable<TU>>> field, TU value, CancellationToken cancellationToken = default)
@@ -205,6 +215,7 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
             throw new ConcurrencyException($"Concurrency conflict for entity with ID {entity.Id}.");
         }
 
+        await RecordAuditAsync(AuditAction.Delete, AffectedOf(result), entity.Id, null, cancellationToken);
         return entity;
     }
 
@@ -215,14 +226,52 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         if (ids.Count == 0)
             return;
         FilterDefinition<T> filter = Builders<T>.Filter.In(e => e.Id, ids);
-        _ = await Collection.DeleteManyAsync(filter, cancellationToken);
+        DeleteResult result = await Collection.DeleteManyAsync(filter, cancellationToken);
+        await RecordAuditAsync(AuditAction.DeleteMany, AffectedOf(result), null, ids, cancellationToken);
     }
 
-    public virtual async Task DeleteManyAsync(Expression<Func<T, bool>> filterExpression, CancellationToken cancellationToken = default) =>
-        _ = await Collection.DeleteManyAsync(filterExpression, cancellationToken);
+    public virtual async Task DeleteManyAsync(Expression<Func<T, bool>> filterExpression, CancellationToken cancellationToken = default)
+    {
+        DeleteResult result = await Collection.DeleteManyAsync(filterExpression, cancellationToken);
+        await RecordAuditAsync(AuditAction.DeleteMany, AffectedOf(result), null, null, cancellationToken);
+    }
 
-    public Task ClearAsync(CancellationToken cancellationToken = default) =>
-        Collection.DeleteManyAsync(Builders<T>.Filter.Empty, cancellationToken);
+    public async Task ClearAsync(CancellationToken cancellationToken = default)
+    {
+        DeleteResult result = await Collection.DeleteManyAsync(Builders<T>.Filter.Empty, cancellationToken);
+        await RecordAuditAsync(AuditAction.Clear, AffectedOf(result), null, null, cancellationToken);
+    }
+
+    private static long AffectedOf(DeleteResult result) => result.IsAcknowledged ? result.DeletedCount : 0;
+
+    // Best-effort: a failure to write the trail must not fail the data operation
+    // itself, but it is logged at Error so it is never silently lost.
+    private async Task RecordAuditAsync(
+        AuditAction action, long affectedCount, string? entityId,
+        IReadOnlyList<string>? entityIds, CancellationToken cancellationToken)
+    {
+        if (_auditLog is null)
+            return;
+
+        try
+        {
+            await _auditLog.RecordAsync(new AuditLogEntry
+            {
+                Action = action,
+                EntityType = typeof(T).Name,
+                EntityId = entityId,
+                EntityIds = entityIds,
+                AffectedCount = affectedCount,
+                Actor = _auditInfoProvider.GetCurrentUser(),
+                CorrelationId = _auditInfoProvider.GetCorrelationId(),
+                TimestampUtc = _auditInfoProvider.GetCurrentDateTime(),
+            }, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            MongoRepositoryLog.AuditRecordFailed(_logger, ex, action.ToString(), typeof(T).Name, affectedCount);
+        }
+    }
 
     public virtual IQueryable<T> Table => Collection.AsQueryable();
 

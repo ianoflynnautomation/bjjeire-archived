@@ -77,6 +77,37 @@ public sealed class AuditInfoProviderTests
     }
 
 
+    [Fact]
+    public void GetCorrelationId_WhenActivityIsCurrent_ReturnsActivityTraceId()
+    {
+        using System.Diagnostics.Activity activity = new("test");
+        _ = activity.Start();
+
+        string result = new AuditInfoProvider(new Mock<IHttpContextAccessor>().Object).GetCorrelationId();
+
+        result.ShouldBe(activity.TraceId.ToString());
+    }
+
+    [Fact]
+    public void GetCorrelationId_WhenNoContextOrActivity_ReturnsNonEmptyValue()
+    {
+        System.Diagnostics.Activity? previous = System.Diagnostics.Activity.Current;
+        System.Diagnostics.Activity.Current = null;
+        try
+        {
+            Mock<IHttpContextAccessor> accessor = new();
+            accessor.Setup(x => x.HttpContext).Returns((HttpContext?)null);
+
+            string result = new AuditInfoProvider(accessor.Object).GetCorrelationId();
+
+            result.ShouldNotBeNullOrWhiteSpace();
+        }
+        finally
+        {
+            System.Diagnostics.Activity.Current = previous;
+        }
+    }
+
     private static HttpContext ContextWithClaims(params Claim[] claims)
     {
         ClaimsIdentity identity = new(claims, "TestAuth");

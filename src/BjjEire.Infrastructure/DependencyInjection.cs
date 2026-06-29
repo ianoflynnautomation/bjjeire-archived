@@ -9,6 +9,7 @@ using BjjEire.Domain.Entities.Competitions;
 using BjjEire.Infrastructure;
 using BjjEire.Infrastructure.Configuration;
 using BjjEire.Infrastructure.Data.Mongo;
+using BjjEire.Infrastructure.Features.Auditing;
 using BjjEire.Infrastructure.Features.BjjEvents;
 using BjjEire.Infrastructure.Features.Common;
 using BjjEire.Infrastructure.Features.Competitions;
@@ -41,6 +42,7 @@ public static class DependencyInjection
 
         ConfigureMongoDb(builder.Services, builder.Configuration);
         _ = builder.Services.AddScoped<IDatabaseContext, MongoDBContext>();
+        _ = builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         _ = builder.Services.AddScoped(typeof(IRepository<>), typeof(MongoRepository<>));
         _ = builder.Services.AddScoped<ILeaderElection, MongoLeaderElection>();
 
