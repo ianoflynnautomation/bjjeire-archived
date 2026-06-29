@@ -35,6 +35,22 @@ describe('formatFetchError', () => {
     expect(formatFetchError(err)).toBe(NETWORK_MSG)
   })
 
+  it('returns network message for axios network errors (ERR_NETWORK)', () => {
+    const err = Object.assign(new Error('Network Error'), {
+      name: 'AxiosError',
+      code: 'ERR_NETWORK',
+    })
+    expect(formatFetchError(err)).toBe(NETWORK_MSG)
+  })
+
+  it('returns the status message for axios HTTP errors (not the network message)', () => {
+    const err = Object.assign(
+      new Error('Request failed with status code 500'),
+      { name: 'AxiosError', code: 'ERR_BAD_RESPONSE' }
+    )
+    expect(formatFetchError(err)).toBe('Request failed with status code 500')
+  })
+
   it('returns the string directly for string errors', () => {
     expect(formatFetchError('custom error string')).toBe('custom error string')
   })

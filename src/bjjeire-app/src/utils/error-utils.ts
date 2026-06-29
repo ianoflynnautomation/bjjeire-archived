@@ -6,9 +6,13 @@ export function formatFetchError(error: unknown): string {
   }
 
   if (error instanceof Error) {
+    const message = error.message?.toLowerCase() ?? ''
+    const code = (error as { code?: unknown }).code
     if (
-      error.message?.toLowerCase().includes('failed to fetch') ||
-      error.message?.toLowerCase().includes('networkerror') ||
+      code === 'ERR_NETWORK' ||
+      message.includes('failed to fetch') ||
+      message.includes('networkerror') ||
+      message.includes('network error') ||
       error.name === 'TypeError'
     ) {
       return 'Could not connect to the server. Please check your internet connection and try again.'
