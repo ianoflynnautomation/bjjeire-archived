@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.23](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.22...frontend-v0.1.23) (2026-06-29)
+
+
+### ### Features
+
+* add audit log ([#228](https://github.com/ianoflynnautomation/bjjeire/issues/228)) ([862c8a1](https://github.com/ianoflynnautomation/bjjeire/commit/862c8a1ab27819babe3a701bd5f89ccd578ba8b5))
+
 ## [0.1.22](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.21...frontend-v0.1.22) (2026-06-14)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.14](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.13...api-v0.1.14) (2026-06-29)
+
+
+### ### Features
+
+* add audit log ([#228](https://github.com/ianoflynnautomation/bjjeire/issues/228)) ([862c8a1](https://github.com/ianoflynnautomation/bjjeire/commit/862c8a1ab27819babe3a701bd5f89ccd578ba8b5))
+
 ## [0.1.13](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.12...api-v0.1.13) (2026-06-21)
 
 
