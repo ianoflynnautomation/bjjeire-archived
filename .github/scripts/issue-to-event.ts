@@ -1,14 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import {
-  parseIssueForm,
-  value,
-  newObjectId,
-  nowIsoUtc,
-  slugify,
-  setOutput,
-} from './issue-form-parser.mjs';
+import { parseIssueForm, value, newObjectId, nowIsoUtc, slugify, setOutput } from './issue-form-parser.ts';
+import type { BjjEvent } from './types.ts';
 
 const body = process.env.ISSUE_BODY ?? '';
 const author = process.env.ISSUE_AUTHOR ?? 'community';
@@ -21,14 +15,14 @@ if (!name) {
   process.exit(1);
 }
 
-const event = {
+const event: BjjEvent = {
   id: newObjectId(),
   name,
   description: value(sections, 'Short description') ?? '',
   status: 'Active',
-  // The Domain may evolve to add date/venue/website fields. We attach what we have
-  // as additional properties; the schema validator (if it sets additionalProperties=false)
-  // will surface mismatches in CI for a maintainer to clean up before merge.
+  // The Domain may evolve to add date/venue/website fields. We attach what we have;
+  // validate-data (strict deserialization) will surface any mismatch for a
+  // maintainer to clean up before merge.
   date: value(sections, 'Date (YYYY-MM-DD)'),
   venue: value(sections, 'Venue (city and/or full address)'),
   website: value(sections, 'Event website or registration link'),
@@ -46,8 +40,8 @@ if (fs.existsSync(outPath)) {
   process.exit(1);
 }
 
-fs.writeFileSync(outPath, JSON.stringify([event], null, 2) + '\n');
+fs.writeFileSync(outPath, `${JSON.stringify([event], null, 2)}\n`);
 console.log(`Wrote ${outPath}`);
 
-setOutput('event_name', name);
-setOutput('event_path', outPath);
+setOutput('name', name);
+setOutput('path', outPath);

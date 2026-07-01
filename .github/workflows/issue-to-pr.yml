@@ -9,76 +9,111 @@ permissions:
   pull-requests: write
   issues: write
 
-env:
-  NODE_CONTAINER: "node:26-bookworm-slim"
+concurrency:
+  group: issue-to-pr-${{ github.event.issue.number }}
+  cancel-in-progress: false
 
 jobs:
-  gym-from-issue:
-    if: github.event.label.name == 'approved:gym'
-    name: Open PR from approved gym issue
+  data-from-issue:
+    name: Open PR from approved contribution issue
+    if: >-
+      github.event.label.name == 'approved:gym' ||
+      github.event.label.name == 'approved:event' ||
+      github.event.label.name == 'approved:competition' ||
+      github.event.label.name == 'approved:store'
     runs-on: ubuntu-latest
     container:
-      image: node:26-bookworm-slim
+      image: node:26-bookworm-slim # node >= 23.6 runs the .ts generators natively (no build)
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
         with:
           fetch-depth: 0
 
-      - name: Build gym JSON from issue body
+      - name: Resolve contribution type
+        id: kind
+        env:
+          LABEL: ${{ github.event.label.name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$LABEL" in
+            approved:gym)         KIND=gym;         SCRIPT=issue-to-gym.ts;         TYPE_LABEL='type:gym';         DATA_DIR=gyms ;;
+            approved:event)       KIND=event;       SCRIPT=issue-to-event.ts;       TYPE_LABEL='type:event';       DATA_DIR=bjj-events ;;
+            approved:competition) KIND=competition; SCRIPT=issue-to-competition.ts; TYPE_LABEL='type:competition'; DATA_DIR=competitions ;;
+            approved:store)       KIND=store;       SCRIPT=issue-to-store.ts;       TYPE_LABEL='type:store';       DATA_DIR=stores ;;
+            *) echo "::error title=Unhandled label::$LABEL"; exit 1 ;;
+          esac
+          {
+            echo "kind=$KIND"
+            echo "script=$SCRIPT"
+            echo "type_label=$TYPE_LABEL"
+            echo "data_dir=$DATA_DIR"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice title=Contribution::kind=$KIND via $LABEL"
+
+      - name: Build data JSON from issue
         id: build
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          SCRIPT: ${{ steps.kind.outputs.script }}
+          DATA_DIR: ${{ steps.kind.outputs.data_dir }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p src/BjjEire.Seeder/data/gyms
-          echo "::group::issue-to-gym.mjs"
-          node .github/scripts/issue-to-gym.mjs
+          mkdir -p "src/BjjEire.Seeder/data/${DATA_DIR}"
+          echo "::group::${SCRIPT}"
+          node ".github/scripts/${SCRIPT}"
           echo "::endgroup::"
-          echo "::notice title=Gym JSON::Generated from issue #${ISSUE_NUMBER}"
+          echo "::notice title=Generated::${{ steps.kind.outputs.kind }} JSON from issue #${ISSUE_NUMBER}"
 
       - name: Create pull request
         id: cpr
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1  # v8.1.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          branch: data/gym-from-issue-${{ github.event.issue.number }}
+          branch: data/${{ steps.kind.outputs.kind }}-from-issue-${{ github.event.issue.number }}
           delete-branch: true
           draft: true
-          commit-message: "feat(data): add gym from issue #${{ github.event.issue.number }}"
-          title: "feat(data): add ${{ steps.build.outputs.gym_name }} (from #${{ github.event.issue.number }})"
+          commit-message: "feat(data): add ${{ steps.kind.outputs.kind }} from issue #${{ github.event.issue.number }}"
+          title: "feat(data): add ${{ steps.build.outputs.name }} (from #${{ github.event.issue.number }})"
           body: |
             Auto-generated from issue #${{ github.event.issue.number }} by @${{ github.event.issue.user.login }}.
 
             Closes #${{ github.event.issue.number }}.
 
             ### Maintainer review checklist
-            - [ ] Gym exists, address verifiable on Google Maps
-            - [ ] Coordinates point to the actual location (`[longitude, latitude]`, longitude is negative for Ireland)
-            - [ ] Website is the gym's own site (not Facebook/Instagram alone)
+            - [ ] Entry is real and its details are verifiable on its own public channels
+            - [ ] Website is the entity's own site (not a social page alone)
             - [ ] No duplicate of an existing entry
-            - [ ] Affiliation, classes, and trial offer match the gym's public information
+            - [ ] For gyms: coordinates point to the actual location (`[longitude, latitude]`, longitude negative for Ireland)
 
-            CI runs schema validation and Ireland bbox check automatically.
+            CI runs strict schema validation (and, for gyms, the Ireland bbox check) automatically.
           labels: |
             area:data
-            type:gym
+            ${{ steps.kind.outputs.type_label }}
             community-submission
 
-      - name: Comment on issue with PR link (idempotent)
-        if: steps.cpr.outputs.pull-request-url
+      - name: Comment back on issue (idempotent, success or failure)
+        if: always() && steps.kind.outputs.kind != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
         env:
           PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
             const marker = "<!-- bjjeire-bot:issue-to-pr -->";
-            const url = process.env.PR_URL;
-            const body = `${marker}\nThanks! A draft pull request has been opened: ${url}\n\nA maintainer will review and merge once everything checks out.`;
+            const pr = process.env.PR_URL;
+            const run = process.env.RUN_URL;
+            const body = pr
+              ? `${marker}\n✅ Thanks! A draft pull request has been opened: ${pr}\n\nA maintainer will review and merge once CI passes.`
+              : `${marker}\n⚠️ I couldn't turn this into a pull request automatically.\n\n`
+                + `The most common causes are a **required field left blank** or **coordinates that don't look like an Ireland location**. `
+                + `Please edit the issue to fix it, then a maintainer will re-apply the approval label.\n\n`
+                + `[View the run log](${run}) for the exact error.`;
 
             const existing = await github.paginate(github.rest.issues.listComments, {
               owner: context.repo.owner,
@@ -95,7 +130,6 @@ jobs:
                 comment_id: sticky.id,
                 body,
               });
-              core.notice(`Updated existing comment on issue #${context.issue.number}`, { title: "Issue → PR" });
             } else {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
@@ -103,106 +137,9 @@ jobs:
                 issue_number: context.issue.number,
                 body,
               });
-              core.notice(`Posted PR link comment on issue #${context.issue.number}`, { title: "Issue → PR" });
             }
 
             await core.summary
               .addHeading("Issue → PR", 3)
-              .addRaw(`Issue #${context.issue.number} → PR ${url}`)
-              .write();
-
-  event-from-issue:
-    if: github.event.label.name == 'approved:event'
-    name: Open PR from approved event issue
-    runs-on: ubuntu-latest
-    container:
-      image: node:26-bookworm-slim
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
-        with:
-          fetch-depth: 0
-
-      - name: Build event JSON from issue body
-        id: build
-        env:
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
-          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p src/BjjEire.Seeder/data/bjj-events
-          echo "::group::issue-to-event.mjs"
-          node .github/scripts/issue-to-event.mjs
-          echo "::endgroup::"
-          echo "::notice title=Event JSON::Generated from issue #${ISSUE_NUMBER}"
-
-      - name: Create pull request
-        id: cpr
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1  # v8.1.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: data/event-from-issue-${{ github.event.issue.number }}
-          delete-branch: true
-          draft: true
-          commit-message: "feat(data): add event from issue #${{ github.event.issue.number }}"
-          title: "feat(data): add ${{ steps.build.outputs.event_name }} (from #${{ github.event.issue.number }})"
-          body: |
-            Auto-generated from issue #${{ github.event.issue.number }} by @${{ github.event.issue.user.login }}.
-
-            Closes #${{ github.event.issue.number }}.
-
-            ### Maintainer review checklist
-            - [ ] Event date and venue are accurate
-            - [ ] Registration link works
-            - [ ] No duplicate of an existing event
-
-            CI runs schema validation automatically.
-          labels: |
-            area:data
-            type:event
-            community-submission
-
-      - name: Comment on issue with PR link (idempotent)
-        if: steps.cpr.outputs.pull-request-url
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
-        env:
-          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
-        with:
-          script: |
-            const marker = "<!-- bjjeire-bot:issue-to-pr -->";
-            const url = process.env.PR_URL;
-            const body = `${marker}\nThanks! A draft pull request has been opened: ${url}`;
-
-            const existing = await github.paginate(github.rest.issues.listComments, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              per_page: 100,
-            });
-            const sticky = existing.find((c) => c.body && c.body.includes(marker));
-
-            if (sticky) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: sticky.id,
-                body,
-              });
-              core.notice(`Updated existing comment on issue #${context.issue.number}`, { title: "Issue → PR" });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
-                body,
-              });
-              core.notice(`Posted PR link comment on issue #${context.issue.number}`, { title: "Issue → PR" });
-            }
-
-            await core.summary
-              .addHeading("Issue → PR", 3)
-              .addRaw(`Issue #${context.issue.number} → PR ${url}`)
+              .addRaw(pr ? `Issue #${context.issue.number} → PR ${pr}` : `Issue #${context.issue.number} → generation failed`)
               .write();

@@ -10,7 +10,8 @@ import {
   slugify,
   parseCoordinates,
   setOutput,
-} from './issue-form-parser.mjs';
+} from './issue-form-parser.ts';
+import type { Gym } from './types.ts';
 
 const body = process.env.ISSUE_BODY ?? '';
 const author = process.env.ISSUE_AUTHOR ?? 'community';
@@ -25,46 +26,45 @@ if (!name) {
 
 const coords = parseCoordinates(value(sections, 'Coordinates (longitude, latitude)'));
 if (!coords) {
-  console.error('::error::Could not parse "Coordinates (longitude, latitude)". Expected two numbers separated by comma.');
+  console.error('::error::Could not parse coordinates. Paste a Google Maps link, or two numbers "lat, lng".');
   process.exit(1);
 }
 
 // Map the issue-form checkbox labels to the OfferedClasses enum values used in Domain.
-const CLASS_MAP = {
+const CLASS_MAP: Record<string, string> = {
   'BJJ Gi — All Levels': 'BJJGiAllLevels',
   'BJJ No-Gi — All Levels': 'BJJNoGiAllLevels',
   'BJJ Gi — Fundamentals': 'BJJGiFundamentals',
-  'Wrestling': 'Wrestling',
+  Wrestling: 'Wrestling',
   'Muay Thai': 'MuayThai',
   'Kids BJJ': 'KidsBJJ',
   'Competition Training': 'CompetitionTraining',
 };
 const offeredClasses = checkboxList(sections, 'Classes offered')
   .map((c) => CLASS_MAP[c])
-  .filter(Boolean);
+  .filter((c): c is string => Boolean(c));
 
 const trialNotes = value(sections, 'Free trial offer (optional)');
 const trialOffer = trialNotes
   ? { isAvailable: true, freeClasses: null, freeDays: null, notes: trialNotes }
   : { isAvailable: false, freeClasses: null, freeDays: null, notes: null };
 
-const address = value(sections, 'Full address');
-const gym = {
+const address = value(sections, 'Full address') ?? '';
+const affiliationName = value(sections, 'Affiliation (optional)');
+const gym: Gym = {
   id: newObjectId(),
   name,
   description: value(sections, 'Short description') ?? '',
   status: 'Active',
   county: value(sections, 'County'),
-  affiliation: value(sections, 'Affiliation (optional)')
-    ? { name: value(sections, 'Affiliation (optional)'), website: null }
-    : null,
+  affiliation: affiliationName ? { name: affiliationName, website: null } : null,
   trialOffer,
   location: {
     address,
     venue: name,
     coordinates: {
       type: 'Point',
-      placeName: address,
+      placeName: address || null,
       placeId: null,
       coordinates: coords,
     },
@@ -93,8 +93,8 @@ if (fs.existsSync(outPath)) {
   process.exit(1);
 }
 
-fs.writeFileSync(outPath, JSON.stringify([gym], null, 2) + '\n');
+fs.writeFileSync(outPath, `${JSON.stringify([gym], null, 2)}\n`);
 console.log(`Wrote ${outPath}`);
 
-setOutput('gym_name', name);
-setOutput('gym_path', outPath);
+setOutput('name', name);
+setOutput('path', outPath);
