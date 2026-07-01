@@ -99,7 +99,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Dependency review
-        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48  # v4.9.0
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294  # v5.0.0
         with:
           fail-on-severity: high
           comment-summary-in-pr: on-failure
@@ -154,45 +154,6 @@ jobs:
           echo "::endgroup::"
           echo "::notice title=Lint .NET::Formatting checks passed"
 
-  lint_frontend:
-    name: Lint Frontend
-    runs-on: ubuntu-latest
-    container:
-      image: node:26-bookworm-slim
-    needs: detect-changes
-    if: needs.detect-changes.outputs.frontend == 'true'
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: ${{ env.REACT_APP_PATH }}
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-node
-        with:
-          working-directory: ${{ env.REACT_APP_PATH }}
-          install: 'true'
-      - name: TypeScript type check
-        shell: bash
-        run: |
-          echo "::group::tsc --noEmit"
-          npx tsc --noEmit
-          echo "::endgroup::"
-      - name: ESLint check
-        shell: bash
-        run: |
-          echo "::group::eslint"
-          npx eslint src --max-warnings 0
-          echo "::endgroup::"
-      - name: Prettier format check
-        shell: bash
-        run: |
-          echo "::group::prettier --check"
-          npx prettier --check src/
-          echo "::endgroup::"
-          echo "::notice title=Lint Frontend::TS, ESLint and Prettier passed"
-
   build_dotnet_solution:
     name: Build .NET Solution
     runs-on: ubuntu-latest
@@ -222,14 +183,25 @@ jobs:
           dotnet build "${{ env.SOLUTION_PATH }}" --configuration ${{ env.CONFIGURATION }} --no-restore
           echo "::endgroup::"
           echo "::notice title=Build .NET::Solution built successfully (${{ env.CONFIGURATION }})"
+      - name: Upload build output
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: dotnet-build
+          path: |
+            src/**/bin
+            src/**/obj
+            tests/**/bin
+            tests/**/obj
+          if-no-files-found: error
+          retention-days: 1
 
   test_dotnet_unit:
     name: Test .NET Unit
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/dotnet/sdk:10.0
-    needs: detect-changes
-    if: needs.detect-changes.outputs.api == 'true'
+    needs: build_dotnet_solution
+    if: needs.build_dotnet_solution.outputs.build_successful == 'true'
     timeout-minutes: 30
     strategy:
       fail-fast: true
@@ -251,6 +223,11 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
+      - name: Download build output
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: dotnet-build
+          path: .
       - name: Run .NET Tests - ${{ matrix.test-type }}
         uses: ./.github/actions/dotnet-run-tests
         with:
@@ -258,6 +235,7 @@ jobs:
           project-path: ${{ matrix.project-path }}
           test-results-name-prefix: ${{ matrix.test-type }}
           test-filter-criteria: ${{ matrix.test-filter-criteria }}
+          no-build: 'true'
 
   test_dotnet_integration:
     name: Test .NET Integration
@@ -281,6 +259,11 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
+      - name: Download build output
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: dotnet-build
+          path: .
       - name: Run .NET Tests - ${{ matrix.test-type }}
         uses: ./.github/actions/dotnet-run-tests
         with:
@@ -288,48 +271,10 @@ jobs:
           project-path: ${{ matrix.project-path }}
           test-results-name-prefix: ${{ matrix.test-type }}
           test-filter-criteria: ${{ matrix.test-filter-criteria }}
+          no-build: 'true'
 
-  publish_openapi_contract:
-    name: Publish OpenAPI Contract
-    runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/dotnet/sdk:10.0
-    needs: [build_dotnet_solution, test_dotnet_unit, lint_api]
-    if: needs.build_dotnet_solution.outputs.build_successful == 'true'
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-dotnet
-      - name: Generate OpenAPI contract artifact
-        id: gen
-        uses: ./.github/actions/generate-openapi-contract
-        with:
-          output-path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
-          configuration: ${{ env.CONFIGURATION }}
-      - name: Write OpenAPI summary
-        shell: bash
-        env:
-          BYTES: ${{ steps.gen.outputs.bytes }}
-        run: |
-          {
-            echo "### OpenAPI contract"
-            echo ""
-            echo "| File | Size (bytes) |"
-            echo "| --- | --- |"
-            echo "| openapi-v1.json | ${BYTES} |"
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload OpenAPI contract
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
-        with:
-          name: openapi-v1-json
-          path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
-          if-no-files-found: error
-          retention-days: 30
-
-  check_openapi_compatibility:
-    name: Check OpenAPI Compatibility
+  openapi:
+    name: OpenAPI Contract & Compatibility
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/dotnet/sdk:10.0
@@ -349,16 +294,39 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
           persist-credentials: false
-      - name: Cache NuGet packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      - uses: ./.github/actions/setup-dotnet
+      - name: Download build output (current)
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-      - name: Prepare artifact directory
+          name: dotnet-build
+          path: .
+      - name: Generate current OpenAPI contract (no rebuild)
+        id: gen
+        uses: ./.github/actions/generate-openapi-contract
+        with:
+          working-directory: .
+          output-path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
+          configuration: ${{ env.CONFIGURATION }}
+          no-build: 'true'
+      - name: Write OpenAPI summary
         shell: bash
-        run: mkdir -p "${{ github.workspace }}/artifacts/openapi"
+        env:
+          BYTES: ${{ steps.gen.outputs.bytes }}
+        run: |
+          {
+            echo "### OpenAPI contract"
+            echo ""
+            echo "| File | Size (bytes) |"
+            echo "| --- | --- |"
+            echo "| openapi-v1.json | ${BYTES} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload OpenAPI contract
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: openapi-v1-json
+          path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Probe base branch for OpenAPI artifact support
         id: base_contract
         shell: bash
@@ -377,13 +345,6 @@ jobs:
           working-directory: base
           output-path: ${{ github.workspace }}/artifacts/openapi/base-openapi-v1.json
           configuration: ${{ env.CONFIGURATION }}
-      - name: Generate current OpenAPI contract
-        if: steps.base_contract.outputs.skip != 'true'
-        uses: ./.github/actions/generate-openapi-contract
-        with:
-          working-directory: .
-          output-path: ${{ github.workspace }}/artifacts/openapi/current-openapi-v1.json
-          configuration: ${{ env.CONFIGURATION }}
       - name: Install oasdiff
         if: steps.base_contract.outputs.skip != 'true'
         shell: bash
@@ -396,13 +357,8 @@ jobs:
         shell: bash
         env:
           BASE_SPEC: ${{ github.workspace }}/artifacts/openapi/base-openapi-v1.json
-          CURRENT_SPEC: ${{ github.workspace }}/artifacts/openapi/current-openapi-v1.json
+          CURRENT_SPEC: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
         run: |
-          echo "::group::oasdiff inputs"
-          echo "Base spec:    $BASE_SPEC"
-          echo "Current spec: $CURRENT_SPEC"
-          ls -la "$(dirname "$BASE_SPEC")"
-          echo "::endgroup::"
           echo "::group::oasdiff breaking-change scan"
           oasdiff breaking --fail-on ERR --format githubactions \
             "$BASE_SPEC" \
@@ -415,8 +371,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
-    needs: [publish_openapi_contract]
-    if: needs.publish_openapi_contract.result == 'success'
+    needs: [openapi]
+    if: needs.openapi.result == 'success'
     timeout-minutes: 10
     env:
       HUSKY: "0"
@@ -480,14 +436,14 @@ jobs:
           echo "::endgroup::"
           echo "::notice title=Build Frontend::Production bundle built"
 
-  test_frontend_unit:
-    name: Test Frontend Unit
+  frontend_checks:
+    name: Frontend Checks (lint + unit + pact)
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
     needs: detect-changes
     if: needs.detect-changes.outputs.frontend == 'true'
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       HUSKY: "0"
     defaults:
@@ -501,41 +457,16 @@ jobs:
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
-      - name: Run unit tests
-        shell: bash
-        run: |
-          echo "::group::npm test"
-          npm test
-          echo "::endgroup::"
-
-  test_frontend_pact:
-    name: Test Frontend Pact Contracts
-    runs-on: ubuntu-latest
-    container:
-      image: node:26-bookworm-slim
-    needs: detect-changes
-    if: needs.detect-changes.outputs.frontend == 'true'
-    timeout-minutes: 10
-    env:
-      HUSKY: "0"
-    defaults:
-      run:
-        working-directory: ${{ env.REACT_APP_PATH }}
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-node
-        with:
-          working-directory: ${{ env.REACT_APP_PATH }}
-          install: 'true'
-      - name: Run Pact consumer contract tests
-        shell: bash
-        run: |
-          echo "::group::npm run test:pact"
-          npm run test:pact
-          echo "::endgroup::"
-          echo "::notice title=Pact contracts::Consumer contracts generated"
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+      - name: ESLint check
+        run: npx eslint src --max-warnings 0
+      - name: Prettier format check
+        run: npx prettier --check src/
+      - name: Unit tests
+        run: npm test
+      - name: Pact consumer contract tests
+        run: npm run test:pact
       - name: Upload Pact contracts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
@@ -549,8 +480,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
-    needs: [lint_frontend, build_frontend, test_frontend_unit]
-    if: needs.lint_frontend.result == 'success' && needs.build_frontend.result == 'success' && needs.test_frontend_unit.result == 'success'
+    needs: [frontend_checks, build_frontend]
+    if: needs.frontend_checks.result == 'success' && needs.build_frontend.result == 'success'
     timeout-minutes: 10
     env:
       HUSKY: "0"
@@ -566,7 +497,6 @@ jobs:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
       - name: Run integration tests
-        shell: bash
         run: |
           echo "::group::npm run test:integration"
           npm run test:integration
@@ -577,8 +507,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble
-    needs: [lint_frontend, build_frontend, test_frontend_unit]
-    if: needs.lint_frontend.result == 'success' && needs.build_frontend.result == 'success' && needs.test_frontend_unit.result == 'success'
+    needs: [frontend_checks, build_frontend]
+    if: needs.frontend_checks.result == 'success' && needs.build_frontend.result == 'success'
     timeout-minutes: 15
     env:
       HUSKY: "0"
@@ -618,16 +548,13 @@ jobs:
       - secret_scan
       - sast
       - lint_api
-      - lint_frontend
       - build_dotnet_solution
       - test_dotnet_unit
       - test_dotnet_integration
-      - publish_openapi_contract
-      - check_openapi_compatibility
+      - openapi
       - check_frontend_api_compat
       - build_frontend
-      - test_frontend_unit
-      - test_frontend_pact
+      - frontend_checks
       - test_frontend_integration
       - test_frontend_browser
       - publish_reports

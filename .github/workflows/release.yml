@@ -93,7 +93,7 @@ jobs:
         run: >
           dotnet pack src/BjjEire.Api/BjjEire.Api.csproj
           -c Release
-          -p:PackageVersion=${NEEDS_RELEASE_PLEASE_OUTPUTS_API_VERSION}
+          -p:PackageVersion="${NEEDS_RELEASE_PLEASE_OUTPUTS_API_VERSION}"
           -o ./artifacts
         env:
           NEEDS_RELEASE_PLEASE_OUTPUTS_API_VERSION: ${{ needs.release-please.outputs.api_version }}
