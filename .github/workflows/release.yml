@@ -39,6 +39,8 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Parse release-please outputs (manifest-anchored, path-key-agnostic)
         id: parse
         env:
@@ -83,14 +85,18 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Pack
         shell: bash
         run: >
           dotnet pack src/BjjEire.Api/BjjEire.Api.csproj
           -c Release
-          -p:PackageVersion=${{ needs.release-please.outputs.api_version }}
+          -p:PackageVersion=${NEEDS_RELEASE_PLEASE_OUTPUTS_API_VERSION}
           -o ./artifacts
+        env:
+          NEEDS_RELEASE_PLEASE_OUTPUTS_API_VERSION: ${{ needs.release-please.outputs.api_version }}
 
       - name: Upload artifacts to GitHub Release
         uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b  # v3.0.1
@@ -108,6 +114,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Install dependencies
         working-directory: src/bjjeire-app
@@ -148,6 +156,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Build & push API image
         uses: ./.github/actions/docker-build-push-ghcr
         with:
@@ -174,6 +184,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Build & push seeder image
         uses: ./.github/actions/docker-build-push-ghcr
         with:
@@ -200,6 +212,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Build & push frontend image
         uses: ./.github/actions/docker-build-push-ghcr
         with:

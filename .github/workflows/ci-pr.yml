@@ -26,26 +26,29 @@ env:
 
 permissions:
   contents: read
-  actions: read
-  checks: write
-  packages: write
-  id-token: write
-  attestations: write
-  security-events: write
-  pull-requests: read
 
 jobs:
   lint_workflows:
     name: Lint Workflows
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Run actionlint
         uses: reviewdog/action-actionlint@6fb7acc99f4a1008869fa8a0f09cfca740837d9d  # v1.72.0
         with:
           fail_level: error
           reporter: github-check
+      - name: Zizmor (Actions security scan)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pipx run zizmor==1.26.1 --format plain .github/workflows/
 
   detect-changes:
     name: Detect Changed Paths
@@ -55,6 +58,8 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - id: filter
         uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d  # v4.0.1
         with:
@@ -82,6 +87,49 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=Path filter::api=${API_CHANGED} frontend=${FRONTEND_CHANGED}"
 
+  dependency_review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Dependency review
+        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48  # v4.9.0
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  secret_scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7  # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Semgrep scan (ERROR severity only)
+        run: pipx run semgrep==1.168.0 scan --config p/csharp --config p/typescript --config p/react --severity ERROR --error --quiet
+
   lint_api:
     name: Lint .NET
     runs-on: ubuntu-latest
@@ -92,6 +140,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-dotnet
       - name: Check .NET code formatting
         shell: bash
@@ -117,6 +167,8 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -153,6 +205,8 @@ jobs:
       build_successful: ${{ steps.build_step.outcome == 'success' }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-dotnet
       - name: Restore dependencies
         shell: bash
@@ -195,6 +249,8 @@ jobs:
             test-filter-criteria: "Category!=Ignore"
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Run .NET Tests - ${{ matrix.test-type }}
         uses: ./.github/actions/dotnet-run-tests
         with:
@@ -223,6 +279,8 @@ jobs:
             test-filter-criteria: "Category!=Ignore"
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Run .NET Tests - ${{ matrix.test-type }}
         uses: ./.github/actions/dotnet-run-tests
         with:
@@ -241,6 +299,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-dotnet
       - name: Generate OpenAPI contract artifact
         id: gen
@@ -281,11 +341,14 @@ jobs:
     steps:
       - name: Checkout PR
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Checkout base
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
+          persist-credentials: false
       - name: Cache NuGet packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
@@ -362,6 +425,8 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -401,6 +466,8 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -428,6 +495,8 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -454,6 +523,8 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -488,6 +559,8 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -511,6 +584,8 @@ jobs:
       HUSKY: "0"
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/react-test-browser
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -523,8 +598,13 @@ jobs:
       always() &&
       (needs.test_dotnet_integration.result == 'success' || needs.test_dotnet_integration.result == 'failure') &&
       (needs.test_dotnet_unit.result == 'success' || needs.test_dotnet_unit.result == 'failure')
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/publish_reports
 
   pr_complete:
@@ -534,6 +614,9 @@ jobs:
     needs:
       - lint_workflows
       - detect-changes
+      - dependency_review
+      - secret_scan
+      - sast
       - lint_api
       - lint_frontend
       - build_dotnet_solution
