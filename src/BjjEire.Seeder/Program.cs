@@ -35,9 +35,12 @@ try
         return await ValidationRunner.RunAsync(options.Collection, cts.Token);
     }
 
-    if (!EnvironmentGuard.IsAllowed(options.Force)) return 1;
-    if (options.DryRun) Console.WriteLine("[DRY RUN] No changes will be written to the database.");
-    if (options.Prune) Console.WriteLine("[PRUNE] Documents not present in JSON sources will be deleted.");
+    if (!EnvironmentGuard.IsAllowed(options.Force))
+        return 1;
+    if (options.DryRun)
+        Console.WriteLine("[DRY RUN] No changes will be written to the database.");
+    if (options.Prune)
+        Console.WriteLine("[PRUNE] Documents not present in JSON sources will be deleted.");
 
     IMongoDatabase db = DatabaseFactory.Build();
     SeederService seeder = new(db, options.DryRun);

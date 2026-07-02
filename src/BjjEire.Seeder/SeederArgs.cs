@@ -38,11 +38,21 @@ internal static class SeederArgsParser
         {
             switch (args[i])
             {
-                case "--validate": validate = true; break;
-                case "--dry-run": dryRun = true; break;
-                case "--force": force = true; break;
-                case "--prune": prune = true; break;
-                case "--help" or "-h": help = true; break;
+                case "--validate":
+                    validate = true;
+                    break;
+                case "--dry-run":
+                    dryRun = true;
+                    break;
+                case "--force":
+                    force = true;
+                    break;
+                case "--prune":
+                    prune = true;
+                    break;
+                case "--help" or "-h":
+                    help = true;
+                    break;
                 case "--collection":
                     if (i + 1 >= args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal))
                         return (null, "Option '--collection' requires a value (e.g. --collection Gym).");
