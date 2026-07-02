@@ -79,6 +79,9 @@ jobs:
         with:
           app-id: ${{ secrets.BJJEIRE_APP_ID }}
           private-key: ${{ secrets.BJJEIRE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
 
       - name: Create pull request
         id: cpr
@@ -109,7 +112,7 @@ jobs:
 
       - name: Comment back on issue (idempotent, success or failure)
         if: always() && steps.kind.outputs.kind != ''
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

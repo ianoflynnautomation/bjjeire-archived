@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Delete all artifacts
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             core.startGroup("List artifacts");
@@ -67,7 +67,7 @@ jobs:
             core.exportVariable("ARTIFACTS_FAILED", String(failed));
 
       - name: Delete all caches
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             core.startGroup("List caches");
@@ -103,7 +103,7 @@ jobs:
             core.exportVariable("CACHES_FAILED", String(failed));
 
       - name: Delete workflow runs older than ${{ env.RETENTION_DAYS }} days
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           RETENTION_DAYS: ${{ env.RETENTION_DAYS }}
           DRY_RUN: ${{ env.DRY_RUN }}

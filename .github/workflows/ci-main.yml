@@ -26,13 +26,6 @@ env:
 
 permissions:
   contents: read
-  actions: read
-  checks: write
-  packages: write
-  id-token: write
-  attestations: write
-  security-events: write
-  pull-requests: write
 
 jobs:
   detect-changes:
@@ -76,7 +69,13 @@ jobs:
     name: Smoke Tests (Docker Compose)
     needs: detect-changes
     if: needs.detect-changes.outputs.api == 'true' || needs.detect-changes.outputs.frontend == 'true' || startsWith(github.ref, 'refs/tags/')
-    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@main
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+      pull-requests: write
+      packages: read
+    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@48eef140e60c33cb2b336306b12849a3a2a71b84  # main
     with:
       compose_files: |
           docker-compose.yml
@@ -90,11 +89,13 @@ jobs:
       test_repo: ianoflynnautomation/bjjeire-tests
       test_tags: "@smoke|@contract"
       playwright_projects: '["api","chromium-desktop"]'
-    secrets: inherit
 
   publish_contracts_ghcr:
     name: Publish Contracts to GHCR
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     needs: [detect-changes, smoke_tests]
     if: |
       always() &&
@@ -253,6 +254,12 @@ jobs:
 
   build_push:
     name: Build & Push Images
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      security-events: write
     needs: [detect-changes, smoke_tests, publish_contracts_ghcr]
     if: |
       always() &&
@@ -264,7 +271,16 @@ jobs:
     uses: ./.github/workflows/build-push-ghcr.yml
     with:
       push_images: true
-    secrets: inherit
+    secrets:
+      VITE_APP_MSAL_CLIENT_ID: ${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
+      VITE_APP_MSAL_AUTHORITY: ${{ secrets.VITE_APP_MSAL_AUTHORITY }}
+      VITE_APP_MSAL_API_SCOPE: ${{ secrets.VITE_APP_MSAL_API_SCOPE }}
+      VITE_APP_CF_BEACON_TOKEN: ${{ secrets.VITE_APP_CF_BEACON_TOKEN }}
+      VITE_APP_URL: ${{ secrets.VITE_APP_URL }}
+      VITE_APP_CONTACT_EMAIL: ${{ secrets.VITE_APP_CONTACT_EMAIL }}
+      VITE_APP_SOCIAL_INSTAGRAM_URL: ${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
+      VITE_APP_SOCIAL_FACEBOOK_URL: ${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
+      VITE_APP_GITHUB_URL: ${{ secrets.VITE_APP_GITHUB_URL }}
 
   # acceptance_tests:
   #   name: Acceptance Tests (Tier 2 — pre-deploy gate)

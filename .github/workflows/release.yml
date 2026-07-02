@@ -9,11 +9,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
-  packages: write
-  id-token: write
-  attestations: write
+  contents: read
 
 env:
   REGISTRY: ghcr.io
@@ -24,6 +20,9 @@ jobs:
   release-please:
     name: Release Please
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     timeout-minutes: 5
     outputs:
       api_released: ${{ steps.parse.outputs.api_released }}
@@ -80,6 +79,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/dotnet/sdk:10.0
+    permissions:
+      contents: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
     timeout-minutes: 15
@@ -109,6 +110,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
+    permissions:
+      contents: write
     needs: release-please
     if: needs.release-please.outputs.frontend_released == 'true'
     timeout-minutes: 15
@@ -151,6 +154,11 @@ jobs:
   build-push-api-image:
     name: Build & Push API Image (Release)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
     timeout-minutes: 30
@@ -179,6 +187,11 @@ jobs:
   build-push-seeder-image:
     name: Build & Push Seeder Image (Release)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
     timeout-minutes: 30
@@ -207,6 +220,11 @@ jobs:
   build-push-frontend-image:
     name: Build & Push Frontend Image (Release)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     needs: release-please
     if: needs.release-please.outputs.frontend_released == 'true'
     timeout-minutes: 30
@@ -249,7 +267,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Purge index.html from Cloudflare edge
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
