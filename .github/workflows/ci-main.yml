@@ -72,9 +72,10 @@ jobs:
     permissions:
       contents: read
       actions: read
+      packages: write
+      id-token: write
       checks: write
       pull-requests: write
-      packages: read
     uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@48eef140e60c33cb2b336306b12849a3a2a71b84  # main
     with:
       compose_files: |
