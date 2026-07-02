@@ -50,6 +50,7 @@ runs:
         NB_ARG=()
         if [ "$NO_BUILD" = "true" ]; then
           NB_ARG=(--no-build --no-restore)
+          find . -type f -path '*/bin/*' -name 'BjjEire.*Tests' -exec chmod +x {} + 2>/dev/null || true
         fi
         dotnet test "$TEST_PROJECT" \
           --configuration "$CONFIGURATION" \
