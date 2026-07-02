@@ -10,9 +10,9 @@ using Microsoft.Extensions.Logging;
 
 namespace BjjEire.Infrastructure.Data.Mongo;
 
-public class MongoDBContext(IMongoDatabase mongodatabase, ILogger<MongoDBContext> logger) : IDatabaseContext
+public class MongoDBContext(IMongoDatabase mongoDatabase, ILogger<MongoDBContext> logger) : IDatabaseContext
 {
-    private readonly IMongoDatabase _database = mongodatabase;
+    private readonly IMongoDatabase _database = mongoDatabase;
     private readonly ILogger<MongoDBContext> _logger = logger;
 
     public async Task<bool> DatabaseExistAsync()
@@ -94,7 +94,7 @@ public class MongoDBContext(IMongoDatabase mongodatabase, ILogger<MongoDBContext
         catch (MongoException ex)
         {
             MongoDBContextLog.IndexDeleteFailed(_logger, ex, indexName, typeof(T).Name);
-            throw new InvalidOperationException($"Repository for {typeof(T).Name} is not a MongoRepository.", ex);
+            throw new InvalidOperationException($"Failed to delete index '{indexName}' on {typeof(T).Name}.", ex);
         }
     }
 }

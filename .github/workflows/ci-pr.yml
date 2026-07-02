@@ -219,6 +219,9 @@ jobs:
           - test-type: InfrastructureUnitTests
             project-path: "tests/BjjEire.Infrastructure.UnitTests/BjjEire.Infrastructure.UnitTests.csproj"
             test-filter-criteria: "Category!=Ignore"
+          - test-type: SeederUnitTests
+            project-path: "tests/BjjEire.Seeder.UnitTests/BjjEire.Seeder.UnitTests.csproj"
+            test-filter-criteria: "Category!=Ignore"
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:

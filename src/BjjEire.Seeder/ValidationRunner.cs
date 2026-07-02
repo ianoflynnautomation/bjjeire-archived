@@ -5,7 +5,7 @@ namespace BjjEire.Seeder;
 
 internal static class ValidationRunner
 {
-    internal static async Task<int> RunAsync(string? filter)
+    internal static async Task<int> RunAsync(string? filter, CancellationToken cancellationToken = default)
     {
         CollectionRunner.Collection[] toRun = filter is null
             ? CollectionRunner.All
@@ -28,7 +28,7 @@ internal static class ValidationRunner
             foreach (string file in files)
             {
                 total++;
-                string? error = await EntityLoader.ValidateAsync(c.EntityType, file, EntityLoader.StrictOptions);
+                string? error = await EntityLoader.ValidateAsync(c.EntityType, file, EntityLoader.StrictOptions, cancellationToken);
                 if (error is null)
                 {
                     await Console.Out.WriteLineAsync($"  OK    {file}");

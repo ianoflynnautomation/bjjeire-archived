@@ -14,20 +14,20 @@ internal static class CollectionRunner
         string Name,
         string Slug,
         Type EntityType,
-        Func<SeederService, string, Task<SeedResult>> Seed,
-        Func<SeederService, IReadOnlyCollection<string>, Task<int>> Prune);
+        Func<SeederService, string, CancellationToken, Task<SeedResult>> Seed,
+        Func<SeederService, IReadOnlyCollection<string>, CancellationToken, Task<int>> Prune);
 
     internal static readonly Collection[] All =
     [
-        new("Gym",         "gyms",         typeof(Gym),         (s, f) => s.SeedAsync<Gym>("Gym", f),                 (s, ids) => s.PruneAsync<Gym>("Gym", ids)),
-        new("BjjEvent",    "bjj-events",   typeof(BjjEvent),    (s, f) => s.SeedAsync<BjjEvent>("BjjEvent", f),       (s, ids) => s.PruneAsync<BjjEvent>("BjjEvent", ids)),
-        new("Competition", "competitions", typeof(Competition), (s, f) => s.SeedAsync<Competition>("Competition", f), (s, ids) => s.PruneAsync<Competition>("Competition", ids)),
-        new("Store",       "stores",       typeof(Store),       (s, f) => s.SeedAsync<Store>("Store", f),             (s, ids) => s.PruneAsync<Store>("Store", ids)),
+        new("Gym",         "gyms",         typeof(Gym),         (s, f, ct) => s.SeedAsync<Gym>(f, ct),         (s, ids, ct) => s.PruneAsync<Gym>(ids, ct)),
+        new("BjjEvent",    "bjj-events",   typeof(BjjEvent),    (s, f, ct) => s.SeedAsync<BjjEvent>(f, ct),    (s, ids, ct) => s.PruneAsync<BjjEvent>(ids, ct)),
+        new("Competition", "competitions", typeof(Competition), (s, f, ct) => s.SeedAsync<Competition>(f, ct), (s, ids, ct) => s.PruneAsync<Competition>(ids, ct)),
+        new("Store",       "stores",       typeof(Store),       (s, f, ct) => s.SeedAsync<Store>(f, ct),       (s, ids, ct) => s.PruneAsync<Store>(ids, ct)),
     ];
 
-    internal static string[] ResolveDataSources(string slug)
+    internal static string[] ResolveDataSources(string slug, string? baseDirectory = null)
     {
-        string dir = Path.Combine("data", slug);
+        string dir = Path.Combine(baseDirectory ?? AppContext.BaseDirectory, "data", slug);
         if (!Directory.Exists(dir))
             return [];
 
@@ -36,7 +36,7 @@ internal static class CollectionRunner
             .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)];
     }
 
-    internal static async Task<int> RunAsync(SeederService seeder, string? filter, bool prune)
+    internal static async Task<int> RunAsync(SeederService seeder, string? filter, bool prune, CancellationToken cancellationToken)
     {
         Collection[] toRun = filter is null
             ? All
@@ -54,13 +54,13 @@ internal static class CollectionRunner
             List<string> seededIds = [];
             foreach (string file in ResolveDataSources(c.Slug))
             {
-                SeedResult result = await c.Seed(seeder, file);
+                SeedResult result = await c.Seed(seeder, file, cancellationToken);
                 exitCode |= result.ExitCode;
                 seededIds.AddRange(result.Ids);
             }
 
             if (prune)
-                exitCode |= await c.Prune(seeder, seededIds);
+                exitCode |= await c.Prune(seeder, seededIds, cancellationToken);
         }
 
         return exitCode;

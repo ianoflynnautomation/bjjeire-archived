@@ -42,8 +42,7 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         _auditInfoProvider = auditInfoProvider;
         _auditLog = auditLog;
         _logger = logger;
-        string collectionName = typeof(T).Name;
-        Collection = Database.GetCollection<T>(collectionName);
+        Collection = Database.GetCollection<T>(MongoCollectionNaming.For<T>());
     }
 
     public virtual Task<T> GetByIdAsync(string id, CancellationToken cancellationToken = default) =>
@@ -57,7 +56,7 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         ArgumentNullException.ThrowIfNull(entity);
         entity.CreatedOnUtc = _auditInfoProvider.GetCurrentDateTime();
         entity.CreatedBy = _auditInfoProvider.GetCurrentUser();
-        StampExpiry(entity);
+        entity.StampExpiry();
         await Collection.InsertOneAsync(entity, cancellationToken: cancellationToken);
         return entity;
     }
@@ -65,21 +64,39 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
     public virtual async Task<T> UpdateAsync(T entity, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(entity);
+
+        long expectedVersion = entity.Version;
         entity.UpdatedOnUtc = _auditInfoProvider.GetCurrentDateTime();
         entity.UpdatedBy = _auditInfoProvider.GetCurrentUser();
-        StampExpiry(entity);
-        _ = await Collection.ReplaceOneAsync(x => x.Id == entity.Id, entity,
+        entity.Version = expectedVersion + 1;
+        entity.StampExpiry();
+
+        FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, entity.Id)
+            & VersionMatch(expectedVersion);
+
+        ReplaceOneResult result = await Collection.ReplaceOneAsync(filter, entity,
             new ReplaceOptions { IsUpsert = false }, cancellationToken);
+
+        // MatchedCount 0 means either the id is gone or another writer advanced
+        // the version since we loaded it — either way, an optimistic conflict.
+        if (result.IsAcknowledged && result.MatchedCount == 0)
+        {
+            MongoRepositoryLog.ConcurrencyConflict(_logger, entity.Id, typeof(T).Name);
+            throw new ConcurrencyException($"Concurrency conflict updating entity with ID {entity.Id}.");
+        }
+
         return entity;
     }
 
-    // For entities that opt in via IExpiringEntity, recompute ExpiresAt from
-    // their domain rule. Keeps the TTL field in sync with EndDate changes.
-    private static void StampExpiry(T entity)
-    {
-        if (entity is IExpiringEntity expiring)
-            expiring.ExpiresAt = expiring.ComputeExpiresAt();
-    }
+    // Documents written before versioning existed have no version field, and a
+    // {version: 0} query does not match a missing field — so on the first update
+    // of a legacy document treat "absent" as version 0.
+    private static FilterDefinition<T> VersionMatch(long expectedVersion) =>
+        expectedVersion == 0
+            ? Builders<T>.Filter.Or(
+                Builders<T>.Filter.Eq(x => x.Version, 0L),
+                Builders<T>.Filter.Exists(x => x.Version, false))
+            : Builders<T>.Filter.Eq(x => x.Version, expectedVersion);
 
     public virtual async Task UpdateFieldAsync<TU>(string id, Expression<Func<T, TU>> expression, TU value, CancellationToken cancellationToken = default)
     {
@@ -275,7 +292,7 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
 
     public virtual IQueryable<T> Table => Collection.AsQueryable();
 
-    public virtual IQueryable<TC> TableCollection<TC>() where TC : class => Database.GetCollection<TC>(typeof(T).Name).AsQueryable();
+    public virtual IQueryable<TC> TableCollection<TC>() where TC : class => Database.GetCollection<TC>(MongoCollectionNaming.For<T>()).AsQueryable();
 
     private static void RequireId(string id)
     {

@@ -33,7 +33,7 @@ internal static class EntityLoader
         },
     };
 
-    public static async Task<(List<T>? entities, string? error)> LoadAsync<T>(string jsonPath, JsonSerializerOptions options)
+    public static async Task<(List<T>? entities, string? error)> LoadAsync<T>(string jsonPath, JsonSerializerOptions options, CancellationToken cancellationToken = default)
         where T : BaseEntity
     {
         if (!File.Exists(jsonPath))
@@ -41,29 +41,29 @@ internal static class EntityLoader
 
         try
         {
-            string json = await File.ReadAllTextAsync(jsonPath);
+            string json = await File.ReadAllTextAsync(jsonPath, cancellationToken);
             List<T>? entities = JsonSerializer.Deserialize<List<T>>(json, options);
             return (entities, null);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return (null, ex.Message);
         }
     }
 
-    public static async Task<string?> ValidateAsync(Type entityType, string jsonPath, JsonSerializerOptions options)
+    public static async Task<string?> ValidateAsync(Type entityType, string jsonPath, JsonSerializerOptions options, CancellationToken cancellationToken = default)
     {
         if (!File.Exists(jsonPath))
             return $"File not found: {jsonPath}";
 
         try
         {
-            string json = await File.ReadAllTextAsync(jsonPath);
+            string json = await File.ReadAllTextAsync(jsonPath, cancellationToken);
             Type listType = typeof(List<>).MakeGenericType(entityType);
             _ = JsonSerializer.Deserialize(json, listType, options);
             return null;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return ex.Message;
         }

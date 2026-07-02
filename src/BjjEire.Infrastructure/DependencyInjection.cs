@@ -29,9 +29,6 @@ public static class DependencyInjection
 {
     private const string MongoDbConnectionStringName = "Mongodb";
 
-    private static bool s_mongoDbConventionsRegistered;
-    private static readonly Lock MongoDbRegistrationLock = new();
-
     public static IHostApplicationBuilder AddInfrastructureServices(this IHostApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -45,6 +42,7 @@ public static class DependencyInjection
         _ = builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         _ = builder.Services.AddScoped(typeof(IRepository<>), typeof(MongoRepository<>));
         _ = builder.Services.AddScoped<ILeaderElection, MongoLeaderElection>();
+        _ = builder.Services.AddHostedService<MongoIndexInitializer>();
 
         _ = builder.Services.AddHybridCache(options =>
             options.DefaultEntryOptions = new HybridCacheEntryOptions
@@ -89,12 +87,14 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(MongoDbOptions.SectionName))
             .ValidateOnStart();
 
+        MongoUrl mongoUrl = MongoUrl.Create(connectionString);
+
         _ = services.AddSingleton<IMongoClient>(sp =>
         {
             MongoDbOptions options = sp.GetRequiredService<IOptions<MongoDbOptions>>().Value;
             ILoggerFactory loggerFactory = sp.GetRequiredService<ILoggerFactory>();
 
-            MongoClientSettings clientSettings = MongoClientSettings.FromConnectionString(connectionString);
+            MongoClientSettings clientSettings = MongoClientSettings.FromUrl(mongoUrl);
             clientSettings.ServerApi = new ServerApi(ServerApiVersion.V1);
             clientSettings.MaxConnectionPoolSize = options.MaxConnectionPoolSize;
             clientSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(options.ServerSelectionTimeoutSeconds);
@@ -112,7 +112,6 @@ public static class DependencyInjection
         _ = services.AddSingleton<IMongoDatabase>(sp =>
         {
             IMongoClient client = sp.GetRequiredService<IMongoClient>();
-            MongoUrl mongoUrl = MongoUrl.Create(connectionString);
             string databaseName = mongoUrl.DatabaseName;
 
             return string.IsNullOrWhiteSpace(databaseName)
@@ -120,34 +119,6 @@ public static class DependencyInjection
                     : client.GetDatabase(databaseName);
         });
 
-        RegisterMongoDbSerializationConventions();
-    }
-
-    private static void RegisterMongoDbSerializationConventions()
-    {
-        lock (MongoDbRegistrationLock) // Ensures thread-safety
-        {
-            if (s_mongoDbConventionsRegistered)
-            {
-                // Conventions and serializers have already been registered, so skip.
-                return;
-            }
-
-            BsonSerializer.RegisterSerializer(
-                new DictionaryInterfaceImplementerSerializer<Dictionary<int, int>>(
-                    DictionaryRepresentation.ArrayOfArrays
-                )
-            );
-
-            ConventionPack conventionPack =
-            [
-              new IgnoreExtraElementsConvention(true),
-              new CamelCaseElementNameConvention(),
-              new EnumRepresentationConvention(BsonType.String)
-          ];
-            ConventionRegistry.Register("AppConventions", conventionPack, t => true);
-
-            s_mongoDbConventionsRegistered = true;
-        }
+        MongoConventions.Register();
     }
 }

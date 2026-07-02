@@ -37,6 +37,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BjjEire.Core", "tests\BjjEi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BjjEire.Seeder", "src\BjjEire.Seeder\BjjEire.Seeder.csproj", "{990EFE63-9A45-4D25-892A-C58AEACB2D47}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BjjEire.Seeder.UnitTests", "tests\BjjEire.Seeder.UnitTests\BjjEire.Seeder.UnitTests.csproj", "{D346F198-3D5B-496A-91B9-B653B8604D21}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -227,6 +229,18 @@ Global
 		{990EFE63-9A45-4D25-892A-C58AEACB2D47}.Release|x64.Build.0 = Release|Any CPU
 		{990EFE63-9A45-4D25-892A-C58AEACB2D47}.Release|x86.ActiveCfg = Release|Any CPU
 		{990EFE63-9A45-4D25-892A-C58AEACB2D47}.Release|x86.Build.0 = Release|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Debug|x64.Build.0 = Debug|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Debug|x86.Build.0 = Debug|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Release|x64.ActiveCfg = Release|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Release|x64.Build.0 = Release|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Release|x86.ActiveCfg = Release|Any CPU
+		{D346F198-3D5B-496A-91B9-B653B8604D21}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -247,6 +261,7 @@ Global
 		{95CE1D93-189F-46E2-8BB9-20EF581C8996} = {313F8151-4915-C42A-1EB1-D9B832018ED3}
 		{5AC83AEC-EFD1-4C18-9554-234F120DD36F} = {313F8151-4915-C42A-1EB1-D9B832018ED3}
 		{990EFE63-9A45-4D25-892A-C58AEACB2D47} = {5296412D-B177-22F6-371A-F059D3B79B99}
+		{D346F198-3D5B-496A-91B9-B653B8604D21} = {313F8151-4915-C42A-1EB1-D9B832018ED3}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {B097677D-EC70-43B8-A865-94DE145DDBF4}

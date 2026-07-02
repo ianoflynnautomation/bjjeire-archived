@@ -25,4 +25,8 @@ public abstract class BaseEntity : ParentEntity, IAuditableEntity
     [BsonElement("updatedBy")]
     [JsonPropertyName("updatedBy")]
     public string? UpdatedBy { get; set; }
+
+    [BsonElement("version")]
+    [JsonIgnore]
+    public long Version { get; set; }
 }
