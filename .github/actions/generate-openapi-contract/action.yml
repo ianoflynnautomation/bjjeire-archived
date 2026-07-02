@@ -21,6 +21,10 @@ inputs:
     description: 'dotnet test filter expression that triggers OpenAPI generation.'
     required: false
     default: 'Feature=OpenApi&FullyQualifiedName~OpenApiDocument_ShouldBeAvailableInTestHostAndDescribePublicApiContractsAsync'
+  no-build:
+    description: 'Run against pre-built output: appends --no-build --no-restore. Requires the build output (bin/obj) to be present in working-directory.'
+    required: false
+    default: 'false'
 
 outputs:
   bytes:
@@ -39,11 +43,18 @@ runs:
         CONFIGURATION: ${{ inputs.configuration }}
         TEST_PROJECT: ${{ inputs.test-project }}
         FILTER: ${{ inputs.filter }}
+        NO_BUILD: ${{ inputs.no-build }}
       run: |
         mkdir -p "$(dirname "$OPENAPI_ARTIFACT_PATH")"
         echo "::group::dotnet test (OpenAPI contract generation)"
+        NB_ARG=()
+        if [ "$NO_BUILD" = "true" ]; then
+          NB_ARG=(--no-build --no-restore)
+          find . -type f -path '*/bin/*' -name 'BjjEire.*Tests' -exec chmod +x {} + 2>/dev/null || true
+        fi
         dotnet test "$TEST_PROJECT" \
           --configuration "$CONFIGURATION" \
+          "${NB_ARG[@]}" \
           --filter "$FILTER"
         echo "::endgroup::"
         if ! test -s "$OPENAPI_ARTIFACT_PATH"; then

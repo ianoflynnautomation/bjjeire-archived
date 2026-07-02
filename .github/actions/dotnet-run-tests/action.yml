@@ -13,6 +13,10 @@ inputs:
   test-filter-criteria:
     description: 'Filter criteria for dotnet test (e.g. Category!=Ignore)'
     required: false
+  no-build:
+    description: 'Run against pre-built output: appends --no-build --no-restore. Requires the solution build output (bin/obj) to be present (e.g. downloaded from a build artifact).'
+    required: false
+    default: 'false'
 runs:
   using: "composite"
   steps:
@@ -27,14 +31,21 @@ runs:
         PROJECT_PATH: ${{ inputs.project-path }}
         RESULTS_PREFIX: ${{ inputs.test-results-name-prefix }}
         FILTER_CRITERIA: ${{ inputs.test-filter-criteria }}
+        NO_BUILD: ${{ inputs.no-build }}
       run: |
         echo "::group::dotnet test (${RESULTS_PREFIX})"
         FILTER_ARG=()
         if [ -n "$FILTER_CRITERIA" ]; then
           FILTER_ARG=(--filter "$FILTER_CRITERIA")
         fi
+        NB_ARG=()
+        if [ "$NO_BUILD" = "true" ]; then
+          NB_ARG=(--no-build --no-restore)
+          find . -type f -path '*/bin/*' -name 'BjjEire.*Tests' -exec chmod +x {} + 2>/dev/null || true
+        fi
         dotnet test "$PROJECT_PATH" \
           --configuration Release \
+          "${NB_ARG[@]}" \
           --logger "trx;LogFileName=${RESULTS_PREFIX}.trx" \
           --results-directory "TestResults/${RESULTS_PREFIX}" \
           "${FILTER_ARG[@]}"

@@ -9,11 +9,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
-  packages: write
-  id-token: write
-  attestations: write
+  contents: read
 
 env:
   REGISTRY: ghcr.io
@@ -24,6 +20,9 @@ jobs:
   release-please:
     name: Release Please
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     timeout-minutes: 5
     outputs:
       api_released: ${{ steps.parse.outputs.api_released }}
@@ -39,6 +38,8 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Parse release-please outputs (manifest-anchored, path-key-agnostic)
         id: parse
         env:
@@ -78,19 +79,25 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/dotnet/sdk:10.0
+    permissions:
+      contents: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Pack
         shell: bash
         run: >
           dotnet pack src/BjjEire.Api/BjjEire.Api.csproj
           -c Release
-          -p:PackageVersion=${{ needs.release-please.outputs.api_version }}
+          -p:PackageVersion="${NEEDS_RELEASE_PLEASE_OUTPUTS_API_VERSION}"
           -o ./artifacts
+        env:
+          NEEDS_RELEASE_PLEASE_OUTPUTS_API_VERSION: ${{ needs.release-please.outputs.api_version }}
 
       - name: Upload artifacts to GitHub Release
         uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b  # v3.0.1
@@ -103,11 +110,15 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
+    permissions:
+      contents: write
     needs: release-please
     if: needs.release-please.outputs.frontend_released == 'true'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Install dependencies
         working-directory: src/bjjeire-app
@@ -143,11 +154,18 @@ jobs:
   build-push-api-image:
     name: Build & Push API Image (Release)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Build & push API image
         uses: ./.github/actions/docker-build-push-ghcr
         with:
@@ -169,11 +187,18 @@ jobs:
   build-push-seeder-image:
     name: Build & Push Seeder Image (Release)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Build & push seeder image
         uses: ./.github/actions/docker-build-push-ghcr
         with:
@@ -195,11 +220,18 @@ jobs:
   build-push-frontend-image:
     name: Build & Push Frontend Image (Release)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     needs: release-please
     if: needs.release-please.outputs.frontend_released == 'true'
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Build & push frontend image
         uses: ./.github/actions/docker-build-push-ghcr
         with:
@@ -235,7 +267,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Purge index.html from Cloudflare edge
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

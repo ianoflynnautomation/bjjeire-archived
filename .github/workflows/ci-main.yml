@@ -26,13 +26,6 @@ env:
 
 permissions:
   contents: read
-  actions: read
-  checks: write
-  packages: write
-  id-token: write
-  attestations: write
-  security-events: write
-  pull-requests: write
 
 jobs:
   detect-changes:
@@ -43,6 +36,8 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - id: filter
         uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d  # v4.0.1
         with:
@@ -74,7 +69,13 @@ jobs:
     name: Smoke Tests (Docker Compose)
     needs: detect-changes
     if: needs.detect-changes.outputs.api == 'true' || needs.detect-changes.outputs.frontend == 'true' || startsWith(github.ref, 'refs/tags/')
-    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@main
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+      pull-requests: write
+      packages: read
+    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@48eef140e60c33cb2b336306b12849a3a2a71b84  # main
     with:
       compose_files: |
           docker-compose.yml
@@ -88,11 +89,13 @@ jobs:
       test_repo: ianoflynnautomation/bjjeire-tests
       test_tags: "@smoke|@contract"
       playwright_projects: '["api","chromium-desktop"]'
-    secrets: inherit
 
   publish_contracts_ghcr:
     name: Publish Contracts to GHCR
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     needs: [detect-changes, smoke_tests]
     if: |
       always() &&
@@ -105,6 +108,8 @@ jobs:
       PACT_ARTIFACT_PATH: artifacts/contracts/BjjEireWeb-BjjEireApi.json
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-dotnet
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e  # v6.4.0
         with:
@@ -162,6 +167,47 @@ jobs:
           echo "::group::oras login ghcr.io"
           printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GHCR_USER" --password-stdin
           echo "::endgroup::"
+      - name: Pull currently-published OpenAPI contract (baseline)
+        id: baseline
+        shell: bash
+        run: |
+          echo "::group::oras pull ${OPENAPI_IMAGE}:latest"
+          if oras pull "${OPENAPI_IMAGE}:latest" -o published-baseline; then
+            spec="$(find published-baseline -type f -name '*.json' | head -n1)"
+            if [ -n "$spec" ]; then
+              echo "base_spec=${spec}" >> "$GITHUB_OUTPUT"
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning title=OpenAPI gate::Published baseline contained no JSON spec; skipping breaking-change gate"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "::warning title=OpenAPI gate::No published contract at ${OPENAPI_IMAGE}:latest yet; skipping breaking-change gate (first publish)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "::endgroup::"
+      - name: Install oasdiff
+        if: steps.baseline.outputs.skip != 'true'
+        shell: bash
+        run: |
+          echo "::group::Install oasdiff v1.14.0"
+          curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.14.0 sh
+          echo "::endgroup::"
+      - name: Gate — block publish on breaking changes
+        if: steps.baseline.outputs.skip != 'true'
+        shell: bash
+        env:
+          BASE_SPEC: ${{ steps.baseline.outputs.base_spec }}
+        run: |
+          echo "::group::oasdiff breaking-change gate (published :latest vs new)"
+          if ! oasdiff breaking --fail-on ERR --format githubactions \
+            "$BASE_SPEC" \
+            "$OPENAPI_ARTIFACT_PATH"; then
+            echo "::error title=OpenAPI gate::Breaking API change vs published :latest — refusing to publish. Bump the API major version or make the change backward-compatible."
+            exit 1
+          fi
+          echo "::endgroup::"
+          echo "::notice title=OpenAPI gate::No breaking changes vs published :latest — safe to publish"
       - name: Publish OpenAPI contract to GHCR
         id: push_openapi
         shell: bash
@@ -208,16 +254,33 @@ jobs:
 
   build_push:
     name: Build & Push Images
-    needs: [detect-changes, smoke_tests]
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      security-events: write
+    needs: [detect-changes, smoke_tests, publish_contracts_ghcr]
     if: |
       always() &&
       needs.smoke_tests.result != 'failure' &&
       needs.smoke_tests.result != 'cancelled' &&
+      needs.publish_contracts_ghcr.result != 'failure' &&
+      needs.publish_contracts_ghcr.result != 'cancelled' &&
       (needs.detect-changes.outputs.api == 'true' || needs.detect-changes.outputs.frontend == 'true' || startsWith(github.ref, 'refs/tags/'))
     uses: ./.github/workflows/build-push-ghcr.yml
     with:
       push_images: true
-    secrets: inherit
+    secrets:
+      VITE_APP_MSAL_CLIENT_ID: ${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
+      VITE_APP_MSAL_AUTHORITY: ${{ secrets.VITE_APP_MSAL_AUTHORITY }}
+      VITE_APP_MSAL_API_SCOPE: ${{ secrets.VITE_APP_MSAL_API_SCOPE }}
+      VITE_APP_CF_BEACON_TOKEN: ${{ secrets.VITE_APP_CF_BEACON_TOKEN }}
+      VITE_APP_URL: ${{ secrets.VITE_APP_URL }}
+      VITE_APP_CONTACT_EMAIL: ${{ secrets.VITE_APP_CONTACT_EMAIL }}
+      VITE_APP_SOCIAL_INSTAGRAM_URL: ${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
+      VITE_APP_SOCIAL_FACEBOOK_URL: ${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
+      VITE_APP_GITHUB_URL: ${{ secrets.VITE_APP_GITHUB_URL }}
 
   # acceptance_tests:
   #   name: Acceptance Tests (Tier 2 — pre-deploy gate)

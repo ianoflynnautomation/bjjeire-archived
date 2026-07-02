@@ -29,6 +29,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Resolve contribution type
         id: kind
@@ -61,6 +62,7 @@ jobs:
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
           SCRIPT: ${{ steps.kind.outputs.script }}
           DATA_DIR: ${{ steps.kind.outputs.data_dir }}
+          STEPS_KIND_OUTPUTS_KIND: ${{ steps.kind.outputs.kind }}
         shell: bash
         run: |
           set -euo pipefail
@@ -68,15 +70,18 @@ jobs:
           echo "::group::${SCRIPT}"
           node ".github/scripts/${SCRIPT}"
           echo "::endgroup::"
-          echo "::notice title=Generated::${{ steps.kind.outputs.kind }} JSON from issue #${ISSUE_NUMBER}"
+          echo "::notice title=Generated::${STEPS_KIND_OUTPUTS_KIND} JSON from issue #${ISSUE_NUMBER}"
 
       - name: Mint GitHub App token
         id: app-token
         continue-on-error: true
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349  # v2.2.2
         with:
           app-id: ${{ secrets.BJJEIRE_APP_ID }}
           private-key: ${{ secrets.BJJEIRE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
 
       - name: Create pull request
         id: cpr
@@ -107,7 +112,7 @@ jobs:
 
       - name: Comment back on issue (idempotent, success or failure)
         if: always() && steps.kind.outputs.kind != ''
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.1
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

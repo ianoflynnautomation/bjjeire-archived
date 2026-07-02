@@ -26,26 +26,29 @@ env:
 
 permissions:
   contents: read
-  actions: read
-  checks: write
-  packages: write
-  id-token: write
-  attestations: write
-  security-events: write
-  pull-requests: read
 
 jobs:
   lint_workflows:
     name: Lint Workflows
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Run actionlint
         uses: reviewdog/action-actionlint@6fb7acc99f4a1008869fa8a0f09cfca740837d9d  # v1.72.0
         with:
           fail_level: error
           reporter: github-check
+      - name: Zizmor (Actions security scan)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pipx run zizmor==1.26.1 --format plain .github/workflows/
 
   detect-changes:
     name: Detect Changed Paths
@@ -55,6 +58,8 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - id: filter
         uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d  # v4.0.1
         with:
@@ -82,6 +87,49 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=Path filter::api=${API_CHANGED} frontend=${FRONTEND_CHANGED}"
 
+  dependency_review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Dependency review
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294  # v5.0.0
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  secret_scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7  # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Semgrep scan (ERROR severity only)
+        run: pipx run semgrep==1.168.0 scan --config p/csharp --config p/typescript --config p/react --severity ERROR --error --quiet
+
   lint_api:
     name: Lint .NET
     runs-on: ubuntu-latest
@@ -92,6 +140,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-dotnet
       - name: Check .NET code formatting
         shell: bash
@@ -103,43 +153,6 @@ jobs:
           dotnet format style ${{ env.SOLUTION_PATH }} --include ./src/ --exclude ./src/BjjEire.Aspire.AppHost/ --verify-no-changes --verbosity diagnostic
           echo "::endgroup::"
           echo "::notice title=Lint .NET::Formatting checks passed"
-
-  lint_frontend:
-    name: Lint Frontend
-    runs-on: ubuntu-latest
-    container:
-      image: node:26-bookworm-slim
-    needs: detect-changes
-    if: needs.detect-changes.outputs.frontend == 'true'
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: ${{ env.REACT_APP_PATH }}
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-      - uses: ./.github/actions/setup-node
-        with:
-          working-directory: ${{ env.REACT_APP_PATH }}
-          install: 'true'
-      - name: TypeScript type check
-        shell: bash
-        run: |
-          echo "::group::tsc --noEmit"
-          npx tsc --noEmit
-          echo "::endgroup::"
-      - name: ESLint check
-        shell: bash
-        run: |
-          echo "::group::eslint"
-          npx eslint src --max-warnings 0
-          echo "::endgroup::"
-      - name: Prettier format check
-        shell: bash
-        run: |
-          echo "::group::prettier --check"
-          npx prettier --check src/
-          echo "::endgroup::"
-          echo "::notice title=Lint Frontend::TS, ESLint and Prettier passed"
 
   build_dotnet_solution:
     name: Build .NET Solution
@@ -153,6 +166,8 @@ jobs:
       build_successful: ${{ steps.build_step.outcome == 'success' }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-dotnet
       - name: Restore dependencies
         shell: bash
@@ -168,14 +183,25 @@ jobs:
           dotnet build "${{ env.SOLUTION_PATH }}" --configuration ${{ env.CONFIGURATION }} --no-restore
           echo "::endgroup::"
           echo "::notice title=Build .NET::Solution built successfully (${{ env.CONFIGURATION }})"
+      - name: Upload build output
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: dotnet-build
+          path: |
+            src/**/bin
+            src/**/obj
+            tests/**/bin
+            tests/**/obj
+          if-no-files-found: error
+          retention-days: 1
 
   test_dotnet_unit:
     name: Test .NET Unit
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/dotnet/sdk:10.0
-    needs: detect-changes
-    if: needs.detect-changes.outputs.api == 'true'
+    needs: build_dotnet_solution
+    if: needs.build_dotnet_solution.outputs.build_successful == 'true'
     timeout-minutes: 30
     strategy:
       fail-fast: true
@@ -195,6 +221,13 @@ jobs:
             test-filter-criteria: "Category!=Ignore"
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Download build output
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: dotnet-build
+          path: .
       - name: Run .NET Tests - ${{ matrix.test-type }}
         uses: ./.github/actions/dotnet-run-tests
         with:
@@ -202,6 +235,7 @@ jobs:
           project-path: ${{ matrix.project-path }}
           test-results-name-prefix: ${{ matrix.test-type }}
           test-filter-criteria: ${{ matrix.test-filter-criteria }}
+          no-build: 'true'
 
   test_dotnet_integration:
     name: Test .NET Integration
@@ -223,6 +257,13 @@ jobs:
             test-filter-criteria: "Category!=Ignore"
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Download build output
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: dotnet-build
+          path: .
       - name: Run .NET Tests - ${{ matrix.test-type }}
         uses: ./.github/actions/dotnet-run-tests
         with:
@@ -230,24 +271,37 @@ jobs:
           project-path: ${{ matrix.project-path }}
           test-results-name-prefix: ${{ matrix.test-type }}
           test-filter-criteria: ${{ matrix.test-filter-criteria }}
+          no-build: 'true'
 
-  publish_openapi_contract:
-    name: Publish OpenAPI Contract
+  openapi_contract:
+    name: OpenAPI Contract
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/dotnet/sdk:10.0
-    needs: [build_dotnet_solution, test_dotnet_unit, lint_api]
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
+    needs: [build_dotnet_solution]
     if: needs.build_dotnet_solution.outputs.build_successful == 'true'
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+      - name: Checkout PR
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-dotnet
-      - name: Generate OpenAPI contract artifact
+      - name: Download build output (current)
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: dotnet-build
+          path: .
+      - name: Generate current OpenAPI contract (no rebuild)
         id: gen
         uses: ./.github/actions/generate-openapi-contract
         with:
+          working-directory: .
           output-path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
           configuration: ${{ env.CONFIGURATION }}
+          no-build: 'true'
       - name: Write OpenAPI summary
         shell: bash
         env:
@@ -268,83 +322,68 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  check_openapi_compatibility:
-    name: Check OpenAPI Compatibility
+  check_openapi_breaking:
+    name: Check OpenAPI Breaking Changes
     runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/dotnet/sdk:10.0
-      volumes:
-        - /var/run/docker.sock:/var/run/docker.sock
-    needs: [build_dotnet_solution, test_dotnet_unit, lint_api]
-    if: needs.build_dotnet_solution.outputs.build_successful == 'true'
-    timeout-minutes: 25
+    needs: [openapi_contract]
+    if: needs.openapi_contract.result == 'success'
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
     steps:
-      - name: Checkout PR
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-      - name: Checkout base
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+      - name: Download current OpenAPI contract
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
-      - name: Cache NuGet packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-      - name: Prepare artifact directory
+          name: openapi-v1-json
+          path: artifacts/openapi
+      - uses: oras-project/setup-oras@38de303aac69abb66f3e6255b7198bff35f323e3  # v2.0.0
+      - name: Pull last published OpenAPI contract from GHCR
+        id: baseline
         shell: bash
-        run: mkdir -p "${{ github.workspace }}/artifacts/openapi"
-      - name: Probe base branch for OpenAPI artifact support
-        id: base_contract
-        shell: bash
-        working-directory: base
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_USER: ${{ github.actor }}
         run: |
-          if ! grep -R "OPENAPI_ARTIFACT_PATH" -n tests/BjjEire.Api.IntegrationTests/OpenApiContractTests >/dev/null 2>&1; then
-            echo "::warning title=OpenAPI compatibility::Base branch lacks artifact-generating OpenAPI tests; skipping check"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
+          echo "::add-mask::${GHCR_TOKEN}"
+          OPENAPI_IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/bjjeire-openapi-contract"
+          echo "::group::oras pull ${OPENAPI_IMAGE}:latest"
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GHCR_USER" --password-stdin \
+            || echo "::warning title=OpenAPI compatibility::oras login failed; falling back to anonymous pull"
+          if oras pull "${OPENAPI_IMAGE}:latest" -o baseline; then
+            spec="$(find baseline -type f -name '*.json' | head -n1)"
+            if [ -n "$spec" ]; then
+              echo "base_spec=${spec}" >> "$GITHUB_OUTPUT"
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning title=OpenAPI compatibility::Published baseline contained no JSON spec; skipping breaking-change check"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
           else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=OpenAPI compatibility::No published contract at ${OPENAPI_IMAGE}:latest yet; skipping breaking-change check (first run)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Generate base OpenAPI contract
-        if: steps.base_contract.outputs.skip != 'true'
-        uses: ./.github/actions/generate-openapi-contract
-        with:
-          working-directory: base
-          output-path: ${{ github.workspace }}/artifacts/openapi/base-openapi-v1.json
-          configuration: ${{ env.CONFIGURATION }}
-      - name: Generate current OpenAPI contract
-        if: steps.base_contract.outputs.skip != 'true'
-        uses: ./.github/actions/generate-openapi-contract
-        with:
-          working-directory: .
-          output-path: ${{ github.workspace }}/artifacts/openapi/current-openapi-v1.json
-          configuration: ${{ env.CONFIGURATION }}
+          echo "::endgroup::"
       - name: Install oasdiff
-        if: steps.base_contract.outputs.skip != 'true'
+        if: steps.baseline.outputs.skip != 'true'
         shell: bash
         run: |
           echo "::group::Install oasdiff v1.14.0"
           curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.14.0 sh
           echo "::endgroup::"
       - name: Compare OpenAPI contracts
-        if: steps.base_contract.outputs.skip != 'true'
+        if: steps.baseline.outputs.skip != 'true'
         shell: bash
         env:
-          BASE_SPEC: ${{ github.workspace }}/artifacts/openapi/base-openapi-v1.json
-          CURRENT_SPEC: ${{ github.workspace }}/artifacts/openapi/current-openapi-v1.json
+          BASE_SPEC: ${{ steps.baseline.outputs.base_spec }}
+          CURRENT_SPEC: artifacts/openapi/openapi-v1.json
         run: |
-          echo "::group::oasdiff inputs"
-          echo "Base spec:    $BASE_SPEC"
-          echo "Current spec: $CURRENT_SPEC"
-          ls -la "$(dirname "$BASE_SPEC")"
-          echo "::endgroup::"
-          echo "::group::oasdiff breaking-change scan"
+          echo "::group::oasdiff breaking-change scan (vs last published contract)"
           oasdiff breaking --fail-on ERR --format githubactions \
             "$BASE_SPEC" \
             "$CURRENT_SPEC"
           echo "::endgroup::"
+          echo "::notice title=OpenAPI compatibility::No breaking changes vs last published contract"
           echo "::notice title=OpenAPI compatibility::No breaking changes detected"
 
   check_frontend_api_compat:
@@ -352,8 +391,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
-    needs: [publish_openapi_contract]
-    if: needs.publish_openapi_contract.result == 'success'
+    needs: [openapi_contract]
+    if: needs.openapi_contract.result == 'success'
     timeout-minutes: 10
     env:
       HUSKY: "0"
@@ -362,6 +401,8 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -401,6 +442,8 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -413,14 +456,14 @@ jobs:
           echo "::endgroup::"
           echo "::notice title=Build Frontend::Production bundle built"
 
-  test_frontend_unit:
-    name: Test Frontend Unit
+  frontend_checks:
+    name: Frontend Checks (lint + unit + pact)
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
     needs: detect-changes
     if: needs.detect-changes.outputs.frontend == 'true'
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       HUSKY: "0"
     defaults:
@@ -428,43 +471,22 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
-      - name: Run unit tests
-        shell: bash
-        run: |
-          echo "::group::npm test"
-          npm test
-          echo "::endgroup::"
-
-  test_frontend_pact:
-    name: Test Frontend Pact Contracts
-    runs-on: ubuntu-latest
-    container:
-      image: node:26-bookworm-slim
-    needs: detect-changes
-    if: needs.detect-changes.outputs.frontend == 'true'
-    timeout-minutes: 10
-    env:
-      HUSKY: "0"
-    defaults:
-      run:
-        working-directory: ${{ env.REACT_APP_PATH }}
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-      - uses: ./.github/actions/setup-node
-        with:
-          working-directory: ${{ env.REACT_APP_PATH }}
-          install: 'true'
-      - name: Run Pact consumer contract tests
-        shell: bash
-        run: |
-          echo "::group::npm run test:pact"
-          npm run test:pact
-          echo "::endgroup::"
-          echo "::notice title=Pact contracts::Consumer contracts generated"
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+      - name: ESLint check
+        run: npx eslint src --max-warnings 0
+      - name: Prettier format check
+        run: npx prettier --check src/
+      - name: Unit tests
+        run: npm test
+      - name: Pact consumer contract tests
+        run: npm run test:pact
       - name: Upload Pact contracts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
@@ -478,8 +500,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
-    needs: [lint_frontend, build_frontend, test_frontend_unit]
-    if: needs.lint_frontend.result == 'success' && needs.build_frontend.result == 'success' && needs.test_frontend_unit.result == 'success'
+    needs: [frontend_checks, build_frontend]
+    if: needs.frontend_checks.result == 'success' && needs.build_frontend.result == 'success'
     timeout-minutes: 10
     env:
       HUSKY: "0"
@@ -488,12 +510,13 @@ jobs:
         working-directory: ${{ env.REACT_APP_PATH }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup-node
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
       - name: Run integration tests
-        shell: bash
         run: |
           echo "::group::npm run test:integration"
           npm run test:integration
@@ -504,13 +527,15 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.61.0-noble
-    needs: [lint_frontend, build_frontend, test_frontend_unit]
-    if: needs.lint_frontend.result == 'success' && needs.build_frontend.result == 'success' && needs.test_frontend_unit.result == 'success'
+    needs: [frontend_checks, build_frontend]
+    if: needs.frontend_checks.result == 'success' && needs.build_frontend.result == 'success'
     timeout-minutes: 15
     env:
       HUSKY: "0"
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/react-test-browser
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
@@ -523,8 +548,13 @@ jobs:
       always() &&
       (needs.test_dotnet_integration.result == 'success' || needs.test_dotnet_integration.result == 'failure') &&
       (needs.test_dotnet_unit.result == 'success' || needs.test_dotnet_unit.result == 'failure')
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/publish_reports
 
   pr_complete:
@@ -534,17 +564,18 @@ jobs:
     needs:
       - lint_workflows
       - detect-changes
+      - dependency_review
+      - secret_scan
+      - sast
       - lint_api
-      - lint_frontend
       - build_dotnet_solution
       - test_dotnet_unit
       - test_dotnet_integration
-      - publish_openapi_contract
-      - check_openapi_compatibility
+      - openapi_contract
+      - check_openapi_breaking
       - check_frontend_api_compat
       - build_frontend
-      - test_frontend_unit
-      - test_frontend_pact
+      - frontend_checks
       - test_frontend_integration
       - test_frontend_browser
       - publish_reports

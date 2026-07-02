@@ -75,8 +75,8 @@ public class SeederService(IMongoDatabase db, bool dryRun)
 
     private static async Task<SeedResult> BulkUpsertAsync<T>(IMongoCollection<T> collection, List<T> entities, IReadOnlyList<string> ids) where T : BaseEntity
     {
-        // Seeder writes go through BulkWrite directly, not MongoRepository, so the
-        // IExpiringEntity stamping is duplicated here. Keep in sync with MongoRepository.StampExpiry.
+        // Seeder writes go through BulkWrite directly, not MongoRepository, so the IExpiringEntity stamping is duplicated here. 
+        // Keep in sync with MongoRepository.StampExpiry.
         foreach (T entity in entities)
         {
             if (entity is IExpiringEntity expiring)
