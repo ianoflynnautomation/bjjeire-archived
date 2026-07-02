@@ -273,26 +273,20 @@ jobs:
           test-filter-criteria: ${{ matrix.test-filter-criteria }}
           no-build: 'true'
 
-  openapi:
-    name: OpenAPI Contract & Compatibility
+  openapi_contract:
+    name: OpenAPI Contract
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/dotnet/sdk:10.0
       volumes:
         - /var/run/docker.sock:/var/run/docker.sock
-    needs: [build_dotnet_solution, test_dotnet_unit, lint_api]
+    needs: [build_dotnet_solution]
     if: needs.build_dotnet_solution.outputs.build_successful == 'true'
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - name: Checkout PR
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
-          persist-credentials: false
-      - name: Checkout base
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
           persist-credentials: false
       - uses: ./.github/actions/setup-dotnet
       - name: Download build output (current)
@@ -327,6 +321,34 @@ jobs:
           path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
           if-no-files-found: error
           retention-days: 30
+
+  check_openapi_breaking:
+    name: Check OpenAPI Breaking Changes
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/dotnet/sdk:10.0
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
+    needs: [openapi_contract]
+    if: needs.openapi_contract.result == 'success'
+    timeout-minutes: 25
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Checkout base
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: ./.github/actions/setup-dotnet
+      - name: Download current OpenAPI contract
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: openapi-v1-json
+          path: ${{ github.workspace }}/artifacts/openapi
       - name: Probe base branch for OpenAPI artifact support
         id: base_contract
         shell: bash
@@ -371,8 +393,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
-    needs: [openapi]
-    if: needs.openapi.result == 'success'
+    needs: [openapi_contract]
+    if: needs.openapi_contract.result == 'success'
     timeout-minutes: 10
     env:
       HUSKY: "0"
@@ -551,7 +573,8 @@ jobs:
       - build_dotnet_solution
       - test_dotnet_unit
       - test_dotnet_integration
-      - openapi
+      - openapi_contract
+      - check_openapi_breaking
       - check_frontend_api_compat
       - build_frontend
       - frontend_checks
