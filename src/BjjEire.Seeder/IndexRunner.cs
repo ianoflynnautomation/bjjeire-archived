@@ -7,7 +7,7 @@ namespace BjjEire.Seeder;
 
 internal static class IndexRunner
 {
-    internal static async Task<int> RunAsync(IMongoDatabase db, bool dryRun)
+    internal static async Task<int> RunAsync(IMongoDatabase db, bool dryRun, CancellationToken cancellationToken = default)
     {
         await Console.Out.WriteLineAsync("\n── Indexes ──");
 
@@ -22,7 +22,8 @@ internal static class IndexRunner
             await MongoIndexCatalog.EnsureAllAsync(
                 db,
                 onIndexEnsured: (collection, index) =>
-                    Console.Out.WriteLine($"  {collection}: {index}"));
+                    Console.Out.WriteLine($"  {collection}: {index}"),
+                cancellationToken: cancellationToken);
             return 0;
         }
         catch (MongoException ex)

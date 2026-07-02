@@ -29,9 +29,6 @@ public static class DependencyInjection
 {
     private const string MongoDbConnectionStringName = "Mongodb";
 
-    private static bool s_mongoDbConventionsRegistered;
-    private static readonly Lock MongoDbRegistrationLock = new();
-
     public static IHostApplicationBuilder AddInfrastructureServices(this IHostApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -122,34 +119,6 @@ public static class DependencyInjection
                     : client.GetDatabase(databaseName);
         });
 
-        RegisterMongoDbSerializationConventions();
-    }
-
-    private static void RegisterMongoDbSerializationConventions()
-    {
-        lock (MongoDbRegistrationLock) // Ensures thread-safety
-        {
-            if (s_mongoDbConventionsRegistered)
-            {
-                // Conventions and serializers have already been registered, so skip.
-                return;
-            }
-
-            BsonSerializer.RegisterSerializer(
-                new DictionaryInterfaceImplementerSerializer<Dictionary<int, int>>(
-                    DictionaryRepresentation.ArrayOfArrays
-                )
-            );
-
-            ConventionPack conventionPack =
-            [
-              new IgnoreExtraElementsConvention(true),
-              new CamelCaseElementNameConvention(),
-              new EnumRepresentationConvention(BsonType.String)
-          ];
-            ConventionRegistry.Register("AppConventions", conventionPack, t => true);
-
-            s_mongoDbConventionsRegistered = true;
-        }
+        MongoConventions.Register();
     }
 }

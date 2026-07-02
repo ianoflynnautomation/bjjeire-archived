@@ -1,6 +1,8 @@
 // Copyright (c) BjjEire. All rights reserved.
 // Licensed under the MIT License.
 
+using BjjEire.Infrastructure.Data.Mongo;
+
 namespace BjjEire.Seeder;
 
 internal static class DatabaseFactory
@@ -13,8 +15,15 @@ internal static class DatabaseFactory
             .AddEnvironmentVariables()
             .Build();
 
-        string connectionString = config.GetConnectionString("Mongodb")
-            ?? throw new InvalidOperationException("Connection string 'Mongodb' is missing from appsettings.json.");
+        string? connectionString = config.GetConnectionString("Mongodb");
+        if (string.IsNullOrWhiteSpace(connectionString) ||
+            !connectionString.StartsWith("mongodb", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "MongoDB connection string not configured. Set the ConnectionStrings__Mongodb " +
+                "environment variable (e.g. in .env or docker-compose). " +
+                "Example: mongodb://localhost:27017/bjjeire");
+        }
 
         string dbName = MongoUrl.Create(connectionString).DatabaseName;
         if (string.IsNullOrWhiteSpace(dbName))
@@ -22,22 +31,12 @@ internal static class DatabaseFactory
                 "Database name must be included in the connection string. " +
                 "Example: mongodb://localhost:27017/bjjeire");
 
-        RegisterConventions();
+        // Shared with the API host so both processes serialize documents identically.
+        MongoConventions.Register();
 
         // MongoClient owns the connection pool and must remain alive for the process lifetime — do not dispose.
 #pragma warning disable CA2000
         return new MongoClient(connectionString).GetDatabase(dbName);
 #pragma warning restore CA2000
-    }
-
-    private static void RegisterConventions()
-    {
-        ConventionPack pack =
-        [
-            new IgnoreExtraElementsConvention(true),
-            new CamelCaseElementNameConvention(),
-            new EnumRepresentationConvention(BsonType.String),
-        ];
-        ConventionRegistry.Register("SeederConventions", pack, _ => true);
     }
 }

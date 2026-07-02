@@ -56,7 +56,7 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         ArgumentNullException.ThrowIfNull(entity);
         entity.CreatedOnUtc = _auditInfoProvider.GetCurrentDateTime();
         entity.CreatedBy = _auditInfoProvider.GetCurrentUser();
-        StampExpiry(entity);
+        entity.StampExpiry();
         await Collection.InsertOneAsync(entity, cancellationToken: cancellationToken);
         return entity;
     }
@@ -69,7 +69,7 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         entity.UpdatedOnUtc = _auditInfoProvider.GetCurrentDateTime();
         entity.UpdatedBy = _auditInfoProvider.GetCurrentUser();
         entity.Version = expectedVersion + 1;
-        StampExpiry(entity);
+        entity.StampExpiry();
 
         FilterDefinition<T> filter = Builders<T>.Filter.Eq(x => x.Id, entity.Id)
             & VersionMatch(expectedVersion);
@@ -97,14 +97,6 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
                 Builders<T>.Filter.Eq(x => x.Version, 0L),
                 Builders<T>.Filter.Exists(x => x.Version, false))
             : Builders<T>.Filter.Eq(x => x.Version, expectedVersion);
-
-    // For entities that opt in via IExpiringEntity, recompute ExpiresAt from
-    // their domain rule. Keeps the TTL field in sync with EndDate changes.
-    private static void StampExpiry(T entity)
-    {
-        if (entity is IExpiringEntity expiring)
-            expiring.ExpiresAt = expiring.ComputeExpiresAt();
-    }
 
     public virtual async Task UpdateFieldAsync<TU>(string id, Expression<Func<T, TU>> expression, TU value, CancellationToken cancellationToken = default)
     {
