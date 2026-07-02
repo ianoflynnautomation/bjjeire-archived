@@ -325,67 +325,65 @@ jobs:
   check_openapi_breaking:
     name: Check OpenAPI Breaking Changes
     runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/dotnet/sdk:10.0
-      volumes:
-        - /var/run/docker.sock:/var/run/docker.sock
     needs: [openapi_contract]
     if: needs.openapi_contract.result == 'success'
-    timeout-minutes: 25
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
     steps:
-      - name: Checkout PR
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Checkout base
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
-          persist-credentials: false
-      - uses: ./.github/actions/setup-dotnet
       - name: Download current OpenAPI contract
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
           name: openapi-v1-json
-          path: ${{ github.workspace }}/artifacts/openapi
-      - name: Probe base branch for OpenAPI artifact support
-        id: base_contract
+          path: artifacts/openapi
+      - uses: oras-project/setup-oras@38de303aac69abb66f3e6255b7198bff35f323e3  # v2.0.0
+      - name: Pull last published OpenAPI contract from GHCR
+        id: baseline
         shell: bash
-        working-directory: base
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_USER: ${{ github.actor }}
         run: |
-          if ! grep -R "OPENAPI_ARTIFACT_PATH" -n tests/BjjEire.Api.IntegrationTests/OpenApiContractTests >/dev/null 2>&1; then
-            echo "::warning title=OpenAPI compatibility::Base branch lacks artifact-generating OpenAPI tests; skipping check"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
+          echo "::add-mask::${GHCR_TOKEN}"
+          OPENAPI_IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/bjjeire-openapi-contract"
+          echo "::group::oras pull ${OPENAPI_IMAGE}:latest"
+          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GHCR_USER" --password-stdin \
+            || echo "::warning title=OpenAPI compatibility::oras login failed; falling back to anonymous pull"
+          if oras pull "${OPENAPI_IMAGE}:latest" -o baseline; then
+            spec="$(find baseline -type f -name '*.json' | head -n1)"
+            if [ -n "$spec" ]; then
+              echo "base_spec=${spec}" >> "$GITHUB_OUTPUT"
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning title=OpenAPI compatibility::Published baseline contained no JSON spec; skipping breaking-change check"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
           else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=OpenAPI compatibility::No published contract at ${OPENAPI_IMAGE}:latest yet; skipping breaking-change check (first run)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Generate base OpenAPI contract
-        if: steps.base_contract.outputs.skip != 'true'
-        uses: ./.github/actions/generate-openapi-contract
-        with:
-          working-directory: base
-          output-path: ${{ github.workspace }}/artifacts/openapi/base-openapi-v1.json
-          configuration: ${{ env.CONFIGURATION }}
+          echo "::endgroup::"
       - name: Install oasdiff
-        if: steps.base_contract.outputs.skip != 'true'
+        if: steps.baseline.outputs.skip != 'true'
         shell: bash
         run: |
           echo "::group::Install oasdiff v1.14.0"
           curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.14.0 sh
           echo "::endgroup::"
       - name: Compare OpenAPI contracts
-        if: steps.base_contract.outputs.skip != 'true'
+        if: steps.baseline.outputs.skip != 'true'
         shell: bash
         env:
-          BASE_SPEC: ${{ github.workspace }}/artifacts/openapi/base-openapi-v1.json
-          CURRENT_SPEC: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
+          BASE_SPEC: ${{ steps.baseline.outputs.base_spec }}
+          CURRENT_SPEC: artifacts/openapi/openapi-v1.json
         run: |
-          echo "::group::oasdiff breaking-change scan"
+          echo "::group::oasdiff breaking-change scan (vs last published contract)"
           oasdiff breaking --fail-on ERR --format githubactions \
             "$BASE_SPEC" \
             "$CURRENT_SPEC"
           echo "::endgroup::"
+          echo "::notice title=OpenAPI compatibility::No breaking changes vs last published contract"
           echo "::notice title=OpenAPI compatibility::No breaking changes detected"
 
   check_frontend_api_compat:

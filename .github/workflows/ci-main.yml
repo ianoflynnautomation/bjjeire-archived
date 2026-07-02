@@ -166,6 +166,47 @@ jobs:
           echo "::group::oras login ghcr.io"
           printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GHCR_USER" --password-stdin
           echo "::endgroup::"
+      - name: Pull currently-published OpenAPI contract (baseline)
+        id: baseline
+        shell: bash
+        run: |
+          echo "::group::oras pull ${OPENAPI_IMAGE}:latest"
+          if oras pull "${OPENAPI_IMAGE}:latest" -o published-baseline; then
+            spec="$(find published-baseline -type f -name '*.json' | head -n1)"
+            if [ -n "$spec" ]; then
+              echo "base_spec=${spec}" >> "$GITHUB_OUTPUT"
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning title=OpenAPI gate::Published baseline contained no JSON spec; skipping breaking-change gate"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "::warning title=OpenAPI gate::No published contract at ${OPENAPI_IMAGE}:latest yet; skipping breaking-change gate (first publish)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "::endgroup::"
+      - name: Install oasdiff
+        if: steps.baseline.outputs.skip != 'true'
+        shell: bash
+        run: |
+          echo "::group::Install oasdiff v1.14.0"
+          curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.14.0 sh
+          echo "::endgroup::"
+      - name: Gate — block publish on breaking changes
+        if: steps.baseline.outputs.skip != 'true'
+        shell: bash
+        env:
+          BASE_SPEC: ${{ steps.baseline.outputs.base_spec }}
+        run: |
+          echo "::group::oasdiff breaking-change gate (published :latest vs new)"
+          if ! oasdiff breaking --fail-on ERR --format githubactions \
+            "$BASE_SPEC" \
+            "$OPENAPI_ARTIFACT_PATH"; then
+            echo "::error title=OpenAPI gate::Breaking API change vs published :latest — refusing to publish. Bump the API major version or make the change backward-compatible."
+            exit 1
+          fi
+          echo "::endgroup::"
+          echo "::notice title=OpenAPI gate::No breaking changes vs published :latest — safe to publish"
       - name: Publish OpenAPI contract to GHCR
         id: push_openapi
         shell: bash
@@ -212,11 +253,13 @@ jobs:
 
   build_push:
     name: Build & Push Images
-    needs: [detect-changes, smoke_tests]
+    needs: [detect-changes, smoke_tests, publish_contracts_ghcr]
     if: |
       always() &&
       needs.smoke_tests.result != 'failure' &&
       needs.smoke_tests.result != 'cancelled' &&
+      needs.publish_contracts_ghcr.result != 'failure' &&
+      needs.publish_contracts_ghcr.result != 'cancelled' &&
       (needs.detect-changes.outputs.api == 'true' || needs.detect-changes.outputs.frontend == 'true' || startsWith(github.ref, 'refs/tags/'))
     uses: ./.github/workflows/build-push-ghcr.yml
     with:
