@@ -45,6 +45,7 @@ public static class DependencyInjection
         _ = builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         _ = builder.Services.AddScoped(typeof(IRepository<>), typeof(MongoRepository<>));
         _ = builder.Services.AddScoped<ILeaderElection, MongoLeaderElection>();
+        _ = builder.Services.AddHostedService<MongoIndexInitializer>();
 
         _ = builder.Services.AddHybridCache(options =>
             options.DefaultEntryOptions = new HybridCacheEntryOptions
@@ -89,12 +90,14 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(MongoDbOptions.SectionName))
             .ValidateOnStart();
 
+        MongoUrl mongoUrl = MongoUrl.Create(connectionString);
+
         _ = services.AddSingleton<IMongoClient>(sp =>
         {
             MongoDbOptions options = sp.GetRequiredService<IOptions<MongoDbOptions>>().Value;
             ILoggerFactory loggerFactory = sp.GetRequiredService<ILoggerFactory>();
 
-            MongoClientSettings clientSettings = MongoClientSettings.FromConnectionString(connectionString);
+            MongoClientSettings clientSettings = MongoClientSettings.FromUrl(mongoUrl);
             clientSettings.ServerApi = new ServerApi(ServerApiVersion.V1);
             clientSettings.MaxConnectionPoolSize = options.MaxConnectionPoolSize;
             clientSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(options.ServerSelectionTimeoutSeconds);
@@ -112,7 +115,6 @@ public static class DependencyInjection
         _ = services.AddSingleton<IMongoDatabase>(sp =>
         {
             IMongoClient client = sp.GetRequiredService<IMongoClient>();
-            MongoUrl mongoUrl = MongoUrl.Create(connectionString);
             string databaseName = mongoUrl.DatabaseName;
 
             return string.IsNullOrWhiteSpace(databaseName)
