@@ -6,22 +6,22 @@ using BjjEire.Infrastructure.Data.Mongo;
 
 namespace BjjEire.Seeder;
 
-public sealed record SeedResult(int ExitCode, IReadOnlyList<string> Ids);
+internal sealed record SeedResult(int ExitCode, IReadOnlyList<string> Ids);
 
-public class SeederService(IMongoDatabase db, bool dryRun)
+internal sealed class SeederService(IMongoDatabase db, bool dryRun, ISeederConsole console)
 {
     public async Task<SeedResult> SeedAsync<T>(string jsonPath, CancellationToken cancellationToken = default) where T : BaseEntity
     {
         string collectionName = MongoCollectionNaming.For<T>();
-        await Console.Out.WriteLineAsync($"\n── {collectionName} ({jsonPath}) ──");
+        console.Out($"\n── {collectionName} ({jsonPath}) ──");
 
         List<T>? entities = await LoadEntitiesAsync<T>(jsonPath, cancellationToken);
         if (entities is null)
-            return new SeedResult(1, []);
+            return new SeedResult(ExitCodes.Failure, []);
         if (entities.Count == 0)
         {
-            await Console.Out.WriteLineAsync("  No documents found — skipping.");
-            return new SeedResult(0, []);
+            console.Out("  No documents found — skipping.");
+            return new SeedResult(ExitCodes.Success, []);
         }
 
         IMongoCollection<T> collection = db.GetCollection<T>(collectionName);
@@ -38,8 +38,8 @@ public class SeederService(IMongoDatabase db, bool dryRun)
         string collectionName = MongoCollectionNaming.For<T>();
         if (keepIds.Count == 0)
         {
-            await Console.Out.WriteLineAsync($"  Skipping prune for {collectionName}: no seeded ids (empty source).");
-            return 0;
+            console.Out($"  Skipping prune for {collectionName}: no seeded ids (empty source).");
+            return ExitCodes.Success;
         }
 
         IMongoCollection<T> collection = db.GetCollection<T>(collectionName);
@@ -48,35 +48,35 @@ public class SeederService(IMongoDatabase db, bool dryRun)
         if (dryRun)
         {
             long stale = await collection.CountDocumentsAsync(filter, cancellationToken: cancellationToken);
-            await Console.Out.WriteLineAsync($"  [DRY RUN] Would prune {stale} stale document(s) from {collectionName}.");
-            return 0;
+            console.Out($"  [DRY RUN] Would prune {stale} stale document(s) from {collectionName}.");
+            return ExitCodes.Success;
         }
 
         DeleteResult result = await collection.DeleteManyAsync(filter, cancellationToken);
-        await Console.Out.WriteLineAsync($"  Pruned {result.DeletedCount} stale document(s) from {collectionName}.");
-        return 0;
+        console.Out($"  Pruned {result.DeletedCount} stale document(s) from {collectionName}.");
+        return ExitCodes.Success;
     }
 
-    private static async Task<List<T>?> LoadEntitiesAsync<T>(string jsonPath, CancellationToken cancellationToken) where T : BaseEntity
+    private async Task<List<T>?> LoadEntitiesAsync<T>(string jsonPath, CancellationToken cancellationToken) where T : BaseEntity
     {
-        (List<T>? entities, string? error) = await EntityLoader.LoadAsync<T>(jsonPath, EntityLoader.PermissiveOptions, cancellationToken);
+        (List<T>? entities, string? error) = await EntityLoader.LoadAsync<T>(jsonPath, EntityLoader.ResolveOptions(jsonPath, strict: false), cancellationToken);
         if (error is not null)
-            await Console.Error.WriteLineAsync($"  ERROR: {error}");
+            console.Error($"  ERROR: {error}");
         return entities;
     }
 
-    private static async Task<SeedResult> DryRunAsync<T>(IMongoCollection<T> collection, List<T> entities, IReadOnlyList<string> ids, CancellationToken cancellationToken) where T : BaseEntity
+    private async Task<SeedResult> DryRunAsync<T>(IMongoCollection<T> collection, List<T> entities, IReadOnlyList<string> ids, CancellationToken cancellationToken) where T : BaseEntity
     {
         FilterDefinition<T> existsFilter = Builders<T>.Filter.In(e => e.Id, ids);
         List<string> existing = await collection.Find(existsFilter).Project(e => e.Id).ToListAsync(cancellationToken);
         HashSet<string> existingSet = [.. existing];
         int replace = entities.Count(e => existingSet.Contains(e.Id));
         int insert = entities.Count - replace;
-        await Console.Out.WriteLineAsync($"  [DRY RUN] Would insert {insert}, replace {replace}.");
-        return new SeedResult(0, ids);
+        console.Out($"  [DRY RUN] Would insert {insert}, replace {replace}.");
+        return new SeedResult(ExitCodes.Success, ids);
     }
 
-    private static async Task<SeedResult> BulkUpsertAsync<T>(IMongoCollection<T> collection, List<T> entities, IReadOnlyList<string> ids, CancellationToken cancellationToken) where T : BaseEntity
+    private async Task<SeedResult> BulkUpsertAsync<T>(IMongoCollection<T> collection, List<T> entities, IReadOnlyList<string> ids, CancellationToken cancellationToken) where T : BaseEntity
     {
         // Seeder writes go through BulkWrite directly, not MongoRepository, so the
         // TTL stamping is applied here via the same shared helper the repository uses.
@@ -84,7 +84,7 @@ public class SeederService(IMongoDatabase db, bool dryRun)
         {
             entity.StampExpiry();
             if (entity is IExpiringEntity expiring)
-                await Console.Out.WriteLineAsync($"  [STAMP] entity={typeof(T).Name} id={entity.Id} expiresAt={(expiring.ExpiresAt?.ToString("o") ?? "null")}");
+                console.Out($"  [STAMP] entity={typeof(T).Name} id={entity.Id} expiresAt={(expiring.ExpiresAt?.ToString("o") ?? "null")}");
         }
 
         List<WriteModel<T>> models = entities
@@ -96,8 +96,8 @@ public class SeederService(IMongoDatabase db, bool dryRun)
             BulkWriteResult<T> result = await collection.BulkWriteAsync(models, new BulkWriteOptions { IsOrdered = false }, cancellationToken);
             int inserted = result.Upserts.Count;
             int replaced = (int)result.ModifiedCount;
-            await Console.Out.WriteLineAsync($"  Result: {inserted} inserted, {replaced} replaced.");
-            return new SeedResult(0, ids);
+            console.Out($"  Result: {inserted} inserted, {replaced} replaced.");
+            return new SeedResult(ExitCodes.Success, ids);
         }
         catch (MongoBulkWriteException<T> ex)
         {
@@ -105,9 +105,9 @@ public class SeederService(IMongoDatabase db, bool dryRun)
             int replaced = (int)ex.Result.ModifiedCount;
             int failed = ex.WriteErrors.Count;
             foreach (BulkWriteError err in ex.WriteErrors)
-                await Console.Error.WriteLineAsync($"  FAILED idx {err.Index}: {err.Message}");
-            await Console.Out.WriteLineAsync($"  Result: {inserted} inserted, {replaced} replaced, {failed} failed.");
-            return new SeedResult(1, ids);
+                console.Error($"  FAILED idx {err.Index}: {err.Message}");
+            console.Out($"  Result: {inserted} inserted, {replaced} replaced, {failed} failed.");
+            return new SeedResult(ExitCodes.Failure, ids);
         }
     }
 }

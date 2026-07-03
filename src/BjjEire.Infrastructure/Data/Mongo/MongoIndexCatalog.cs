@@ -14,6 +14,8 @@ public static class MongoIndexCatalog
 {
     private static readonly TimeSpan ExpireAtStoredDate = TimeSpan.Zero;
 
+    private const int IndexNotFoundCode = 27;
+
     public static async Task EnsureAllAsync(
         IMongoDatabase database,
         Action<string, string>? onIndexEnsured = null,
@@ -26,35 +28,36 @@ public static class MongoIndexCatalog
 
         await EnsureAsync(database, "ix_gym_status_county_name",
             Builders<Gym>.IndexKeys.Ascending(g => g.Status).Ascending(g => g.County).Ascending(g => g.Name),
-            onIndexEnsured: onIndexEnsured, cancellationToken: cancellationToken);
+            onIndexEnsured: onIndexEnsured, logger: logger, cancellationToken: cancellationToken);
 
         await EnsureAsync(database, "ix_event_isActive_endDate",
             Builders<BjjEvent>.IndexKeys.Ascending(e => e.IsActive).Ascending(e => e.Schedule.EndDate),
-            onIndexEnsured: onIndexEnsured, cancellationToken: cancellationToken);
+            onIndexEnsured: onIndexEnsured, logger: logger, cancellationToken: cancellationToken);
 
         await EnsureAsync(database, "ix_event_county_isActive",
             Builders<BjjEvent>.IndexKeys.Ascending(e => e.County).Ascending(e => e.IsActive),
-            onIndexEnsured: onIndexEnsured, cancellationToken: cancellationToken);
+            onIndexEnsured: onIndexEnsured, logger: logger, cancellationToken: cancellationToken);
 
         await EnsureAsync(database, "ttl_event_expiresAt",
             Builders<BjjEvent>.IndexKeys.Ascending(e => e.ExpiresAt),
-            expireAfter: ExpireAtStoredDate, onIndexEnsured: onIndexEnsured, cancellationToken: cancellationToken);
+            expireAfter: ExpireAtStoredDate, onIndexEnsured: onIndexEnsured, logger: logger, cancellationToken: cancellationToken);
 
         await EnsureAsync(database, "ix_competition_isActive_endDate",
             Builders<Competition>.IndexKeys.Ascending(c => c.IsActive).Ascending(c => c.EndDate),
-            onIndexEnsured: onIndexEnsured, cancellationToken: cancellationToken);
+            onIndexEnsured: onIndexEnsured, logger: logger, cancellationToken: cancellationToken);
 
+        // Unique correctness constraint — critical: a failure to build this must fail fast.
         await EnsureAsync(database, "ix_competition_slug_unique",
             Builders<Competition>.IndexKeys.Ascending(c => c.Slug),
-            unique: true, onIndexEnsured: onIndexEnsured, cancellationToken: cancellationToken);
+            unique: true, critical: true, onIndexEnsured: onIndexEnsured, logger: logger, cancellationToken: cancellationToken);
 
         await EnsureAsync(database, "ttl_competition_expiresAt",
             Builders<Competition>.IndexKeys.Ascending(c => c.ExpiresAt),
-            expireAfter: ExpireAtStoredDate, onIndexEnsured: onIndexEnsured, cancellationToken: cancellationToken);
+            expireAfter: ExpireAtStoredDate, onIndexEnsured: onIndexEnsured, logger: logger, cancellationToken: cancellationToken);
 
         await EnsureAsync(database, "ix_store_isActive_name",
             Builders<Store>.IndexKeys.Ascending(s => s.IsActive).Ascending(s => s.Name),
-            onIndexEnsured: onIndexEnsured, cancellationToken: cancellationToken);
+            onIndexEnsured: onIndexEnsured, logger: logger, cancellationToken: cancellationToken);
     }
 
     private static async Task EnsureAsync<T>(
@@ -62,8 +65,10 @@ public static class MongoIndexCatalog
         string name,
         IndexKeysDefinition<T> keys,
         bool unique = false,
+        bool critical = false,
         TimeSpan? expireAfter = null,
         Action<string, string>? onIndexEnsured = null,
+        ILogger? logger = null,
         CancellationToken cancellationToken = default)
     {
         string collectionName = MongoCollectionNaming.For<T>();
@@ -73,10 +78,19 @@ public static class MongoIndexCatalog
         if (expireAfter is { } ttl)
             options.ExpireAfter = ttl;
 
-        string created = await collection.Indexes.CreateOneAsync(
-            new CreateIndexModel<T>(keys, options), cancellationToken: cancellationToken);
+        try
+        {
+            string created = await collection.Indexes.CreateOneAsync(
+                new CreateIndexModel<T>(keys, options), cancellationToken: cancellationToken);
 
-        onIndexEnsured?.Invoke(collectionName, created);
+            onIndexEnsured?.Invoke(collectionName, created);
+        }
+
+        catch (MongoException ex) when (!critical)
+        {
+            if (logger is not null)
+                MongoIndexCatalogLog.NonCriticalIndexFailed(logger, name, collectionName, ex);
+        }
     }
 
     private static async Task DropObsoleteAsync<T>(
@@ -93,7 +107,7 @@ public static class MongoIndexCatalog
             if (logger is not null)
                 MongoIndexCatalogLog.ObsoleteIndexRetired(logger, name, collectionName);
         }
-        catch (MongoCommandException ex) when (ex.Code == 27)
+        catch (MongoCommandException ex) when (ex.Code == IndexNotFoundCode)
         {
             if (logger is not null)
                 MongoIndexCatalogLog.ObsoleteIndexAbsent(logger, name, collectionName);

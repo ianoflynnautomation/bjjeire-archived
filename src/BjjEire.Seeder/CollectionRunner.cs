@@ -25,16 +25,40 @@ internal static class CollectionRunner
         new("Store",       "stores",       typeof(Store),       (s, f, ct) => s.SeedAsync<Store>(f, ct),       (s, ids, ct) => s.PruneAsync<Store>(ids, ct)),
     ];
 
+    private const string ProductionDataDir = "data";
+    internal const string TestDataDir = "data-test";
+    private const string DatasetEnvVar = "SEED_DATASET";
+    private const string TestDataset = "test";
+
     internal static string[] ResolveDataSources(string slug, string? baseDirectory = null)
     {
-        string dir = Path.Combine(baseDirectory ?? AppContext.BaseDirectory, "data", slug);
+        string root = baseDirectory ?? AppContext.BaseDirectory;
+
+        return [.. DataRoots(root).SelectMany(dir => EnumerateSeedFiles(Path.Combine(dir, slug)))];
+    }
+
+    private static IEnumerable<string> DataRoots(string baseDirectory)
+    {
+        yield return Path.Combine(baseDirectory, ProductionDataDir);
+        if (UseTestDataset())
+            yield return Path.Combine(baseDirectory, TestDataDir);
+    }
+
+    private static IEnumerable<string> EnumerateSeedFiles(string dir)
+    {
         if (!Directory.Exists(dir))
             return [];
 
-        return [.. Directory.EnumerateFiles(dir, "*.json", SearchOption.TopDirectoryOnly)
+        return Directory.EnumerateFiles(dir, "*.json", SearchOption.TopDirectoryOnly)
             .Where(f => !Path.GetFileName(f).StartsWith('_'))
-            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)];
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
     }
+
+    private static bool UseTestDataset()
+        => string.Equals(
+            Environment.GetEnvironmentVariable(DatasetEnvVar),
+            TestDataset,
+            StringComparison.OrdinalIgnoreCase);
 
     internal static async Task<int> RunAsync(SeederService seeder, string? filter, bool prune, CancellationToken cancellationToken)
     {
@@ -45,10 +69,10 @@ internal static class CollectionRunner
         if (toRun.Length == 0)
         {
             await Console.Error.WriteLineAsync($"ERROR: Unknown collection '{filter}'. Valid values: {string.Join(", ", All.Select(c => c.Name))}");
-            return 1;
+            return ExitCodes.Failure;
         }
 
-        int exitCode = 0;
+        int exitCode = ExitCodes.Success;
         foreach (Collection c in toRun)
         {
             List<string> seededIds = [];
