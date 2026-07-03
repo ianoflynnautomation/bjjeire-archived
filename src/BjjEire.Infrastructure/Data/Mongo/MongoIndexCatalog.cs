@@ -78,19 +78,19 @@ public static class MongoIndexCatalog
         if (expireAfter is { } ttl)
             options.ExpireAfter = ttl;
 
-    try
-    {
-      string created = await collection.Indexes.CreateOneAsync(
-          new CreateIndexModel<T>(keys, options), cancellationToken: cancellationToken);
+        try
+        {
+            string created = await collection.Indexes.CreateOneAsync(
+                new CreateIndexModel<T>(keys, options), cancellationToken: cancellationToken);
 
-      onIndexEnsured?.Invoke(collectionName, created);
-    }
+            onIndexEnsured?.Invoke(collectionName, created);
+        }
 
-    catch (MongoException ex) when (!critical)
-    {
-      if (logger is not null)
-        MongoIndexCatalogLog.NonCriticalIndexFailed(logger, name, collectionName, ex);
-    }
+        catch (MongoException ex) when (!critical)
+        {
+            if (logger is not null)
+                MongoIndexCatalogLog.NonCriticalIndexFailed(logger, name, collectionName, ex);
+        }
     }
 
     private static async Task DropObsoleteAsync<T>(
