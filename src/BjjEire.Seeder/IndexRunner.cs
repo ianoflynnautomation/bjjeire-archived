@@ -14,7 +14,7 @@ internal static class IndexRunner
         if (dryRun)
         {
             await Console.Out.WriteLineAsync("  [DRY RUN] Skipping index creation.");
-            return 0;
+            return ExitCodes.Success;
         }
 
         try
@@ -24,12 +24,12 @@ internal static class IndexRunner
                 onIndexEnsured: (collection, index) =>
                     Console.Out.WriteLine($"  {collection}: {index}"),
                 cancellationToken: cancellationToken);
-            return 0;
+            return ExitCodes.Success;
         }
         catch (MongoException ex)
         {
             await Console.Error.WriteLineAsync($"  ERROR: {ex.Message}");
-            return 1;
+            return ExitCodes.Failure;
         }
     }
 }

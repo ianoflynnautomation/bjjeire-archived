@@ -25,6 +25,7 @@ public sealed class MongoIndexInitializer(
         catch (MongoException ex)
         {
             MongoIndexInitializerLog.EnsureFailed(logger, ex);
+            throw;
         }
     }
 

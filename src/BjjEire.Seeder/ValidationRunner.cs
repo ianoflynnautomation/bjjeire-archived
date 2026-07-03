@@ -14,7 +14,7 @@ internal static class ValidationRunner
         if (toRun.Length == 0)
         {
             await Console.Error.WriteLineAsync($"ERROR: Unknown collection '{filter}'. Valid values: {string.Join(", ", CollectionRunner.All.Select(c => c.Name))}");
-            return 1;
+            return ExitCodes.Failure;
         }
 
         int failed = 0;
@@ -28,7 +28,7 @@ internal static class ValidationRunner
             foreach (string file in files)
             {
                 total++;
-                string? error = await EntityLoader.ValidateAsync(c.EntityType, file, EntityLoader.StrictOptions, cancellationToken);
+                string? error = await EntityLoader.ValidateAsync(c.EntityType, file, EntityLoader.ResolveOptions(file, strict: true), cancellationToken);
                 if (error is null)
                 {
                     await Console.Out.WriteLineAsync($"  OK    {file}");
@@ -42,6 +42,6 @@ internal static class ValidationRunner
         }
 
         await Console.Out.WriteLineAsync($"\n{total - failed}/{total} files valid.");
-        return failed > 0 ? 1 : 0;
+        return failed > 0 ? ExitCodes.Failure : ExitCodes.Success;
     }
 }

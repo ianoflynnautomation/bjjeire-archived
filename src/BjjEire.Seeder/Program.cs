@@ -9,14 +9,14 @@ if (parseError is not null)
     await Console.Error.WriteLineAsync($"ERROR: {parseError}");
     Console.WriteLine();
     Console.WriteLine(SeederArgsParser.Usage);
-    return 1;
+    return ExitCodes.Failure;
 }
 
 SeederArgs options = parsed!;
 if (options.Help)
 {
     Console.WriteLine(SeederArgsParser.Usage);
-    return 0;
+    return ExitCodes.Success;
 }
 
 using CancellationTokenSource cts = new();
@@ -36,14 +36,14 @@ try
     }
 
     if (!EnvironmentGuard.IsAllowed(options.Force))
-        return 1;
+        return ExitCodes.Failure;
     if (options.DryRun)
         Console.WriteLine("[DRY RUN] No changes will be written to the database.");
     if (options.Prune)
         Console.WriteLine("[PRUNE] Documents not present in JSON sources will be deleted.");
 
     IMongoDatabase db = DatabaseFactory.Build();
-    SeederService seeder = new(db, options.DryRun);
+    SeederService seeder = new(db, options.DryRun, new SystemSeederConsole());
 
     int exitCode = await IndexRunner.RunAsync(db, options.DryRun, cts.Token);
     exitCode |= await CollectionRunner.RunAsync(seeder, options.Collection, options.Prune, cts.Token);
@@ -54,5 +54,10 @@ try
 catch (OperationCanceledException)
 {
     await Console.Error.WriteLineAsync("\nSeeding cancelled.");
-    return 130; // 128 + SIGINT, conventional for Ctrl+C
+    return ExitCodes.Cancelled;
+}
+catch (Exception ex)
+{
+    await Console.Error.WriteLineAsync($"\nSeeding failed: {ex.GetType().Name}: {ex.Message}");
+    return ExitCodes.Failure;
 }

@@ -10,28 +10,42 @@ namespace BjjEire.Seeder;
 
 internal static class EntityLoader
 {
-    public static readonly JsonSerializerOptions PermissiveOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Converters =
-        {
-            new JsonStringEnumConverter(),
-            new TimeSpanJsonConverter(),
-        },
-    };
+    public static readonly JsonSerializerOptions ProductionOptions = BuildOptions(strict: false, relativeDates: false);
+    public static readonly JsonSerializerOptions StrictProductionOptions = BuildOptions(strict: true, relativeDates: false);
 
-    public static readonly JsonSerializerOptions StrictOptions = new()
+    public static readonly JsonSerializerOptions TestOptions = BuildOptions(strict: false, relativeDates: true);
+    public static readonly JsonSerializerOptions StrictTestOptions = BuildOptions(strict: true, relativeDates: true);
+
+    public static JsonSerializerOptions ResolveOptions(string jsonPath, bool strict)
+        => IsTestDataFile(jsonPath)
+            ? (strict ? StrictTestOptions : TestOptions)
+            : (strict ? StrictProductionOptions : ProductionOptions);
+
+    internal static bool IsTestDataFile(string jsonPath)
+        => jsonPath.Replace('\\', '/')
+            .Contains($"/{CollectionRunner.TestDataDir}/", StringComparison.OrdinalIgnoreCase);
+
+    private static JsonSerializerOptions BuildOptions(bool strict, bool relativeDates)
     {
-        PropertyNameCaseInsensitive = false,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        Converters =
+        JsonSerializerOptions options = new()
         {
-            new JsonStringEnumConverter(),
-            new TimeSpanJsonConverter(),
-        },
-    };
+            PropertyNameCaseInsensitive = !strict,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            Converters =
+            {
+                new JsonStringEnumConverter(),
+                new TimeSpanJsonConverter(),
+            },
+        };
+
+        if (strict)
+            options.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+
+        if (relativeDates)
+            options.Converters.Add(new RelativeDateTimeConverter());
+
+        return options;
+    }
 
     public static async Task<(List<T>? entities, string? error)> LoadAsync<T>(string jsonPath, JsonSerializerOptions options, CancellationToken cancellationToken = default)
         where T : BaseEntity
