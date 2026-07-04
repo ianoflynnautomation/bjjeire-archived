@@ -53,7 +53,7 @@ public static class ApiConfiguration
             .WithEnvironment("ServiceDefaults__ServiceName", "BjjEire.Api")
             .WithEnvironment("ServiceDefaults__EnablePrometheus", "false")
             .WithEnvironment("AzureAd__Instance", "https://login.microsoftonline.com/")
-            .WithEnvironment("Serilog__Properties__Application", "BjjWorld.Api")
+            .WithEnvironment("Serilog__Properties__Application", "BjjEire.Api")
             .WithEnvironment("OTEL_EXPORTER_OTLP_ENDPOINT", otelEndpoint ?? string.Empty)
             .WithEnvironment("OTEL_RESOURCE_ATTRIBUTES", $"service.name=BjjEire.Api,deployment.environment={environment}");
 
