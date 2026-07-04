@@ -88,9 +88,6 @@ public class MongoRepository<T> : IRepository<T> where T : BaseEntity
         return entity;
     }
 
-    // Documents written before versioning existed have no version field, and a
-    // {version: 0} query does not match a missing field — so on the first update
-    // of a legacy document treat "absent" as version 0.
     private static FilterDefinition<T> VersionMatch(long expectedVersion) =>
         expectedVersion == 0
             ? Builders<T>.Filter.Or(

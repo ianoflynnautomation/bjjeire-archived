@@ -12,7 +12,7 @@ export const competitions = {
   hero: {
     tagline: 'BJJ Competition Organisations',
     subtitle:
-      'Links to official websites for Brazilian Jiu-Jitsu competition organisations active in Ireland and internationally.',
+      'Links to official websites for Brazilian Jiu-Jitsu active competition organisations in Ireland and internationally.',
     imageAlt: 'BJJ Éire competitions banner',
   },
   search: {
