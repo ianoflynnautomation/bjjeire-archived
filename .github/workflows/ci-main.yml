@@ -105,7 +105,7 @@ jobs:
     timeout-minutes: 20
     env:
       HUSKY: "0"
-      OPENAPI_ARTIFACT_PATH: artifacts/contracts/openapi-v1.json
+      OPENAPI_ARTIFACT_PATH: ${{ github.workspace }}/artifacts/contracts/openapi-v1.json
       PACT_ARTIFACT_PATH: artifacts/contracts/BjjEireWeb-BjjEireApi.json
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
@@ -214,10 +214,13 @@ jobs:
         shell: bash
         run: |
           echo "::group::oras push (openapi)"
+          openapi_dir="$(dirname "$OPENAPI_ARTIFACT_PATH")"
+          openapi_file="$(basename "$OPENAPI_ARTIFACT_PATH")"
+          cd "$openapi_dir"
           for tag in "$GITHUB_SHA" main latest; do
             oras push "${OPENAPI_IMAGE}:${tag}" \
               --artifact-type application/vnd.bjjeire.openapi.v1 \
-              "$OPENAPI_ARTIFACT_PATH:application/vnd.oai.openapi+json"
+              "${openapi_file}:application/vnd.oai.openapi+json"
           done
           echo "::endgroup::"
           echo "::notice title=OpenAPI published::${OPENAPI_IMAGE} tags=sha,main,latest"
