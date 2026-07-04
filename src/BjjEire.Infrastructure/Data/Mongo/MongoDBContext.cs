@@ -15,13 +15,6 @@ public class MongoDBContext(IMongoDatabase mongoDatabase, ILogger<MongoDBContext
     private readonly IMongoDatabase _database = mongoDatabase;
     private readonly ILogger<MongoDBContext> _logger = logger;
 
-    public async Task<bool> DatabaseExistAsync()
-    {
-        BsonDocument filter = new("name", "BjjWorldVersion");
-        IAsyncCursor<BsonDocument> found = await _database.ListCollectionsAsync(new ListCollectionsOptions { Filter = filter });
-        return await found.AnyAsync();
-    }
-
     public async Task CreateCollectionAsync(string name, string collation)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
