@@ -12,7 +12,10 @@ const inactiveClass =
 export const DesktopNavLinks = memo(function DesktopNavLinks() {
   const navItems = useNavItems()
   return (
-    <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
+    <div
+      className="hidden sm:ml-6 sm:flex sm:space-x-8"
+      data-testid={NavigationTestIds.DESKTOP_LINKS}
+    >
       {navItems.map(item => (
         <NavLink
           key={item.id}

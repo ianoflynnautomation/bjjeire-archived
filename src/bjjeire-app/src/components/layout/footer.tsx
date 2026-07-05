@@ -80,7 +80,7 @@ const Footer = memo(function Footer({
 
         <div className="mt-8 border-t border-black/6 pt-8 text-center dark:border-white/6">
           <p
-            className="text-sm text-slate-500"
+            className="text-sm text-slate-600 dark:text-slate-400"
             data-testid={FooterTestIds.COPYRIGHT}
           >
             © {new Date().getFullYear()} {uiContent.brand.displayName}.{' '}
