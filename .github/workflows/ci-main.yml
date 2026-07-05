@@ -76,7 +76,7 @@ jobs:
       id-token: write
       checks: write
       pull-requests: write
-    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@27e54f7dc215062770e29e5c91742dbb71d74281  # main
+    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@93b375e8c7696177650dd3e76fb641b6f9ae7280  # main
     with:
       compose_files: |
           docker-compose.yml
@@ -89,7 +89,8 @@ jobs:
       api_base_url: http://localhost:5003
       test_repo: ianoflynnautomation/bjjeire-tests
       test_tags: "@acceptance"
-      playwright_projects: '["api","chromium-desktop"]'
+      playwright_projects: '["api","chromium-desktop","firefox-desktop","webkit-desktop","chromium-wide","snapshots","a11y","mobile-iphone","mobile-galaxy"]'
+      project_shard_overrides: '{"api":3,"firefox-desktop":4,"webkit-desktop":3,"chromium-wide":3,"snapshots":1,"a11y":1,"mobile-iphone":1,"mobile-galaxy":1}'
 
   publish_contracts_ghcr:
     name: Publish Contracts to GHCR
