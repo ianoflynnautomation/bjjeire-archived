@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.24](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.23...frontend-v0.1.24) (2026-07-05)
+
+
+### ### Bug Fixes
+
+* nav links and button variant ui defect ([#243](https://github.com/ianoflynnautomation/bjjeire/issues/243)) ([7b7ff19](https://github.com/ianoflynnautomation/bjjeire/commit/7b7ff19456d00d92027e8e390d2812b330bd3a4e))
+
 ## [0.1.23](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.22...frontend-v0.1.23) (2026-06-29)
 
 
