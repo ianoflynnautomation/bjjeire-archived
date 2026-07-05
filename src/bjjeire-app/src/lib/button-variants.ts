@@ -8,7 +8,7 @@ export const buttonVariants = cva(
         gradient:
           'border border-emerald-500/50 bg-gradient-to-r from-emerald-600 via-emerald-500 to-green-500 text-white shadow-sm hover:-translate-y-0.5 hover:from-emerald-700 hover:to-green-600 hover:shadow-md',
         solid:
-          'border border-emerald-500 bg-emerald-600 text-white hover:bg-emerald-700',
+          'border border-emerald-500 bg-emerald-700 text-white hover:bg-emerald-800',
         outline:
           'border border-black/10 bg-black/5 text-slate-700 hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-300',
         ghost:

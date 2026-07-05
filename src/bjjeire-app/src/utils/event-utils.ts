@@ -4,10 +4,11 @@ import { BJJ_EVENT_TYPES } from '@/constants/eventTypes'
 function resolveEventType(
   eventType: BjjEventType | string
 ): BjjEventType | undefined {
+  const normalized = String(eventType).replace(/\s+/g, '').toLowerCase()
   return BJJ_EVENT_TYPES.find(
     t =>
       t.value === eventType ||
-      t.label.toLowerCase() === String(eventType).toLowerCase()
+      t.label.replace(/\s+/g, '').toLowerCase() === normalized
   )?.value
 }
 

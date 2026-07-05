@@ -21,6 +21,13 @@ describe('getEventTypeLabel', () => {
     expect(getEventTypeLabel('SEMINAR')).toBe('Seminar')
   })
 
+  it('resolves API wire values (enum names without spaces)', () => {
+    expect(getEventTypeLabel('OpenMat')).toBe('Open Mat')
+    expect(getEventTypeLabel('Seminar')).toBe('Seminar')
+    expect(getEventTypeLabel('Camp')).toBe('Camp')
+    expect(getEventTypeLabel('Other')).toBe('Other')
+  })
+
   it('returns "Event" for an unrecognised value', () => {
     expect(getEventTypeLabel('unknown-type')).toBe('Event')
   })
