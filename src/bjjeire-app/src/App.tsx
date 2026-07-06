@@ -1,10 +1,5 @@
 import { lazy, Suspense, use, type ReactElement } from 'react'
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  Navigate,
-} from 'react-router'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router'
 import Navigation from '@/components/layout/navigation'
 import Footer from '@/components/layout/footer'
 import { PageSuspenseFallback } from '@/components/layout/page-suspense-fallback'
