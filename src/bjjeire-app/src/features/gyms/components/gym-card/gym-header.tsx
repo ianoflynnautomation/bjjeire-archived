@@ -1,5 +1,6 @@
-import { memo, useState, useCallback } from 'react'
+import { memo } from 'react'
 import type { JSX } from 'react'
+import { useImageLoadState } from '@/hooks/useImageLoadState'
 import type { GymStatus } from '@/types/gyms'
 import { Badge } from '@/components/ui/badge/badge'
 import {
@@ -31,19 +32,12 @@ export const GymHeader = memo(function GymHeader({
   thumbnailUrl,
   headingId,
 }: GymHeaderProps): JSX.Element {
-  const [imgError, setImgError] = useState(false)
-  const [isLoaded, setIsLoaded] = useState(false)
-  const handleImageError = useCallback(() => {
-    setImgError(true)
-  }, [])
-  const handleImageLoad = useCallback(() => {
-    setIsLoaded(true)
-  }, [])
+  const { isLoaded, hasError, handleLoad, handleError } = useImageLoadState()
 
   const statusLabel = getGymStatusLabel(status)
   const statusColorScheme = getGymStatusColorScheme(status)
   const displayName = name || gymCard.fallbackName
-  const showImage = Boolean(imageUrl) && !imgError
+  const showImage = Boolean(imageUrl) && !hasError
 
   return (
     <header className="relative">
@@ -72,8 +66,8 @@ export const GymHeader = memo(function GymHeader({
               )}
               loading="lazy"
               decoding="async"
-              onLoad={handleImageLoad}
-              onError={handleImageError}
+              onLoad={handleLoad}
+              onError={handleError}
               data-testid={GymCardTestIds.IMAGE}
             />
           </>

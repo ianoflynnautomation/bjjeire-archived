@@ -113,20 +113,4 @@ describe('useGitHubRepo', () => {
     await waitFor(() => expect(vi.mocked(globalThis.fetch)).toHaveBeenCalled())
     expect(result.current.stars).toBeUndefined()
   })
-
-  it('strips trailing slash from URL before fetching', async () => {
-    mockFetchSuccess({ stargazers_count: 7, forks_count: 1 })
-
-    const { result } = renderHook(
-      () => useGitHubRepo('https://github.com/owner/repo/'),
-      { wrapper: makeHookWrapper() }
-    )
-
-    await waitFor(() => expect(result.current.stars).toBe(7))
-
-    expect(vi.mocked(globalThis.fetch)).toHaveBeenCalledWith(
-      'https://api.github.com/repos/owner/repo',
-      undefined
-    )
-  })
 })

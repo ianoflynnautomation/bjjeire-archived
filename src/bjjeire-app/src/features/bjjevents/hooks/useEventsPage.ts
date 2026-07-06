@@ -1,11 +1,12 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import type { County } from '@/constants/counties'
 import type { GetBjjEventsPaginationQuery, BjjEventDto } from '@/types/event'
 import type { BjjEventType } from '@/types/event'
 import { env } from '@/config/env'
 import { useListPage, type UseListPageResult } from '@/hooks/useListPage'
 import { getBjjEvents } from '@/features/bjjevents/api/get-bjj-events'
-import { useScrollToTop } from '@/hooks/useScrollToTop'
+import { scrollToTop } from '@/utils/scroll-utils'
+import { getCountyDisplayLabel } from '@/utils/county-utils'
 
 const initialEventFilters: GetBjjEventsPaginationQuery = {
   county: 'all',
@@ -34,6 +35,7 @@ type UseEventsPageResult = UseListPageResult<
   BjjEventDto,
   GetBjjEventsPaginationQuery
 > & {
+  countyLabel: string | undefined
   handleFilterChange: (
     key: EventFilterKey,
     value: County | BjjEventType | 'all' | undefined
@@ -41,8 +43,6 @@ type UseEventsPageResult = UseListPageResult<
 }
 
 export function useEventsPage(): UseEventsPageResult {
-  const scrollToTop = useScrollToTop()
-
   const listPage = useListPage<BjjEventDto, GetBjjEventsPaginationQuery>({
     queryKeyBase: ['bjjevents'],
     fetchFn: getBjjEvents,
@@ -50,18 +50,24 @@ export function useEventsPage(): UseEventsPageResult {
     matchesSearch: eventMatchesSearch,
   })
 
-  const { updateFilters } = listPage
+  const { activeFilters, updateFilters } = listPage
+
+  const countyLabel = useMemo(
+    () => getCountyDisplayLabel(activeFilters.county),
+    [activeFilters.county]
+  )
 
   const handleFilterChange = useCallback(
     (key: EventFilterKey, value: County | BjjEventType | 'all' | undefined) => {
       updateFilters({ [key]: value })
       scrollToTop()
     },
-    [updateFilters, scrollToTop]
+    [updateFilters]
   )
 
   return {
     ...listPage,
+    countyLabel,
     handleFilterChange,
   }
 }

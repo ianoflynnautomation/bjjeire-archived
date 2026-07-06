@@ -30,9 +30,18 @@ describe('formatFetchError', () => {
     ).toBe(NETWORK_MSG)
   })
 
-  it('returns network message for TypeError instances', () => {
+  it('returns network message for Safari "Load failed" fetch errors', () => {
     const err = new TypeError('Load failed')
     expect(formatFetchError(err)).toBe(NETWORK_MSG)
+  })
+
+  it('returns the message for a TypeError unrelated to fetch failures', () => {
+    const err = new TypeError(
+      "Cannot read properties of undefined (reading 'name')"
+    )
+    expect(formatFetchError(err)).toBe(
+      "Cannot read properties of undefined (reading 'name')"
+    )
   })
 
   it('returns network message for axios network errors (ERR_NETWORK)', () => {

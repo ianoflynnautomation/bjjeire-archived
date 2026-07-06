@@ -23,6 +23,14 @@ export const stores = {
   list: {
     ariaLabel: 'Brazilian Jiu-Jitsu stores',
   },
+  errors: {
+    loadFailed: 'Failed to load stores. Please try again.',
+  },
+  noData: {
+    title: 'No Stores Found',
+    messageLine1: 'No stores are available right now.',
+    messageLine2: 'Check back later.',
+  },
   card: {
     fallbackName: 'Unnamed store',
     logoAlt: 'Logo for',

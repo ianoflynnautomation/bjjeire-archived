@@ -14,7 +14,7 @@ const manualChunkGroups = {
     'react',
     'react-dom',
     '@tanstack/react-query',
-    'react-router-dom',
+    'react-router',
     'axios',
     'date-fns',
   ],
@@ -52,11 +52,10 @@ export default defineConfig(({ mode }) => {
       tsconfigPaths: true,
     },
     server: {
-      port: Number.parseInt(env.PORT) || 80,
+      port: Number.parseInt(env.PORT, 10) || 80,
       proxy: {
         '/api': {
-          target:
-            process.env.SERVICES_API_HTTPS_0 || process.env.SERVICES_API_HTTP_0,
+          target: env.SERVICES_API_HTTPS_0 || env.SERVICES_API_HTTP_0,
           changeOrigin: true,
           secure: !!env.SERVICES_API_HTTPS_0,
         },

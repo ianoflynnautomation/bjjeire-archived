@@ -76,7 +76,7 @@ jobs:
       id-token: write
       checks: write
       pull-requests: write
-    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@93b375e8c7696177650dd3e76fb641b6f9ae7280  # main
+    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@main # main
     with:
       compose_files: |
           docker-compose.yml

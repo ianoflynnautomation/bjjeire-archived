@@ -32,6 +32,6 @@ export function buildTrialOfferText(trialOffer: TrialOfferDto): TrialOfferText {
 
   return {
     primaryPart,
-    ariaLabel: `Trial Offer: ${ariaTextParts.join('. ')}`,
+    ariaLabel: `${gymCard.trialOfferAriaPrefix} ${ariaTextParts.join('. ')}`,
   }
 }

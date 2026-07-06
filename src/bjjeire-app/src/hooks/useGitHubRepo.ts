@@ -11,7 +11,7 @@ interface UseGitHubRepoResult {
 }
 
 export function parseRepoPath(githubUrl: string): string | undefined {
-  const match = new RegExp(/github\.com\/([^/?#]+\/[^/?#]+)/).exec(githubUrl)
+  const match = /github\.com\/([^/?#]+\/[^/?#]+)/.exec(githubUrl)
   return match?.[1]
 }
 

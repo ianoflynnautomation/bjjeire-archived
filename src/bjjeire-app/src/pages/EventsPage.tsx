@@ -1,43 +1,38 @@
 import type { JSX } from 'react'
 import { EventFilters } from '@/features/bjjevents/components/event-filters/event-filters'
 import { ListSearchInput } from '@/components/ui/search/list-search-input'
-import Pagination from '@/components/ui/grid/pagination'
 import { EventsPageHeader } from '@/features/bjjevents/components/event-page-header'
 import { EventsHeroBanner } from '@/features/bjjevents/components/events-hero-banner'
 import { EventsList } from '@/features/bjjevents/components/event-list'
 import { EventsPageTestIds } from '@/constants/eventDataTestIds'
-import PageErrorBoundary from '@/components/error/page-error-boundary'
-import PageLayout from '@/components/layout/page-layout'
-import { ContentRenderer } from '@/components/ui/state/content-renderer-state'
+import { ListPageShell } from '@/components/layout/list-page-shell'
 import { uiContent } from '@/config/ui-content'
 import { useEventsPage } from '@/features/bjjevents/hooks/useEventsPage'
 
-const { search } = uiContent.events
+const { search, errors, noData } = uiContent.events
 
 export default function EventsPage(): JSX.Element {
+  const page = useEventsPage()
   const {
     filteredItems: filteredEvents,
     paginationInfo,
     isLoading,
     isFetching,
     activeFilters,
-    currentPage,
-    formattedErrorMessage,
-    isInitialLoading,
-    fetchError,
+    countyLabel,
     handleFilterChange,
-    onPageChange,
-    refetch,
     search: eventSearch,
-  } = useEventsPage()
+  } = page
 
   return (
-    <PageErrorBoundary errorMessage="Failed to load events. Please try again.">
-      <PageLayout>
-        <EventsHeroBanner />
-
+    <ListPageShell
+      content={{ errorMessage: errors.loadFailed, search, noData }}
+      page={page}
+      renderList={data => <EventsList events={data} />}
+      hero={<EventsHeroBanner />}
+      header={
         <EventsPageHeader
-          countyName={activeFilters.county}
+          countyName={countyLabel}
           totalEvents={
             eventSearch.isSearchActive
               ? filteredEvents.length
@@ -45,8 +40,9 @@ export default function EventsPage(): JSX.Element {
           }
           data-testid={EventsPageTestIds.HEADER}
         />
-
-        <div className="mb-8 pb-8 border-b border-black/8 dark:border-white/8">
+      }
+      filterBar={
+        <>
           <EventFilters
             selectedCity={activeFilters.county}
             selectedType={activeFilters.type}
@@ -66,57 +62,8 @@ export default function EventsPage(): JSX.Element {
               dataTestId={EventsPageTestIds.SEARCH}
             />
           </div>
-        </div>
-
-        <p className="sr-only" aria-live="polite" aria-atomic="true">
-          {eventSearch.isSearchActive
-            ? `${search.resultsSrPrefix} ${filteredEvents.length} ${search.resultsSrSuffix}`
-            : ''}
-        </p>
-
-        <section className="relative" aria-live="polite" aria-busy={isFetching}>
-          <ContentRenderer
-            isLoading={isLoading}
-            isFetching={isFetching}
-            fetchError={fetchError}
-            formattedErrorMessage={formattedErrorMessage}
-            onRetry={refetch}
-            data={filteredEvents}
-            renderDataComponent={data => <EventsList events={data} />}
-            noDataTitle={
-              eventSearch.isSearchActive
-                ? search.noResultsTitle
-                : 'No Events Found'
-            }
-            noDataMessageLine1={
-              eventSearch.isSearchActive
-                ? search.noResultsMessage
-                : 'No events match your current filters.'
-            }
-            noDataMessageLine2={
-              eventSearch.isSearchActive
-                ? undefined
-                : 'Try a different filter to find events.'
-            }
-            isInitialLoad={isInitialLoading}
-            showBackgroundFetchingIndicator={filteredEvents.length > 0}
-          />
-        </section>
-
-        {!eventSearch.isSearchActive &&
-          paginationInfo &&
-          paginationInfo.totalPages > 1 &&
-          !fetchError &&
-          filteredEvents.length > 0 && (
-            <div className="mt-10 border-t border-black/8 dark:border-white/8 pt-8">
-              <Pagination
-                currentPage={currentPage}
-                pagination={paginationInfo}
-                onPageChange={onPageChange}
-              />
-            </div>
-          )}
-      </PageLayout>
-    </PageErrorBoundary>
+        </>
+      }
+    />
   )
 }

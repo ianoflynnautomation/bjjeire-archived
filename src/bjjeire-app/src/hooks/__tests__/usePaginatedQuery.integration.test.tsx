@@ -186,6 +186,71 @@ describe('usePaginatedQuery', () => {
     expect(result.current.currentPage).toBe(1)
   })
 
+  it('handlePageChange falls back to page 1 and warns when URL is malformed', async () => {
+    const { logger } = await import('@/lib/logger')
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
+
+    const { result } = renderHook(
+      () =>
+        usePaginatedQuery({
+          queryKeyBase: ['test'],
+          fetchFn,
+          initialParams: { page: 3 },
+        }),
+      { wrapper: makeHookWrapper() }
+    )
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    act(() => {
+      result.current.handlePageChange('not-a-valid-url')
+    })
+
+    expect(result.current.currentPage).toBe(1)
+    expect(warnSpy).toHaveBeenCalledOnce()
+  })
+
+  it('keeps previous data visible while fetching the next page', async () => {
+    let resolveSecondPage: (
+      value: PaginatedResponse<TestItem>
+    ) => void = () => {}
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(makePage(page1Items))
+      .mockImplementationOnce(
+        () =>
+          new Promise<PaginatedResponse<TestItem>>(resolve => {
+            resolveSecondPage = resolve
+          })
+      )
+
+    const { result } = renderHook(
+      () =>
+        usePaginatedQuery({
+          queryKeyBase: ['test'],
+          fetchFn,
+          initialParams: {},
+        }),
+      { wrapper: makeHookWrapper() }
+    )
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    act(() => {
+      result.current.handlePageChange(null, 2)
+    })
+
+    await waitFor(() => expect(result.current.isFetching).toBe(true))
+    expect(result.current.data).toEqual(page1Items)
+
+    act(() => {
+      resolveSecondPage(makePage(page2Items))
+    })
+
+    await waitFor(() => expect(result.current.data).toEqual(page2Items))
+  })
+
   it('handlePageChange falls back to page 1 when URL is null', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 

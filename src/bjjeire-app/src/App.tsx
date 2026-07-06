@@ -1,10 +1,5 @@
-import { lazy, Suspense, useContext, type ReactElement } from 'react'
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  Navigate,
-} from 'react-router-dom'
+import { lazy, Suspense, use, type ReactElement } from 'react'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router'
 import Navigation from '@/components/layout/navigation'
 import Footer from '@/components/layout/footer'
 import { PageSuspenseFallback } from '@/components/layout/page-suspense-fallback'
@@ -18,7 +13,7 @@ const AboutPage = lazy(() => import('@/pages/AboutPage'))
 function AppRoutes(): ReactElement {
   // Flags are resolved synchronously at boot (see main.tsx → loadFeatureFlags)
   // so this read is hot from the start — no race, no flash redirect.
-  const flags = useContext(FeatureFlagContext)
+  const flags = use(FeatureFlagContext)
 
   const defaultPath =
     features.find(f => flags[f.flag])?.path ?? paths.about.path

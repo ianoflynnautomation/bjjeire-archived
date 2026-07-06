@@ -51,6 +51,24 @@ describe('formatPricingDisplay', () => {
     ).toBe('EUR 60.00 per session')
   })
 
+  it('appends "per week" when the calculated price is weekly', () => {
+    expect(
+      formatPricingDisplay(
+        { total: 60, unit: 'weekly', currency: 'EUR' },
+        PricingType.PerSession
+      )
+    ).toBe('EUR 60.00 per week')
+  })
+
+  it('appends "per week" for weekly PerDay pricing', () => {
+    expect(
+      formatPricingDisplay(
+        { total: 40, unit: 'weekly', currency: 'EUR' },
+        PricingType.PerDay
+      )
+    ).toBe('EUR 40.00 per week')
+  })
+
   it('omits currency prefix when currency is empty', () => {
     expect(
       formatPricingDisplay(
@@ -76,6 +94,18 @@ describe('formatOrganiserDisplay', () => {
         name: 'Org',
         website: 'https://www.example.com',
       })
+    ).toBe('example.com')
+  })
+
+  it('returns hostname without www when website has no scheme', () => {
+    expect(
+      formatOrganiserDisplay({ name: 'Org', website: 'www.example.com' })
+    ).toBe('example.com')
+  })
+
+  it('returns hostname for a scheme-less bare domain', () => {
+    expect(
+      formatOrganiserDisplay({ name: '', website: 'example.com/team' })
     ).toBe('example.com')
   })
 

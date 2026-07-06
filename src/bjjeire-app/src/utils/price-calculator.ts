@@ -5,9 +5,11 @@ import type {
 import { PricingType } from '@/types/event'
 import { isValid, parseISO, differenceInCalendarDays } from 'date-fns'
 
+export type PriceUnit = 'event' | 'weekly'
+
 export interface CalculatedPrice {
   total: number
-  unit: string
+  unit: PriceUnit
   currency: string
 }
 
