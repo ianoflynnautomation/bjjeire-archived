@@ -28,6 +28,14 @@ export const competitions = {
   list: {
     ariaLabel: 'Brazilian Jiu-Jitsu competition organisations',
   },
+  errors: {
+    loadFailed: 'Failed to load competitions. Please try again.',
+  },
+  noData: {
+    title: 'No Competitions Found',
+    messageLine1: 'No competitions are available right now.',
+    messageLine2: 'Check back later.',
+  },
   card: {
     fallbackName: 'Unnamed Competition',
     logoAlt: 'Logo for',

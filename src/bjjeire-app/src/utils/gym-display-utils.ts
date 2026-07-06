@@ -1,16 +1,20 @@
 import { GymStatus, ClassCategory } from '@/types/gyms'
+import { uiContent } from '@/config/ui-content'
+
+const { statusLabels, classCategoryLabels } = uiContent.gyms
+
+const gymStatusLabels: Record<GymStatus, string> = {
+  [GymStatus.Active]: statusLabels.active,
+  [GymStatus.PendingApproval]: statusLabels.pendingApproval,
+  [GymStatus.TemporarilyClosed]: statusLabels.temporarilyClosed,
+  [GymStatus.PermanentlyClosed]: statusLabels.permanentlyClosed,
+  [GymStatus.OpeningSoon]: statusLabels.openingSoon,
+  [GymStatus.Draft]: statusLabels.draft,
+  [GymStatus.Rejected]: statusLabels.rejected,
+}
 
 export function getGymStatusLabel(status: GymStatus): string {
-  const labels: Record<GymStatus, string> = {
-    [GymStatus.Active]: 'Active',
-    [GymStatus.PendingApproval]: 'Pending Approval',
-    [GymStatus.TemporarilyClosed]: 'Temporarily Closed',
-    [GymStatus.PermanentlyClosed]: 'Permanently Closed',
-    [GymStatus.OpeningSoon]: 'Opening Soon',
-    [GymStatus.Draft]: 'Draft',
-    [GymStatus.Rejected]: 'Rejected',
-  }
-  return labels[status] ?? 'Unknown Status'
+  return gymStatusLabels[status] ?? statusLabels.unknown
 }
 
 export function getGymStatusColorScheme(
@@ -33,25 +37,26 @@ export function getGymStatusColorScheme(
   }
 }
 
+const classCategoryLabelMap: Record<ClassCategory, string> = {
+  [ClassCategory.Uncategorized]: classCategoryLabels.uncategorized,
+  [ClassCategory.BJJGiAllLevels]: classCategoryLabels.bjjGiAllLevels,
+  [ClassCategory.BJJNoGiAllLevels]: classCategoryLabels.bjjNoGiAllLevels,
+  [ClassCategory.WomensOnly]: classCategoryLabels.womensOnly,
+  [ClassCategory.Wrestling]: classCategoryLabels.wrestling,
+  [ClassCategory.MuayThai]: classCategoryLabels.muayThai,
+  [ClassCategory.Boxing]: classCategoryLabels.boxing,
+  [ClassCategory.StrengthTraining]: classCategoryLabels.strengthTraining,
+  [ClassCategory.YogaOrPilates]: classCategoryLabels.yogaOrPilates,
+  [ClassCategory.KidsBJJ]: classCategoryLabels.kidsBjj,
+  [ClassCategory.BJJGiFundamentals]: classCategoryLabels.bjjGiFundamentals,
+  [ClassCategory.BJJGiAdvanced]: classCategoryLabels.bjjGiAdvanced,
+  [ClassCategory.BJJNoGiFundamentals]: classCategoryLabels.bjjNoGiFundamentals,
+  [ClassCategory.BJJNoGiAdvanced]: classCategoryLabels.bjjNoGiAdvanced,
+  [ClassCategory.CompetitionTraining]: classCategoryLabels.competitionTraining,
+  [ClassCategory.ProTraining]: classCategoryLabels.proTraining,
+  [ClassCategory.Other]: classCategoryLabels.other,
+}
+
 export function getClassCategoryLabel(category: ClassCategory): string {
-  const labels: Record<ClassCategory, string> = {
-    [ClassCategory.Uncategorized]: 'Uncategorized',
-    [ClassCategory.BJJGiAllLevels]: 'BJJ Gi (All Levels)',
-    [ClassCategory.BJJNoGiAllLevels]: 'BJJ No-Gi (All Levels)',
-    [ClassCategory.WomensOnly]: "Women's Only",
-    [ClassCategory.Wrestling]: 'Wrestling',
-    [ClassCategory.MuayThai]: 'Muay Thai',
-    [ClassCategory.Boxing]: 'Boxing',
-    [ClassCategory.StrengthTraining]: 'Strength Training',
-    [ClassCategory.YogaOrPilates]: 'Yoga/Pilates',
-    [ClassCategory.KidsBJJ]: 'Kids BJJ',
-    [ClassCategory.BJJGiFundamentals]: 'BJJ Gi (Fundamentals)',
-    [ClassCategory.BJJGiAdvanced]: 'BJJ Gi (Advanced)',
-    [ClassCategory.BJJNoGiFundamentals]: 'BJJ No-Gi (Fundamentals)',
-    [ClassCategory.BJJNoGiAdvanced]: 'BJJ No-Gi (Advanced)',
-    [ClassCategory.CompetitionTraining]: 'Competition Training',
-    [ClassCategory.ProTraining]: 'Pro Training',
-    [ClassCategory.Other]: 'Other',
-  }
-  return labels[category] ?? category.toString()
+  return classCategoryLabelMap[category] ?? category.toString()
 }

@@ -4,16 +4,16 @@ import { getGoogleMapsUrl } from '../map-utils'
 const BASE = 'https://www.google.com/maps/search/?api=1&query='
 
 describe('getGoogleMapsUrl', () => {
-  it('returns # for null location', () => {
-    expect(getGoogleMapsUrl(null)).toBe('#')
+  it('returns undefined for null location', () => {
+    expect(getGoogleMapsUrl(null)).toBeUndefined()
   })
 
-  it('returns # for undefined location', () => {
-    expect(getGoogleMapsUrl(undefined)).toBe('#')
+  it('returns undefined for undefined location', () => {
+    expect(getGoogleMapsUrl(undefined)).toBeUndefined()
   })
 
-  it('returns # when location has no address or coordinates', () => {
-    expect(getGoogleMapsUrl({})).toBe('#')
+  it('returns undefined when location has no address or coordinates', () => {
+    expect(getGoogleMapsUrl({})).toBeUndefined()
   })
 
   it('uses coordinates when available', () => {
@@ -48,8 +48,8 @@ describe('getGoogleMapsUrl', () => {
     expect(url).toBe(`${BASE}${encodeURIComponent('Griffith Ave')}`)
   })
 
-  it('returns # when address is only whitespace', () => {
-    expect(getGoogleMapsUrl({ address: '   ' })).toBe('#')
+  it('returns undefined when address is only whitespace', () => {
+    expect(getGoogleMapsUrl({ address: '   ' })).toBeUndefined()
   })
 
   it('prefers coordinates over address when both present', () => {

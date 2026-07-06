@@ -8,6 +8,7 @@ export const events = {
   },
   card: {
     fallbackName: 'Unnamed Event',
+    typeFallbackLabel: 'Event',
     fallbackRef: 'this event',
     detailsSrLabel: 'Event Details for',
     viewOnMap: 'View on map',
@@ -18,6 +19,7 @@ export const events = {
     pricingUnavailable: 'Pricing details unavailable',
     pricingPerDay: 'per day',
     pricingPerSession: 'per session',
+    pricingPerWeek: 'per week',
   },
   schedule: {
     fixedDatesTitle: 'Event Dates & Times',
@@ -43,6 +45,14 @@ export const events = {
   },
   list: {
     ariaLabel: 'Brazilian Jiu-Jitsu events',
+  },
+  errors: {
+    loadFailed: 'Failed to load events. Please try again.',
+  },
+  noData: {
+    title: 'No Events Found',
+    messageLine1: 'No events match your current filters.',
+    messageLine2: 'Try a different filter to find events.',
   },
   search: {
     label: 'Search events',

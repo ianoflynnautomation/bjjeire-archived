@@ -114,11 +114,6 @@ describe('useTheme — DOM side effects', () => {
 })
 
 describe('useTheme — toggleTheme', () => {
-  it('returns a toggleTheme function', () => {
-    const { result } = renderHook(() => useTheme())
-    expect(typeof result.current.toggleTheme).toBe('function')
-  })
-
   it('toggles from light to dark', () => {
     stubStorage('light')
     const { result } = renderHook(() => useTheme())

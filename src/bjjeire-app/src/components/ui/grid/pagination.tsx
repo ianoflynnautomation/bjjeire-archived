@@ -3,8 +3,11 @@ import type { JSX } from 'react'
 import type { HateoasPagination } from '@/types/common'
 import { buttonVariants } from '@/lib/button-variants'
 import { cn } from '@/lib/cn'
+import { uiContent } from '@/config/ui-content'
 import { PaginationTestIds } from '@/constants/commonDataTestIds'
 import { PaginationButton } from './pagination-button'
+
+const { pagination: paginationContent } = uiContent.shared
 
 interface PaginationProps {
   currentPage: number
@@ -41,14 +44,14 @@ const Pagination = memo(function Pagination({
     totalItems && pageSize ? Math.min(currentPage * pageSize, totalItems) : null
   const itemsText =
     itemsStart && itemsEnd
-      ? `Showing ${itemsStart}-${itemsEnd} of ${totalItems} items`
+      ? `${paginationContent.showingPrefix} ${itemsStart}-${itemsEnd} ${paginationContent.ofSeparator} ${totalItems} ${paginationContent.itemsSuffix}`
       : ''
 
   return (
     <nav
       data-testid={rootTestId}
       className="flex flex-col items-center justify-center gap-4 py-8"
-      aria-label="Pagination navigation"
+      aria-label={paginationContent.navAriaLabel}
     >
       {itemsText && (
         <p
@@ -73,7 +76,7 @@ const Pagination = memo(function Pagination({
             'min-w-24 tabular-nums'
           )}
           aria-current="page"
-          aria-label={`Page ${currentPage} of ${totalPages}`}
+          aria-label={`${paginationContent.pageAriaPrefix} ${currentPage} ${paginationContent.ofSeparator} ${totalPages}`}
         >
           {currentPage} / {totalPages}
         </span>

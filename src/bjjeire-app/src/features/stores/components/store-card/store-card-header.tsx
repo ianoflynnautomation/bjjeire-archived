@@ -1,6 +1,7 @@
-import { memo, useState, useCallback } from 'react'
+import { memo } from 'react'
 import type { JSX } from 'react'
 import { ShoppingBagIcon } from '@heroicons/react/20/solid'
+import { useImageLoadState } from '@/hooks/useImageLoadState'
 import { cn } from '@/lib/cn'
 import { StoresCardTestIds } from '@/constants/storeDataTestIds'
 import { uiContent } from '@/config/ui-content'
@@ -16,12 +17,9 @@ export const StoreCardHeader = memo(function StoreCardHeader({
   name,
   logoUrl,
 }: StoreCardHeaderProps): JSX.Element {
-  const [imgError, setImgError] = useState(false)
-  const [isLoaded, setIsLoaded] = useState(false)
-  const handleImageError = useCallback(() => setImgError(true), [])
-  const handleImageLoad = useCallback(() => setIsLoaded(true), [])
+  const { isLoaded, hasError, handleLoad, handleError } = useImageLoadState()
 
-  const showImage = Boolean(logoUrl) && !imgError
+  const showImage = Boolean(logoUrl) && !hasError
 
   return (
     <header className="relative h-28 w-full overflow-hidden sm:h-36 md:h-40">
@@ -43,8 +41,8 @@ export const StoreCardHeader = memo(function StoreCardHeader({
             )}
             loading="lazy"
             decoding="async"
-            onLoad={handleImageLoad}
-            onError={handleImageError}
+            onLoad={handleLoad}
+            onError={handleError}
             data-testid={StoresCardTestIds.LOGO}
           />
         </>

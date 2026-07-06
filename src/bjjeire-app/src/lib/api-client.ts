@@ -14,69 +14,91 @@ class ApiService {
       headers: { 'Content-Type': 'application/json' },
     })
     this.setupRequestInterceptor()
-    this.setupResponseInterceptor()
+    this.setupErrorLoggingInterceptor()
   }
 
   private setupRequestInterceptor(): void {
     this.instance.interceptors.request.use(async config => {
       const account = msalInstance.getAllAccounts()[0]
-      if (account !== undefined) {
-        try {
-          const result = await msalInstance.acquireTokenSilent({
-            ...loginRequest,
-            account,
-          })
-          config.headers.set('Authorization', `Bearer ${result.accessToken}`)
-        } catch (error) {
-          logger.warn(
-            'Silent token acquisition failed — proceeding without auth:',
-            error
+      if (account === undefined) {
+        return config
+      }
+      try {
+        const result = await msalInstance.acquireTokenSilent({
+          ...loginRequest,
+          account,
+        })
+        config.headers.set('Authorization', `Bearer ${result.accessToken}`)
+      } catch (error) {
+        // GETs are public reads and may proceed anonymously; writes are
+        // protected and must never be sent unauthenticated
+        if ((config.method ?? 'get').toLowerCase() !== 'get') {
+          logger.error(
+            'Silent token acquisition failed — blocking unauthenticated write:',
+            { url: config.url }
           )
+          throw error
         }
+        logger.warn(
+          'Silent token acquisition failed — proceeding without auth:',
+          error
+        )
       }
       return config
     })
   }
 
-  private setupResponseInterceptor(): void {
+  private setupErrorLoggingInterceptor(): void {
     this.instance.interceptors.response.use(
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      response => response.data,
+      undefined,
       (error: AxiosError<unknown>) => {
+        // Log status/url/message only — response bodies and headers can
+        // carry sensitive data and must not reach the console
         if (error.response !== undefined) {
           logger.error('API error:', {
             status: error.response.status,
-            data: error.response.data,
-            headers: error.response.headers,
+            url: error.config?.url,
+            message: error.message,
           })
         } else if (error.request === undefined) {
           logger.error('Error setting up request:', error.message)
         } else {
-          logger.error('No response received:', error.request)
+          logger.error('No response received:', {
+            url: error.config?.url,
+            message: error.message,
+          })
         }
         return Promise.reject(error)
       }
     )
   }
 
-  get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
-    return this.instance.get<T>(url, config) as Promise<T>
+  async get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    const response = await this.instance.get<T>(url, config)
+    return response.data
   }
 
-  post<T>(
+  async post<T>(
     url: string,
     data?: unknown,
     config?: AxiosRequestConfig
   ): Promise<T> {
-    return this.instance.post<T>(url, data, config) as Promise<T>
+    const response = await this.instance.post<T>(url, data, config)
+    return response.data
   }
 
-  put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
-    return this.instance.put<T>(url, data, config) as Promise<T>
+  async put<T>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig
+  ): Promise<T> {
+    const response = await this.instance.put<T>(url, data, config)
+    return response.data
   }
 
-  delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
-    return this.instance.delete<T>(url, config) as Promise<T>
+  async delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+    const response = await this.instance.delete<T>(url, config)
+    return response.data
   }
 }
 

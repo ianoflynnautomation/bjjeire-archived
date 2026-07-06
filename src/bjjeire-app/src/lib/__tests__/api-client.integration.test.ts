@@ -156,7 +156,30 @@ describe('request interceptor — auth', () => {
     expect(authHeader).toBeNull()
   })
 
-  it('proceeds without Authorization header when acquireTokenSilent throws', async () => {
+  it('rejects a POST when token acquisition fails instead of sending it unauthenticated', async () => {
+    mockMsalInstance.getAllAccounts.mockReturnValue([
+      { username: 'user@test.com' },
+    ])
+    mockMsalInstance.acquireTokenSilent.mockRejectedValue(
+      new Error('Token expired')
+    )
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const requestReachedServer = vi.fn()
+    server.use(
+      http.post(`${BASE}/protected`, () => {
+        requestReachedServer()
+        return HttpResponse.json({ ok: true })
+      })
+    )
+
+    await expect(api.post('protected', { name: 'x' })).rejects.toThrow(
+      'Token expired'
+    )
+    expect(requestReachedServer).not.toHaveBeenCalled()
+  })
+
+  it('proceeds without Authorization header when acquireTokenSilent throws on a GET', async () => {
     mockMsalInstance.getAllAccounts.mockReturnValue([
       { username: 'user@test.com' },
     ])

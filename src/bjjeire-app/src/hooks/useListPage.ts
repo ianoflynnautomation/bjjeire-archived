@@ -4,7 +4,7 @@ import { env } from '@/config/env'
 import type { HateoasPagination, PaginatedResponse } from '@/types/common'
 import { formatFetchError } from '@/utils/error-utils'
 import { usePaginatedQuery } from '@/hooks/usePaginatedQuery'
-import { useScrollToTop } from '@/hooks/useScrollToTop'
+import { scrollToTop } from '@/utils/scroll-utils'
 import {
   useListPageSearch,
   type UseListPageSearchResult,
@@ -44,7 +44,6 @@ export function useListPage<T, TParams extends { page?: number }>({
   matchesSearch,
   searchPageSize = DEFAULT_SEARCH_PAGE_SIZE,
 }: UseListPageParams<T, TParams>): UseListPageResult<T, TParams> {
-  const scrollToTop = useScrollToTop()
   const search = useListPageSearch<T>(matchesSearch)
 
   const {
@@ -82,7 +81,7 @@ export function useListPage<T, TParams extends { page?: number }>({
       rawHandlePageChange(url, page)
       scrollToTop()
     },
-    [rawHandlePageChange, scrollToTop]
+    [rawHandlePageChange]
   )
 
   return {
@@ -95,7 +94,7 @@ export function useListPage<T, TParams extends { page?: number }>({
     activeFilters,
     currentPage,
     fetchError,
-    formattedErrorMessage: formatFetchError(fetchError) ?? '',
+    formattedErrorMessage: formatFetchError(fetchError),
     updateFilters,
     onPageChange,
     refetch,

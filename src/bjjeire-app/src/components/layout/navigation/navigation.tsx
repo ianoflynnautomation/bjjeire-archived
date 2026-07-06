@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Bars3Icon, SunIcon, MoonIcon } from '@heroicons/react/24/outline'
 import SupportModal from '@/components/support/support-modal'
 import { BitcoinIcon } from '@/components/ui/icons/bitcoin-icon'

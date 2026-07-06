@@ -1,5 +1,6 @@
 import { BjjEventType } from '@/types/event'
 import { BJJ_EVENT_TYPES } from '@/constants/eventTypes'
+import { uiContent } from '@/config/ui-content'
 
 function resolveEventType(
   eventType: BjjEventType | string
@@ -14,7 +15,10 @@ function resolveEventType(
 
 export function getEventTypeLabel(eventType: BjjEventType | string): string {
   const matchedType = resolveEventType(eventType)
-  return BJJ_EVENT_TYPES.find(t => t.value === matchedType)?.label ?? 'Event'
+  return (
+    BJJ_EVENT_TYPES.find(t => t.value === matchedType)?.label ??
+    uiContent.events.card.typeFallbackLabel
+  )
 }
 
 export function getEventTypeBannerGradient(

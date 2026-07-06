@@ -1,13 +1,10 @@
 import { useCallback, useMemo } from 'react'
-import { COUNTIES } from '@/constants/counties'
 import { env } from '@/config/env'
 import type { GymDto, GetGymsByCountyPaginationQuery } from '@/types/gyms'
 import { useListPage, type UseListPageResult } from '@/hooks/useListPage'
 import { getGyms } from '@/features/gyms/api/get-gyms'
-import { useScrollToTop } from '@/hooks/useScrollToTop'
-import { uiContent } from '@/config/ui-content'
-
-const { filters } = uiContent.gyms
+import { scrollToTop } from '@/utils/scroll-utils'
+import { getCountyDisplayLabel } from '@/utils/county-utils'
 
 const initialGymFilters: GetGymsByCountyPaginationQuery = {
   county: 'all',
@@ -30,13 +27,11 @@ type UseGymsPageResult = UseListPageResult<
   GymDto,
   GetGymsByCountyPaginationQuery
 > & {
-  countyLabel: string
+  countyLabel: string | undefined
   handleCountyChange: (countyValue: string | undefined) => void
 }
 
 export function useGymsPage(): UseGymsPageResult {
-  const scrollToTop = useScrollToTop()
-
   const listPage = useListPage<GymDto, GetGymsByCountyPaginationQuery>({
     queryKeyBase: ['gyms'],
     fetchFn: getGyms,
@@ -47,12 +42,7 @@ export function useGymsPage(): UseGymsPageResult {
   const { activeFilters, updateFilters } = listPage
 
   const countyLabel = useMemo(
-    () =>
-      COUNTIES.find(c => c.value === activeFilters.county)?.label ??
-      (activeFilters.county === 'all'
-        ? filters.allCountiesOption
-        : activeFilters.county) ??
-      filters.allCountiesOption,
+    () => getCountyDisplayLabel(activeFilters.county),
     [activeFilters.county]
   )
 
@@ -63,7 +53,7 @@ export function useGymsPage(): UseGymsPageResult {
       })
       scrollToTop()
     },
-    [updateFilters, scrollToTop]
+    [updateFilters]
   )
 
   return {

@@ -29,6 +29,7 @@ export const GymDetails = memo(function GymDetails({
     gym
 
   const headingId = `gym-details-heading-${gym.id ?? gym.name.replaceAll(/\s+/gu, '-')}`
+  const mapsUrl = getGoogleMapsUrl(location)
 
   return (
     <section
@@ -46,15 +47,21 @@ export const GymDetails = memo(function GymDetails({
           ariaLabel={`Location: ${location.address}, ${location.venue || ''}`}
           data-testid={GymCardTestIds.ADDRESS}
         >
-          <a
-            href={getGoogleMapsUrl(gym.location)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-sm text-slate-600 underline-offset-2 transition-colors hover:text-emerald-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:text-slate-300 dark:hover:text-emerald-400"
-            data-testid={GymCardTestIds.ADDRESS_LINK}
-          >
-            {location.address} {location.venue && `(${location.venue})`}
-          </a>
+          {mapsUrl ? (
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm text-slate-600 underline-offset-2 transition-colors hover:text-emerald-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:text-slate-300 dark:hover:text-emerald-400"
+              data-testid={GymCardTestIds.ADDRESS_LINK}
+            >
+              {location.address} {location.venue && `(${location.venue})`}
+            </a>
+          ) : (
+            <span data-testid={GymCardTestIds.ADDRESS_LINK}>
+              {location.address} {location.venue && `(${location.venue})`}
+            </span>
+          )}
         </DetailItem>
       )}
 

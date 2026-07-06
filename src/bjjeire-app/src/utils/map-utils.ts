@@ -1,8 +1,10 @@
 import type { MapLocationData } from '@/types/common'
 
-export function getGoogleMapsUrl(location?: MapLocationData | null): string {
+export function getGoogleMapsUrl(
+  location?: MapLocationData | null
+): string | undefined {
   if (!location) {
-    return '#'
+    return undefined
   }
 
   const { coordinates, address, venue } = location
@@ -32,5 +34,5 @@ export function getGoogleMapsUrl(location?: MapLocationData | null): string {
     return `${baseUrl}/search/?api=1&query=${encodeURIComponent(query)}`
   }
 
-  return '#'
+  return undefined
 }

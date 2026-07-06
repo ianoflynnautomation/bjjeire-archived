@@ -2,6 +2,9 @@ import type { JSX } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid'
 import { buttonVariants } from '@/lib/button-variants'
 import { cn } from '@/lib/cn'
+import { uiContent } from '@/config/ui-content'
+
+const { pagination: paginationContent } = uiContent.shared
 
 interface PaginationButtonProps {
   direction: 'prev' | 'next'
@@ -27,10 +30,14 @@ export function PaginationButton({
       )}
       onClick={onClick}
       disabled={disabled}
-      aria-label={isPrev ? 'Previous page' : 'Next page'}
+      aria-label={
+        isPrev
+          ? paginationContent.prevButtonAriaLabel
+          : paginationContent.nextButtonAriaLabel
+      }
     >
       {isPrev && <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />}
-      {isPrev ? 'Prev' : 'Next'}
+      {isPrev ? paginationContent.prevButton : paginationContent.nextButton}
       {!isPrev && <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />}
     </button>
   )

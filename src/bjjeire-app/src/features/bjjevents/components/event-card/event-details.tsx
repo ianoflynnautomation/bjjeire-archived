@@ -42,6 +42,7 @@ export const EventDetails = memo(function EventDetails({
   const pricingDisplay = formatPricingDisplay(calculatedPrice, pricing?.type)
   const organiserDisplay = formatOrganiserDisplay(organiser)
   const organiserUrl = ensureExternalUrlScheme(organiser?.website)
+  const mapsUrl = getGoogleMapsUrl(location)
 
   return (
     <section
@@ -62,16 +63,22 @@ export const EventDetails = memo(function EventDetails({
           ariaLabel={`Location: ${location.address || location.venue || 'Details unavailable'}`}
           data-testid={EventCardTestIds.ADDRESS}
         >
-          <a
-            href={getGoogleMapsUrl(location)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-sm text-slate-600 underline-offset-2 transition-colors hover:text-emerald-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:text-slate-300 dark:hover:text-emerald-400"
-            aria-label={`View ${name || 'event'} location on Google Maps`}
-            data-testid={EventCardTestIds.ADDRESS_LINK}
-          >
-            {location.address || location.venue || eventCard.viewOnMap}
-          </a>
+          {mapsUrl ? (
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm text-slate-600 underline-offset-2 transition-colors hover:text-emerald-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:text-slate-300 dark:hover:text-emerald-400"
+              aria-label={`View ${name || 'event'} location on Google Maps`}
+              data-testid={EventCardTestIds.ADDRESS_LINK}
+            >
+              {location.address || location.venue || eventCard.viewOnMap}
+            </a>
+          ) : (
+            <span data-testid={EventCardTestIds.ADDRESS_LINK}>
+              {location.address || location.venue || eventCard.viewOnMap}
+            </span>
+          )}
         </DetailItem>
       )}
 

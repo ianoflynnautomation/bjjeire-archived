@@ -1,4 +1,4 @@
-import * as React from 'react'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { initCloudflareAnalytics } from '@/services/cloudflare-analytics'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -13,7 +13,7 @@ import {
 } from '@/features/feature-flags'
 import { logger } from '@/lib/logger'
 import './index.css'
-import App from './App.tsx'
+import App from './App'
 
 initCloudflareAnalytics()
 
@@ -30,7 +30,7 @@ const reactRoot = createRoot(root)
 
 function render(flags: FeatureFlagsMap): void {
   reactRoot.render(
-    <React.StrictMode>
+    <StrictMode>
       <MsalProvider instance={msalInstance}>
         <QueryClientProvider client={queryClient}>
           <FeatureFlagProvider flags={flags}>
@@ -38,7 +38,7 @@ function render(flags: FeatureFlagsMap): void {
           </FeatureFlagProvider>
         </QueryClientProvider>
       </MsalProvider>
-    </React.StrictMode>
+    </StrictMode>
   )
 }
 
