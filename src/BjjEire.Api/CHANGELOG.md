@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.15](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.14...api-v0.1.15) (2026-07-08)
+
+
+### ### Features
+
+* add tracing ([#262](https://github.com/ianoflynnautomation/bjjeire/issues/262)) ([0cc3f5c](https://github.com/ianoflynnautomation/bjjeire/commit/0cc3f5ca387f0f5f748841712715e0533f7d611f))
+
 ## [0.1.14](https://github.com/ianoflynnautomation/bjjeire/compare/api-v0.1.13...api-v0.1.14) (2026-06-29)
 
 
