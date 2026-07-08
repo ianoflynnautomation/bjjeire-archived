@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.25](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.24...frontend-v0.1.25) (2026-07-08)
+
+
+### ### Features
+
+* add tracing ([#262](https://github.com/ianoflynnautomation/bjjeire/issues/262)) ([0cc3f5c](https://github.com/ianoflynnautomation/bjjeire/commit/0cc3f5ca387f0f5f748841712715e0533f7d611f))
+
 ## [0.1.24](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.23...frontend-v0.1.24) (2026-07-05)
 
 
