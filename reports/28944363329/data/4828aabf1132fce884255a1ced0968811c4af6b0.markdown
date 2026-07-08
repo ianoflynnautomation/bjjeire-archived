@@ -1,0 +1,260 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: features/support/support.ui.acceptance.spec.ts >> Support UI acceptance >> Given the support modal is open, when the visitor presses Escape, then the modal is dismissed
+- Location: tests/features/support/support.ui.acceptance.spec.ts:32:7
+
+# Error details
+
+```
+TimeoutError: locator.click: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('navigation-support-button')
+    - locator resolved to <button data-testid="navigation-support-button" class="inline-flex items-center justify-center rounded-xl font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 border border-emerald-500/50 bg-linear-to-r from-emerald-600 via-emerald-500 to-green-500 text-white shadow-sm hover:-translate-y-0.5 hover:from-emerald-700 hover:to-green-600 hover:shadow-md px…>…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - link "BJJ Éire" [ref=e9]:
+          - /url: /
+        - generic [ref=e10]:
+          - link "Events" [ref=e11]:
+            - /url: /events
+          - link "Gyms" [ref=e12]:
+            - /url: /gyms
+          - link "Competitions" [ref=e13]:
+            - /url: /competitions
+          - link "Stores" [ref=e14]:
+            - /url: /stores
+          - link "About" [ref=e15]:
+            - /url: /about
+      - generic [ref=e16]:
+        - button "Switch to light mode" [ref=e17]:
+          - img [ref=e18]
+        - button "Support" [ref=e20]:
+          - img [ref=e22]
+          - text: Support
+  - main [ref=e24]:
+    - generic [ref=e26]:
+      - region "BJJ Éire — Ireland's BJJ directory":
+        - generic [ref=e27]:
+          - heading "Find BJJ Events Across Ireland" [level=1] [ref=e28]
+          - paragraph [ref=e29]: Discover tournaments, seminars, open mats, and camps near you.
+      - generic [ref=e33]:
+        - heading "All BJJ Events" [level=2] [ref=e34]
+        - paragraph [ref=e35]: Found 3 events.
+      - generic [ref=e36]:
+        - region "Event filters" [ref=e37]:
+          - generic [ref=e38]:
+            - generic [ref=e39]: Select County
+            - generic [ref=e40]:
+              - img
+              - combobox "Select County" [ref=e41]:
+                - option "All Counties" [selected]
+                - option "Dublin"
+                - option "Cork"
+                - option "Galway"
+                - option "Limerick"
+                - option "Waterford"
+                - option "Kilkenny"
+                - option "Wexford"
+                - option "Kerry"
+                - option "Tipperary"
+                - option "Clare"
+                - option "Mayo"
+                - option "Donegal"
+                - option "Sligo"
+                - option "Louth"
+                - option "Meath"
+                - option "Kildare"
+                - option "Wicklow"
+                - option "Laois"
+                - option "Offaly"
+                - option "Westmeath"
+                - option "Carlow"
+                - option "Leitrim"
+                - option "Roscommon"
+                - option "Longford"
+                - option "Cavan"
+                - option "Monaghan"
+          - group "Event Type" [ref=e42]:
+            - generic [ref=e43]: Event Type
+            - group "Event Type" [ref=e44]:
+              - button "All Types" [pressed] [ref=e45]
+              - button "Open Mat" [ref=e46]
+              - button "Seminar" [ref=e47]
+              - button "Camp" [ref=e48]
+              - button "Other" [ref=e49]
+        - search [ref=e51]:
+          - generic [ref=e52]: Search events
+          - generic [ref=e53]:
+            - generic:
+              - img
+            - searchbox "Search events" [ref=e54]
+      - paragraph [ref=e55]
+      - list "Brazilian Jiu-Jitsu events" [ref=e57]:
+        - listitem [ref=e58]:
+          - article "Leinster Community Open Mat" [ref=e59]:
+            - generic [ref=e60]:
+              - img "Poster for Leinster Community Open Mat" [ref=e62]
+              - generic [ref=e64]:
+                - generic [ref=e65]:
+                  - heading "Leinster Community Open Mat" [level=3] [ref=e66]
+                  - generic [ref=e67]: Open Mat
+                - generic [ref=e68]:
+                  - img [ref=e69]
+                  - generic [ref=e71]: Dublin County
+            - generic [ref=e72]:
+              - region "Event Details for Leinster Community Open Mat" [ref=e74]:
+                - heading "Event Details for Leinster Community Open Mat" [level=4] [ref=e75]
+                - generic [ref=e76]:
+                  - img [ref=e78]
+                  - 'generic "Location: 2 Mat Lane, Dublin 8, Ireland" [ref=e80]':
+                    - link "View Leinster Community Open Mat location on Google Maps" [ref=e81]:
+                      - /url: https://www.google.com/maps/search/?api=1&query=53.3382,-6.2889
+                      - text: 2 Mat Lane, Dublin 8, Ireland
+                - generic [ref=e82]:
+                  - img [ref=e84]
+                  - 'generic "Organised by: leinster-grappling.example.ie" [ref=e86]':
+                    - link "Visit organiser website for Leinster Community Open Mat" [ref=e87]:
+                      - /url: https://leinster-grappling.example.ie/
+                      - text: "Organised by: leinster-grappling.example.ie"
+                - generic [ref=e88]:
+                  - img [ref=e90]
+                  - 'generic "Event pricing: EUR 0.00" [ref=e93]': EUR 0.00
+              - generic [ref=e97]:
+                - img [ref=e98]
+                - generic [ref=e101]: July 13, 2026 – July 13, 2026
+              - link "Get more information about Leinster Community Open Mat" [ref=e103]:
+                - /url: https://leinster-grappling.example.ie/open-mat
+                - img [ref=e104]
+                - text: More Information
+        - listitem [ref=e107]:
+          - article "Rebel County Submission Seminar" [ref=e108]:
+            - generic [ref=e109]:
+              - img "Poster for Rebel County Submission Seminar" [ref=e111]
+              - generic [ref=e113]:
+                - generic [ref=e114]:
+                  - heading "Rebel County Submission Seminar" [level=3] [ref=e115]
+                  - generic [ref=e116]: Seminar
+                - generic [ref=e117]:
+                  - img [ref=e118]
+                  - generic [ref=e120]: Cork County
+            - generic [ref=e121]:
+              - region "Event Details for Rebel County Submission Seminar" [ref=e123]:
+                - heading "Event Details for Rebel County Submission Seminar" [level=4] [ref=e124]
+                - generic [ref=e125]:
+                  - img [ref=e127]
+                  - 'generic "Location: 5 Academy Street, Cork, Co. Cork, Ireland" [ref=e129]':
+                    - link "View Rebel County Submission Seminar location on Google Maps" [ref=e130]:
+                      - /url: https://www.google.com/maps/search/?api=1&query=51.8998,-8.468
+                      - text: 5 Academy Street, Cork, Co. Cork, Ireland
+                - generic [ref=e131]:
+                  - img [ref=e133]
+                  - 'generic "Organised by: rebel-county-bjj.example.ie" [ref=e135]':
+                    - link "Visit organiser website for Rebel County Submission Seminar" [ref=e136]:
+                      - /url: https://rebel-county-bjj.example.ie/
+                      - text: "Organised by: rebel-county-bjj.example.ie"
+                - generic [ref=e137]:
+                  - img [ref=e139]
+                  - 'generic "Event pricing: EUR 40.00" [ref=e142]': EUR 40.00
+              - generic [ref=e146]:
+                - img [ref=e147]
+                - generic [ref=e150]: July 17, 2026
+              - link "Get more information about Rebel County Submission Seminar" [ref=e152]:
+                - /url: https://rebel-county-bjj.example.ie/seminar
+                - img [ref=e153]
+                - text: More Information
+        - listitem [ref=e156]:
+          - article "Tribes No-Gi Camp Galway" [ref=e157]:
+            - generic [ref=e158]:
+              - img "Poster for Tribes No-Gi Camp Galway" [ref=e160]
+              - generic [ref=e162]:
+                - generic [ref=e163]:
+                  - heading "Tribes No-Gi Camp Galway" [level=3] [ref=e164]
+                  - generic [ref=e165]: Camp
+                - generic [ref=e166]:
+                  - img [ref=e167]
+                  - generic [ref=e169]: Galway County
+            - generic [ref=e170]:
+              - region "Event Details for Tribes No-Gi Camp Galway" [ref=e172]:
+                - heading "Event Details for Tribes No-Gi Camp Galway" [level=4] [ref=e173]
+                - generic [ref=e174]:
+                  - img [ref=e176]
+                  - 'generic "Location: 9 Salthill Road, Galway, Co. Galway, Ireland" [ref=e178]':
+                    - link "View Tribes No-Gi Camp Galway location on Google Maps" [ref=e179]:
+                      - /url: https://www.google.com/maps/search/?api=1&query=53.262,-9.0724
+                      - text: 9 Salthill Road, Galway, Co. Galway, Ireland
+                - generic [ref=e180]:
+                  - img [ref=e182]
+                  - 'generic "Organised by: tribes-grappling.example.ie" [ref=e184]':
+                    - link "Visit organiser website for Tribes No-Gi Camp Galway" [ref=e185]:
+                      - /url: https://tribes-grappling.example.ie/
+                      - text: "Organised by: tribes-grappling.example.ie"
+                - generic [ref=e186]:
+                  - img [ref=e188]
+                  - 'generic "Event pricing: EUR 55.00" [ref=e191]': EUR 55.00
+              - generic [ref=e195]:
+                - img [ref=e196]
+                - generic [ref=e199]: July 26, 2026 – July 28, 2026
+              - link "Get more information about Tribes No-Gi Camp Galway" [ref=e201]:
+                - /url: https://tribes-grappling.example.ie/no-gi-camp
+                - img [ref=e202]
+                - text: More Information
+  - contentinfo [ref=e205]:
+    - generic [ref=e206]:
+      - generic [ref=e208]:
+        - heading "Quick Links" [level=3] [ref=e209]
+        - list [ref=e210]:
+          - listitem [ref=e211]:
+            - link "Events" [ref=e212]:
+              - /url: /events
+          - listitem [ref=e213]:
+            - link "Gyms" [ref=e214]:
+              - /url: /gyms
+          - listitem [ref=e215]:
+            - link "Competitions" [ref=e216]:
+              - /url: /competitions
+          - listitem [ref=e217]:
+            - link "Stores" [ref=e218]:
+              - /url: /stores
+          - listitem [ref=e219]:
+            - link "About" [ref=e220]:
+              - /url: /about
+      - paragraph [ref=e222]: © 2026 BJJ Éire. All rights reserved.
+```
+
+# Test source
+
+```ts
+  1  | import { expect, type Page } from '@playwright/test';
+  2  | 
+  3  | const navigation = (page: Page) => page.getByRole('navigation');
+  4  | const logoLink = (page: Page) => page.getByTestId('navigation-logo-link');
+  5  | const supportModalButton = (page: Page) => page.getByTestId('navigation-support-button');
+  6  | 
+  7  | export async function expectHeaderVisible(page: Page): Promise<void> {
+  8  |   await expect(navigation(page)).toBeVisible();
+  9  |   await expect(logoLink(page)).toBeVisible();
+  10 | }
+  11 | 
+  12 | export async function clickSupportButton(page: Page) {
+> 13 |   await supportModalButton(page).click();
+     |                                  ^ TimeoutError: locator.click: Timeout 10000ms exceeded.
+  14 |   await expect(page.getByTestId('support-modal-content')).toBeVisible();
+  15 | }
+  16 | 
+```
