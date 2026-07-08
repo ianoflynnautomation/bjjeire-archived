@@ -49,7 +49,7 @@ public class GymService(
         await hybridCache.RemoveAsync(GymCacheKeys.ById(gym.Id));
         await hybridCache.RemoveByTagAsync(GymCacheKeys.Tag);
     }
-    
+
     private async Task InvalidateAndPrimeAsync(Gym fresh)
     {
         await hybridCache.RemoveByTagAsync(GymCacheKeys.Tag);

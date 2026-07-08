@@ -9,8 +9,9 @@ const LEVEL_WEIGHT: Record<LogLevel, number> = {
 
 function configuredLevel(): LogLevel {
   const raw = String(import.meta.env.VITE_APP_LOG_LEVEL ?? '').toLowerCase()
-  if (raw === 'debug' || raw === 'info' || raw === 'warn' || raw === 'error')
-    {return raw}
+  if (raw === 'debug' || raw === 'info' || raw === 'warn' || raw === 'error') {
+    return raw
+  }
   return import.meta.env.DEV ? 'debug' : 'warn'
 }
 
@@ -34,7 +35,9 @@ class Logger {
   }
 
   private emit(level: LogLevel, message: string, context?: unknown): void {
-    if (LEVEL_WEIGHT[level] < MIN_WEIGHT) {return}
+    if (LEVEL_WEIGHT[level] < MIN_WEIGHT) {
+      return
+    }
 
     const args = [
       `[bjjeire] ${message}`,
