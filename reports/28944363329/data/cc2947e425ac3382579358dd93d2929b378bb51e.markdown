@@ -1,0 +1,136 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: features/stores/stores.ui.acceptance.spec.ts >> Stores UI acceptance >> Given available stores, when a visitor opens Stores, then the store list is displayed
+- Location: tests/features/stores/stores.ui.acceptance.spec.ts:12:7
+
+# Error details
+
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByTestId('stores-page-header')
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" with timeout 5000ms
+  - waiting for getByTestId('stores-page-header')
+
+```
+
+```yaml
+- navigation:
+  - link "BJJ Éire":
+    - /url: /
+  - button "Switch to light mode"
+  - button "Support"
+  - button "Open main menu"
+- main:
+  - status:
+    - paragraph: Loading page...
+    - text: Loading page...
+- contentinfo:
+  - heading "Quick Links" [level=3]
+  - list:
+    - listitem:
+      - link "Events":
+        - /url: /events
+    - listitem:
+      - link "Gyms":
+        - /url: /gyms
+    - listitem:
+      - link "Competitions":
+        - /url: /competitions
+    - listitem:
+      - link "Stores":
+        - /url: /stores
+    - listitem:
+      - link "About":
+        - /url: /about
+  - paragraph: © 2026 BJJ Éire. All rights reserved.
+```
+
+# Test source
+
+```ts
+  1  | import { expect, type Locator, type Page } from '@playwright/test';
+  2  | import type { TextMatcher } from '@ui/support';
+  3  | import { cardByName } from '../common/card.page';
+  4  | import { expectNoDataState } from '../common/empty.page';
+  5  | import {
+  6  |   expectNetworkError as expectNetworkErrorState,
+  7  |   expectServerError as expectServerErrorState,
+  8  | } from '../common/error.page';
+  9  | import { getStoreCardData } from './stores.card.page';
+  10 | import { NO_DATA_COPY, TEST_IDS } from './stores.constants';
+  11 | import type { StoreCard } from './stores.types';
+  12 | 
+  13 | const header = (page: Page) => page.getByTestId(TEST_IDS.header);
+  14 | const headerTitle = (page: Page) => page.getByTestId(TEST_IDS.headerTitle);
+  15 | const searchContainer = (page: Page) => page.getByTestId(TEST_IDS.search);
+  16 | const searchInput = (page: Page) => searchContainer(page).getByTestId(TEST_IDS.searchInput);
+  17 | const listItems = (page: Page) => page.getByTestId(TEST_IDS.listItem);
+  18 | const emptyState = (page: Page) => page.getByTestId(TEST_IDS.emptyState);
+  19 | const storeCard = (page: Page, name: string): Locator => cardByName(page, listItems(page), TEST_IDS.cardName, name);
+  20 | 
+  21 | export async function goTo(page: Page): Promise<void> {
+  22 |   await page.goto('/stores');
+  23 | }
+  24 | 
+  25 | export async function verifyIsLoaded(page: Page): Promise<void> {
+> 26 |   await expect(header(page)).toBeVisible();
+     |                              ^ Error: expect(locator).toBeVisible() failed
+  27 |   await expect(headerTitle(page)).toBeVisible();
+  28 |   await expect(searchContainer(page)).toBeVisible();
+  29 | }
+  30 | 
+  31 | export async function searchFor(page: Page, term: string): Promise<void> {
+  32 |   const input = searchInput(page);
+  33 |   await input.clear();
+  34 |   await input.fill(term);
+  35 | }
+  36 | 
+  37 | export async function clearSearch(page: Page): Promise<void> {
+  38 |   await searchInput(page).clear();
+  39 | }
+  40 | 
+  41 | export async function expectSearchValue(page: Page, term: TextMatcher): Promise<void> {
+  42 |   await expect(searchInput(page)).toHaveValue(term);
+  43 | }
+  44 | 
+  45 | export async function expectNoResults(page: Page): Promise<void> {
+  46 |   await expect(emptyState(page)).toBeVisible();
+  47 |   await expect(listItems(page)).toHaveCount(0);
+  48 | }
+  49 | 
+  50 | export async function expectEmptyStateMessage(page: Page): Promise<void> {
+  51 |   await expectNoDataState(page, NO_DATA_COPY);
+  52 | }
+  53 | 
+  54 | export async function expectNetworkErrorMessage(page: Page): Promise<void> {
+  55 |   await expectNetworkErrorState(page);
+  56 | }
+  57 | 
+  58 | export async function expectServerErrorMessage(page: Page): Promise<void> {
+  59 |   await expectServerErrorState(page);
+  60 | }
+  61 | 
+  62 | export async function readCard(page: Page, name: string): Promise<StoreCard> {
+  63 |   const card = storeCard(page, name);
+  64 |   await expect(card).toBeVisible();
+  65 |   return getStoreCardData(card);
+  66 | }
+  67 | 
+  68 | export async function expectCardData(page: Page, expected: StoreCard): Promise<void> {
+  69 |   const actual = await readCard(page, expected.name);
+  70 |   expect(actual).toMatchObject(expected);
+  71 | }
+  72 | 
+```

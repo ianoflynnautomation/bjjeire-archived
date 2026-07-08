@@ -137,7 +137,7 @@ Call log:
                   - 'generic "Event pricing: EUR 0.00" [ref=e93]': EUR 0.00
               - generic [ref=e97]:
                 - img [ref=e98]
-                - generic [ref=e101]: July 13, 2026 – July 13, 2026
+                - generic [ref=e101]: July 13, 2026
               - link "Get more information about Leinster Community Open Mat" [ref=e103]:
                 - /url: https://leinster-grappling.example.ie/open-mat
                 - img [ref=e104]
