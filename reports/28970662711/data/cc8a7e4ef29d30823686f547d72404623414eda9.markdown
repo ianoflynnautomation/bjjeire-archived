@@ -1,0 +1,345 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: features/competitions/competitions.ui.acceptance.spec.ts >> Competitions UI acceptance >> Given the listing spans more than one page, when a visitor moves between pages, then each page shows its own competitions
+- Location: tests/features/competitions/competitions.ui.acceptance.spec.ts:70:7
+
+# Error details
+
+```
+TimeoutError: locator.click: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('pagination').getByTestId('pagination-next-button')
+    - locator resolved to <button aria-label="Next page" data-testid="pagination-next-button" class="inline-flex items-center justify-center rounded-xl font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 border border-black/10 bg-black/5 text-slate-700 hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-slate-200 dar…>…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - link "BJJ Éire" [ref=e9]:
+          - /url: /
+        - generic [ref=e10]:
+          - link "Events" [ref=e11]:
+            - /url: /events
+          - link "Gyms" [ref=e12]:
+            - /url: /gyms
+          - link "Competitions" [ref=e13]:
+            - /url: /competitions
+          - link "Stores" [ref=e14]:
+            - /url: /stores
+          - link "About" [ref=e15]:
+            - /url: /about
+      - generic [ref=e16]:
+        - button "Switch to light mode" [ref=e17]:
+          - img [ref=e18]
+        - button "Support" [ref=e20]:
+          - img [ref=e22]
+          - text: Support
+  - main [ref=e24]:
+    - generic [ref=e26]:
+      - generic [ref=e30]:
+        - heading "BJJ Competition Organisations" [level=2] [ref=e31]
+        - paragraph [ref=e32]: Found 17 organisations.
+      - search [ref=e35]:
+        - generic [ref=e36]: Search competitions
+        - generic [ref=e37]:
+          - generic:
+            - img
+          - searchbox "Search competitions" [ref=e38]
+      - paragraph [ref=e39]
+      - list "Brazilian Jiu-Jitsu competition organisations" [ref=e41]:
+        - listitem [ref=e42]:
+          - article "Kilkenny Juniors Grappling League VII" [ref=e43]:
+            - img [ref=e46]
+            - generic [ref=e49]:
+              - heading "Kilkenny Juniors Grappling League VII" [level=3] [ref=e51]
+              - 'generic "Date: 13 June 2026" [ref=e52]':
+                - img [ref=e53]
+                - generic [ref=e56]: 13 June 2026
+              - paragraph [ref=e57]: Juniors grappling league event held in Kilkenny.
+              - generic "Tags" [ref=e58]:
+                - generic [ref=e59]: grappling-league
+                - generic [ref=e60]: juniors
+                - generic [ref=e61]: kids
+              - generic [ref=e62]:
+                - link "Visit Website for Kilkenny Juniors Grappling League VII" [ref=e63]:
+                  - /url: https://smoothcomp.com/en/event/28532
+                  - img [ref=e64]
+                  - text: Visit Website
+                - link "Register / Events for Kilkenny Juniors Grappling League VII" [ref=e66]:
+                  - /url: https://smoothcomp.com/en/event/28532
+                  - img [ref=e67]
+                  - text: Register / Events
+        - listitem [ref=e70]:
+          - article "Grappling Series Cork Open Summer 2026" [ref=e71]:
+            - img "Logo for Grappling Series Cork Open Summer 2026" [ref=e74]
+            - generic [ref=e76]:
+              - heading "Grappling Series Cork Open Summer 2026" [level=3] [ref=e78]
+              - 'generic "Date: 14 June 2026" [ref=e79]':
+                - img [ref=e80]
+                - generic [ref=e83]: 14 June 2026
+              - paragraph [ref=e84]: Cork Open Summer grappling event as part of the Grappling Series.
+              - generic "Tags" [ref=e85]:
+                - generic [ref=e86]: grappling-series
+                - generic [ref=e87]: cork-open
+                - generic [ref=e88]: summer
+              - generic [ref=e89]:
+                - link "Visit Website for Grappling Series Cork Open Summer 2026" [ref=e90]:
+                  - /url: https://smoothcomp.com/en/event/30026
+                  - img [ref=e91]
+                  - text: Visit Website
+                - link "Register / Events for Grappling Series Cork Open Summer 2026" [ref=e93]:
+                  - /url: https://smoothcomp.com/en/event/30026
+                  - img [ref=e94]
+                  - text: Register / Events
+        - listitem [ref=e97]:
+          - 'article "GrappleCity: Connaught Summer Open 2026" [ref=e98]':
+            - 'img "Logo for GrappleCity: Connaught Summer Open 2026" [ref=e101]'
+            - generic [ref=e103]:
+              - 'heading "GrappleCity: Connaught Summer Open 2026" [level=3] [ref=e105]'
+              - 'generic "Date: 21 June 2026" [ref=e106]':
+                - img [ref=e107]
+                - generic [ref=e110]: 21 June 2026
+              - paragraph [ref=e111]: Connaught Summer Open grappling event organized by GrappleCity.
+              - generic "Tags" [ref=e112]:
+                - generic [ref=e113]: grapplecity
+                - generic [ref=e114]: connaught-open
+                - generic [ref=e115]: summer
+              - generic [ref=e116]:
+                - 'link "Visit Website for GrappleCity: Connaught Summer Open 2026" [ref=e117]':
+                  - /url: https://grapplecity.smoothcomp.com/en/event/26849
+                  - img [ref=e118]
+                  - text: Visit Website
+                - 'link "Register / Events for GrappleCity: Connaught Summer Open 2026" [ref=e120]':
+                  - /url: https://grapplecity.smoothcomp.com/en/event/26849
+                  - img [ref=e121]
+                  - text: Register / Events
+        - listitem [ref=e124]:
+          - 'article "GrappleCity: Ulster Open 2026" [ref=e125]':
+            - 'img "Logo for GrappleCity: Ulster Open 2026" [ref=e128]'
+            - generic [ref=e130]:
+              - 'heading "GrappleCity: Ulster Open 2026" [level=3] [ref=e132]'
+              - 'generic "Date: 28 June 2026" [ref=e133]':
+                - img [ref=e134]
+                - generic [ref=e137]: 28 June 2026
+              - paragraph [ref=e138]: Ulster Open grappling event organized by GrappleCity.
+              - generic "Tags" [ref=e139]:
+                - generic [ref=e140]: grapplecity
+                - generic [ref=e141]: ulster-open
+                - generic [ref=e142]: grappling
+              - generic [ref=e143]:
+                - 'link "Visit Website for GrappleCity: Ulster Open 2026" [ref=e144]':
+                  - /url: https://grapplecity.smoothcomp.com/en/event/25758
+                  - img [ref=e145]
+                  - text: Visit Website
+                - 'link "Register / Events for GrappleCity: Ulster Open 2026" [ref=e147]':
+                  - /url: https://grapplecity.smoothcomp.com/en/event/25758
+                  - img [ref=e148]
+                  - text: Register / Events
+        - listitem [ref=e151]:
+          - 'article "GrappleCity: Munster Summer Open 2026" [ref=e152]':
+            - 'img "Logo for GrappleCity: Munster Summer Open 2026" [ref=e155]'
+            - generic [ref=e157]:
+              - 'heading "GrappleCity: Munster Summer Open 2026" [level=3] [ref=e159]'
+              - 'generic "Date: 5 July 2026" [ref=e160]':
+                - img [ref=e161]
+                - generic [ref=e164]: 5 July 2026
+              - paragraph [ref=e165]: Munster Summer Open grappling event organized by GrappleCity.
+              - generic "Tags" [ref=e166]:
+                - generic [ref=e167]: grapplecity
+                - generic [ref=e168]: munster-open
+                - generic [ref=e169]: summer
+              - generic [ref=e170]:
+                - 'link "Visit Website for GrappleCity: Munster Summer Open 2026" [ref=e171]':
+                  - /url: https://grapplecity.smoothcomp.com/en/event/24917
+                  - img [ref=e172]
+                  - text: Visit Website
+                - 'link "Register / Events for GrappleCity: Munster Summer Open 2026" [ref=e174]':
+                  - /url: https://grapplecity.smoothcomp.com/en/event/24917
+                  - img [ref=e175]
+                  - text: Register / Events
+        - listitem [ref=e178]:
+          - article "NAGA Ireland Grappling Championship" [ref=e179]:
+            - img "Logo for NAGA Ireland Grappling Championship" [ref=e182]
+            - generic [ref=e184]:
+              - heading "NAGA Ireland Grappling Championship" [level=3] [ref=e186]
+              - 'generic "Date: 25 July 2026" [ref=e187]':
+                - img [ref=e188]
+                - generic [ref=e191]: 25 July 2026
+              - paragraph [ref=e192]: NAGA submission grappling event held in Ireland. No-Gi focused competition.
+              - generic "Tags" [ref=e193]:
+                - generic [ref=e194]: naga
+                - generic [ref=e195]: no-gi
+                - generic [ref=e196]: submission-grappling
+              - generic [ref=e197]:
+                - link "Visit Website for NAGA Ireland Grappling Championship" [ref=e198]:
+                  - /url: https://naga.smoothcomp.com/en/event/30548
+                  - img [ref=e199]
+                  - text: Visit Website
+                - link "Register / Events for NAGA Ireland Grappling Championship" [ref=e201]:
+                  - /url: https://naga.smoothcomp.com/en/event/30548
+                  - img [ref=e202]
+                  - text: Register / Events
+        - listitem [ref=e205]:
+          - article "Elite Grappling Ireland - No Gi Summer Open 2026" [ref=e206]:
+            - img "Logo for Elite Grappling Ireland - No Gi Summer Open 2026" [ref=e209]
+            - generic [ref=e211]:
+              - heading "Elite Grappling Ireland - No Gi Summer Open 2026" [level=3] [ref=e213]
+              - 'generic "Date: 1 August 2026" [ref=e214]':
+                - img [ref=e215]
+                - generic [ref=e218]: 1 August 2026
+              - paragraph [ref=e219]: No-Gi submission grappling summer open event in Ireland.
+              - generic "Tags" [ref=e220]:
+                - generic [ref=e221]: elite-grappling
+                - generic [ref=e222]: no-gi
+                - generic [ref=e223]: summer-open
+              - generic [ref=e224]:
+                - link "Visit Website for Elite Grappling Ireland - No Gi Summer Open 2026" [ref=e225]:
+                  - /url: https://smoothcomp.com/en/event/31278
+                  - img [ref=e226]
+                  - text: Visit Website
+                - link "Register / Events for Elite Grappling Ireland - No Gi Summer Open 2026" [ref=e228]:
+                  - /url: https://smoothcomp.com/en/event/31278
+                  - img [ref=e229]
+                  - text: Register / Events
+        - listitem [ref=e232]:
+          - article "National MMA League 29" [ref=e233]:
+            - img "Logo for National MMA League 29" [ref=e236]
+            - generic [ref=e238]:
+              - heading "National MMA League 29" [level=3] [ref=e240]
+              - 'generic "Date: 29–30 August 2026" [ref=e241]':
+                - img [ref=e242]
+                - generic [ref=e245]: 29–30 August 2026
+              - paragraph [ref=e246]: National MMA League event (submission / MMA rules).
+              - generic "Tags" [ref=e247]:
+                - generic [ref=e248]: sub-only
+                - generic [ref=e249]: mma
+                - generic [ref=e250]: national-league
+              - generic [ref=e251]:
+                - link "Visit Website for National MMA League 29" [ref=e252]:
+                  - /url: https://subonly.smoothcomp.com/en/event/28807
+                  - img [ref=e253]
+                  - text: Visit Website
+                - link "Register / Events for National MMA League 29" [ref=e255]:
+                  - /url: https://subonly.smoothcomp.com/en/event/28807
+                  - img [ref=e256]
+                  - text: Register / Events
+        - listitem [ref=e259]:
+          - article "ADCC Irish Open Championship 2026" [ref=e260]:
+            - img "Logo for ADCC Irish Open Championship 2026" [ref=e263]
+            - generic [ref=e265]:
+              - heading "ADCC Irish Open Championship 2026" [level=3] [ref=e267]
+              - 'generic "Date: 5 September 2026" [ref=e268]':
+                - img [ref=e269]
+                - generic [ref=e272]: 5 September 2026
+              - paragraph [ref=e273]: ADCC-style No-Gi submission grappling open championship for Ireland.
+              - generic "Tags" [ref=e274]:
+                - generic [ref=e275]: adcc
+                - generic [ref=e276]: no-gi
+                - generic [ref=e277]: submission-grappling
+                - generic [ref=e278]: open
+              - generic [ref=e279]:
+                - link "Visit Website for ADCC Irish Open Championship 2026" [ref=e280]:
+                  - /url: https://smoothcomp.com/en/event/26794
+                  - img [ref=e281]
+                  - text: Visit Website
+                - link "Register / Events for ADCC Irish Open Championship 2026" [ref=e283]:
+                  - /url: https://smoothcomp.com/en/event/26794
+                  - img [ref=e284]
+                  - text: Register / Events
+        - listitem [ref=e287]:
+          - article "Irish Jiu Jitsu Nationals 2026" [ref=e288]:
+            - img "Logo for Irish Jiu Jitsu Nationals 2026" [ref=e291]
+            - generic [ref=e293]:
+              - heading "Irish Jiu Jitsu Nationals 2026" [level=3] [ref=e295]
+              - 'generic "Date: 27 September 2026" [ref=e296]':
+                - img [ref=e297]
+                - generic [ref=e300]: 27 September 2026
+              - paragraph [ref=e301]: Irish Jiu-Jitsu Nationals championship (Sub Only format).
+              - generic "Tags" [ref=e302]:
+                - generic [ref=e303]: sub-only
+                - generic [ref=e304]: bjj
+                - generic [ref=e305]: nationals
+                - generic [ref=e306]: gi
+              - generic [ref=e307]:
+                - link "Visit Website for Irish Jiu Jitsu Nationals 2026" [ref=e308]:
+                  - /url: https://subonly.smoothcomp.com/en/event/25751
+                  - img [ref=e309]
+                  - text: Visit Website
+                - link "Register / Events for Irish Jiu Jitsu Nationals 2026" [ref=e311]:
+                  - /url: https://subonly.smoothcomp.com/en/event/25751
+                  - img [ref=e312]
+                  - text: Register / Events
+      - navigation "Pagination navigation" [ref=e316]:
+        - paragraph [ref=e317]: Showing 1-10 of 17 items
+        - generic [ref=e318]:
+          - button "Previous page" [disabled]:
+            - img
+            - text: Prev
+          - generic "Page 1 of 2" [ref=e319]: 1 / 2
+          - button "Next page" [ref=e320]:
+            - text: Next
+            - img [ref=e321]
+  - contentinfo [ref=e323]:
+    - generic [ref=e324]:
+      - generic [ref=e326]:
+        - heading "Quick Links" [level=3] [ref=e327]
+        - list [ref=e328]:
+          - listitem [ref=e329]:
+            - link "Events" [ref=e330]:
+              - /url: /events
+          - listitem [ref=e331]:
+            - link "Gyms" [ref=e332]:
+              - /url: /gyms
+          - listitem [ref=e333]:
+            - link "Competitions" [ref=e334]:
+              - /url: /competitions
+          - listitem [ref=e335]:
+            - link "Stores" [ref=e336]:
+              - /url: /stores
+          - listitem [ref=e337]:
+            - link "About" [ref=e338]:
+              - /url: /about
+      - paragraph [ref=e340]: © 2026 BJJ Éire. All rights reserved.
+```
+
+# Test source
+
+```ts
+  1  | import { expect, type Page } from '@playwright/test';
+  2  | 
+  3  | const TEST_IDS = {
+  4  |   nextButton: 'pagination-next-button',
+  5  |   pageIndicator: 'pagination-page-indicator',
+  6  |   prevButton: 'pagination-prev-button',
+  7  |   root: 'pagination',
+  8  | } as const;
+  9  | 
+  10 | const pagination = (page: Page) => page.getByTestId(TEST_IDS.root);
+  11 | 
+  12 | export async function goToNextListPage(page: Page): Promise<void> {
+> 13 |   await pagination(page).getByTestId(TEST_IDS.nextButton).click();
+     |                                                           ^ TimeoutError: locator.click: Timeout 10000ms exceeded.
+  14 | }
+  15 | 
+  16 | export async function goToPreviousListPage(page: Page): Promise<void> {
+  17 |   await pagination(page).getByTestId(TEST_IDS.prevButton).click();
+  18 | }
+  19 | 
+  20 | export async function expectPageIndicator(page: Page, currentPage: number, totalPages: number): Promise<void> {
+  21 |   await expect(pagination(page).getByTestId(TEST_IDS.pageIndicator)).toHaveText(`${currentPage} / ${totalPages}`);
+  22 | }
+  23 | 
+```

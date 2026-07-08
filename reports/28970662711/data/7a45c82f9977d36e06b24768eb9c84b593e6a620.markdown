@@ -1,0 +1,273 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: features/competitions/competitions.ui.acceptance.spec.ts >> Competitions UI acceptance >> Given the listing spans more than one page, when a visitor moves between pages, then each page shows its own competitions
+- Location: tests/features/competitions/competitions.ui.acceptance.spec.ts:70:7
+
+# Error details
+
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByTestId('competitions-list-item').filter({ has: getByTestId('competition-card-name').filter({ hasText: 'Grappling Series Cork Open Summer 2026' }) })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" with timeout 5000ms
+  - waiting for getByTestId('competitions-list-item').filter({ has: getByTestId('competition-card-name').filter({ hasText: 'Grappling Series Cork Open Summer 2026' }) })
+
+```
+
+```yaml
+- navigation:
+  - link "BJJ Éire":
+    - /url: /
+  - link "Events":
+    - /url: /events
+  - link "Gyms":
+    - /url: /gyms
+  - link "Competitions":
+    - /url: /competitions
+  - link "Stores":
+    - /url: /stores
+  - link "About":
+    - /url: /about
+  - button "Switch to light mode"
+  - button "Support"
+- main:
+  - heading "BJJ Competition Organisations" [level=2]
+  - paragraph: Found 17 organisations.
+  - search:
+    - text: Search competitions
+    - searchbox "Search competitions"
+  - paragraph
+  - list "Brazilian Jiu-Jitsu competition organisations":
+    - listitem:
+      - article "Kilkenny Juniors Grappling League VIII":
+        - heading "Kilkenny Juniors Grappling League VIII" [level=3]
+        - text: 10 October 2026
+        - paragraph: Juniors grappling league event held in Kilkenny.
+        - text: grappling-league juniors kids
+        - link "Visit Website for Kilkenny Juniors Grappling League VIII":
+          - /url: https://smoothcomp.com/en/event/28540
+          - text: Visit Website
+        - link "Register / Events for Kilkenny Juniors Grappling League VIII":
+          - /url: https://smoothcomp.com/en/event/28540
+          - text: Register / Events
+    - listitem:
+      - article "National MMA League 30":
+        - heading "National MMA League 30" [level=3]
+        - text: 24–25 October 2026
+        - paragraph: National MMA League event (submission / MMA rules).
+        - text: sub-only mma national-league
+        - link "Visit Website for National MMA League 30":
+          - /url: https://subonly.smoothcomp.com/en/event/28808
+          - text: Visit Website
+        - link "Register / Events for National MMA League 30":
+          - /url: https://subonly.smoothcomp.com/en/event/28808
+          - text: Register / Events
+    - listitem:
+      - article "Grappling Industries Dublin":
+        - heading "Grappling Industries Dublin" [level=3]
+        - text: 15 November 2026
+        - paragraph: Round-robin format Gi and No-Gi grappling tournament in Dublin.
+        - text: grappling-industries gi no-gi round-robin
+        - link "Visit Website for Grappling Industries Dublin":
+          - /url: https://grapplingindustries.smoothcomp.com/en/event/28953
+          - text: Visit Website
+        - link "Register / Events for Grappling Industries Dublin":
+          - /url: https://grapplingindustries.smoothcomp.com/en/event/28953
+          - text: Register / Events
+    - listitem:
+      - article "National MMA League Round 31":
+        - heading "National MMA League Round 31" [level=3]
+        - text: 28–29 November 2026
+        - paragraph: National MMA League event (submission / MMA rules).
+        - text: sub-only mma national-league
+        - link "Visit Website for National MMA League Round 31":
+          - /url: https://subonly.smoothcomp.com/en/event/28809
+          - text: Visit Website
+        - link "Register / Events for National MMA League Round 31":
+          - /url: https://subonly.smoothcomp.com/en/event/28809
+          - text: Register / Events
+    - listitem:
+      - article "Dublin International Open 2026":
+        - heading "Dublin International Open 2026" [level=3]
+        - text: 6 December 2026
+        - paragraph: Dublin International Open grappling event (Sub Only format).
+        - text: sub-only dublin-international-open grappling
+        - link "Visit Website for Dublin International Open 2026":
+          - /url: https://subonly.smoothcomp.com/en/event/25752
+          - text: Visit Website
+        - link "Register / Events for Dublin International Open 2026":
+          - /url: https://subonly.smoothcomp.com/en/event/25752
+          - text: Register / Events
+    - listitem:
+      - 'article "GrappleCity: Munster Winter Open 2026"':
+        - 'heading "GrappleCity: Munster Winter Open 2026" [level=3]'
+        - text: 6 December 2026
+        - paragraph: Munster Winter Open grappling event organized by GrappleCity.
+        - text: grapplecity munster-open winter
+        - 'link "Visit Website for GrappleCity: Munster Winter Open 2026"':
+          - /url: https://grapplecity.smoothcomp.com/en/event/28935
+          - text: Visit Website
+        - 'link "Register / Events for GrappleCity: Munster Winter Open 2026"':
+          - /url: https://grapplecity.smoothcomp.com/en/event/28935
+          - text: Register / Events
+    - listitem:
+      - 'article "GrappleCity: Connaught Winter Open 2026"':
+        - 'heading "GrappleCity: Connaught Winter Open 2026" [level=3]'
+        - text: 13 December 2026
+        - paragraph: Connaught Winter Open grappling event organized by GrappleCity.
+        - text: grapplecity connaught-open winter
+        - 'link "Visit Website for GrappleCity: Connaught Winter Open 2026"':
+          - /url: https://grapplecity.smoothcomp.com/en/event/30246
+          - text: Visit Website
+        - 'link "Register / Events for GrappleCity: Connaught Winter Open 2026"':
+          - /url: https://grapplecity.smoothcomp.com/en/event/30246
+          - text: Register / Events
+  - navigation "Pagination navigation":
+    - paragraph: Showing 11-17 of 17 items
+    - button "Previous page": Prev
+    - text: 2 / 2
+    - button "Next page" [disabled]: Next
+- contentinfo:
+  - heading "Quick Links" [level=3]
+  - list:
+    - listitem:
+      - link "Events":
+        - /url: /events
+    - listitem:
+      - link "Gyms":
+        - /url: /gyms
+    - listitem:
+      - link "Competitions":
+        - /url: /competitions
+    - listitem:
+      - link "Stores":
+        - /url: /stores
+    - listitem:
+      - link "About":
+        - /url: /about
+  - paragraph: © 2026 BJJ Éire. All rights reserved.
+```
+
+# Test source
+
+```ts
+  1   | import { expect, type Locator, type Page } from '@playwright/test';
+  2   | import type { TextMatcher } from '@ui/support';
+  3   | import { cardByName } from '../common/card.page';
+  4   | import { expectNoDataState } from '../common/empty.page';
+  5   | import {
+  6   |   expectNetworkError as expectNetworkErrorState,
+  7   |   expectServerError as expectServerErrorState,
+  8   | } from '../common/error.page';
+  9   | import { expectPageIndicator, goToNextListPage, goToPreviousListPage } from '../common/pagination.page';
+  10  | import { getCompetitionCardData } from './competitions.card.page';
+  11  | import { EMPTY_STATE, NO_DATA_COPY, TEST_IDS } from './competitions.constants';
+  12  | import { type CompetitionCard } from './competitions.types';
+  13  | 
+  14  | const header = (page: Page) => page.getByTestId(TEST_IDS.header);
+  15  | const headerTitle = (page: Page) => page.getByTestId(TEST_IDS.headerTitle);
+  16  | const searchContainer = (page: Page) => page.getByTestId(TEST_IDS.search);
+  17  | const searchInput = (page: Page) => searchContainer(page).getByTestId(TEST_IDS.searchInput);
+  18  | const listItems = (page: Page) => page.getByTestId(TEST_IDS.listItem);
+  19  | const emptyState = (page: Page) => page.getByTestId(TEST_IDS.emptyState);
+  20  | const emptyStateTitle = (page: Page) => page.getByTestId(TEST_IDS.emptyStateTitle);
+  21  | const emptyStateMessage1 = (page: Page) => page.getByTestId(TEST_IDS.emptyStateMessageLine1);
+  22  | const emptyStateMessage2 = (page: Page) => page.getByTestId(TEST_IDS.emptyStateMessageLine2);
+  23  | const competitionCard = (page: Page, name: string): Locator =>
+  24  |   cardByName(page, listItems(page), TEST_IDS.cardName, name);
+  25  | 
+  26  | export async function goTo(page: Page): Promise<void> {
+  27  |   await page.goto('/competitions');
+  28  | }
+  29  | 
+  30  | export async function expectTitle(page: Page, title: string): Promise<void> {
+  31  |   await expect(headerTitle(page)).toHaveText(title);
+  32  | }
+  33  | 
+  34  | export async function verifyIsLoaded(page: Page): Promise<void> {
+  35  |   await expect(header(page)).toBeVisible();
+  36  |   await expect(headerTitle(page)).toBeVisible();
+  37  |   await expect(searchContainer(page)).toBeVisible();
+  38  | }
+  39  | 
+  40  | export async function searchFor(page: Page, term: string): Promise<void> {
+  41  |   const input = searchInput(page);
+  42  |   await input.clear();
+  43  |   await input.fill(term);
+  44  | }
+  45  | 
+  46  | export async function clearSearch(page: Page): Promise<void> {
+  47  |   await searchInput(page).clear();
+  48  | }
+  49  | 
+  50  | export async function expectSearchValue(page: Page, term: TextMatcher): Promise<void> {
+  51  |   await expect(searchInput(page)).toHaveValue(term);
+  52  | }
+  53  | 
+  54  | export async function expectNoResults(page: Page): Promise<void> {
+  55  |   await expect(emptyState(page)).toBeVisible();
+  56  |   await expect(listItems(page)).toHaveCount(0);
+  57  |   await expect(emptyStateTitle(page)).toHaveText(EMPTY_STATE.title);
+  58  |   await expect(emptyStateMessage1(page)).toHaveText(EMPTY_STATE.messageLine1);
+  59  |   await expect(emptyStateMessage2(page)).toHaveText(EMPTY_STATE.messageLine2);
+  60  | }
+  61  | 
+  62  | export async function expectResultCount(page: Page, count: number): Promise<void> {
+  63  |   await expect(listItems(page)).toHaveCount(count);
+  64  | }
+  65  | 
+  66  | export async function expectEmptyStateMessage(page: Page): Promise<void> {
+  67  |   await expectNoDataState(page, NO_DATA_COPY);
+  68  | }
+  69  | 
+  70  | export async function expectNetworkErrorMessage(page: Page): Promise<void> {
+  71  |   await expectNetworkErrorState(page);
+  72  | }
+  73  | 
+  74  | export async function expectServerErrorMessage(page: Page): Promise<void> {
+  75  |   await expectServerErrorState(page);
+  76  | }
+  77  | 
+  78  | export async function readCard(page: Page, name: string): Promise<CompetitionCard> {
+  79  |   const card = competitionCard(page, name);
+> 80  |   await expect(card).toBeVisible();
+      |                      ^ Error: expect(locator).toBeVisible() failed
+  81  |   return getCompetitionCardData(card);
+  82  | }
+  83  | 
+  84  | export async function expectCardData(
+  85  |   page: Page,
+  86  |   expected: Pick<CompetitionCard, 'name'> & Partial<CompetitionCard>,
+  87  | ): Promise<void> {
+  88  |   const actual = await readCard(page, expected.name);
+  89  |   expect(actual).toMatchObject(expected);
+  90  | }
+  91  | 
+  92  | export async function expectCardAbsent(page: Page, name: string): Promise<void> {
+  93  |   await expect(competitionCard(page, name)).toHaveCount(0);
+  94  | }
+  95  | 
+  96  | export async function goToNextPage(page: Page): Promise<void> {
+  97  |   await goToNextListPage(page);
+  98  | }
+  99  | 
+  100 | export async function goToPreviousPage(page: Page): Promise<void> {
+  101 |   await goToPreviousListPage(page);
+  102 | }
+  103 | 
+  104 | export async function expectPagination(page: Page, currentPage: number, totalPages: number): Promise<void> {
+  105 |   await expectPageIndicator(page, currentPage, totalPages);
+  106 | }
+  107 | 
+```
