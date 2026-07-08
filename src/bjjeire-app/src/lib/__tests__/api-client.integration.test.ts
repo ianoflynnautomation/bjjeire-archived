@@ -199,7 +199,7 @@ describe('request interceptor — auth', () => {
     await api.get('fallback')
     expect(authHeader).toBeNull()
     expect(warnSpy).toHaveBeenCalledWith(
-      'Silent token acquisition failed — proceeding without auth:',
+      '[bjjeire] Silent token acquisition failed — proceeding without auth:',
       expect.any(Error)
     )
   })
@@ -217,7 +217,7 @@ describe('response interceptor — error logging', () => {
     await api.get('fail').catch(() => {})
 
     expect(consoleSpy).toHaveBeenCalledWith(
-      'API error:',
+      '[bjjeire] API error:',
       expect.objectContaining({ status: 404 })
     )
   })

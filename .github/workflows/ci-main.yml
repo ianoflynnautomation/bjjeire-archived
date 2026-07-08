@@ -70,7 +70,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.api == 'true' || needs.detect-changes.outputs.frontend == 'true' || startsWith(github.ref, 'refs/tags/')
     permissions:
-      contents: read
+      contents: write
       actions: read
       packages: write
       id-token: write
@@ -91,6 +91,8 @@ jobs:
       test_tags: "@acceptance"
       playwright_projects: '["api","chromium-desktop","firefox-desktop","webkit-desktop","chromium-wide","snapshots","a11y","mobile-iphone","mobile-galaxy"]'
       project_shard_overrides: '{"api":3,"firefox-desktop":4,"webkit-desktop":3,"chromium-wide":3,"snapshots":1,"a11y":1,"mobile-iphone":1,"mobile-galaxy":1}'
+      publish_report: true
+      fail_on_flaky: false
 
   publish_contracts_ghcr:
     name: Publish Contracts to GHCR

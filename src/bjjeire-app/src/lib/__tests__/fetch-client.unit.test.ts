@@ -114,7 +114,7 @@ describe('fetchJson', () => {
     mockFetchError(404)
     await fetchJson('https://example.com/api').catch(() => {})
     expect(consoleSpy).toHaveBeenCalledWith(
-      'Fetch error:',
+      '[bjjeire] Fetch error:',
       expect.objectContaining({ url: 'https://example.com/api', status: 404 })
     )
   })
@@ -130,7 +130,7 @@ describe('fetchJson', () => {
 
     expect(caught).toBe(networkError)
     expect(consoleSpy).toHaveBeenCalledWith(
-      'Network error — request could not be sent:',
+      '[bjjeire] Network error — request could not be sent:',
       expect.objectContaining({
         url: 'https://example.com/api',
         cause: networkError,

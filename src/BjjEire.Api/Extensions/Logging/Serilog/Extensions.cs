@@ -68,7 +68,9 @@ public static class Extensions
                 diagnosticContext.Set("UserAgent", httpContext.Request.Headers.UserAgent.ToString() ?? "Unknown");
                 diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value!);
                 diagnosticContext.Set("RequestScheme", httpContext.Request.Scheme);
-                diagnosticContext.Set("TraceId", httpContext.TraceIdentifier);
+
+                string? w3cTraceId = System.Diagnostics.Activity.Current?.TraceId.ToString();
+                diagnosticContext.Set("TraceId", w3cTraceId ?? httpContext.TraceIdentifier);
 
                 string? userId = httpContext.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (!string.IsNullOrEmpty(userId))
