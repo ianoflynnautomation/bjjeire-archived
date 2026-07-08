@@ -46,15 +46,10 @@ public class GymService(
         ArgumentNullException.ThrowIfNull(gym);
         _ = await gymRepository.DeleteAsync(gym);
         GymLog.Deleted(logger, gym.Id);
-        // Hard invalidate only — no write-through after delete.
         await hybridCache.RemoveAsync(GymCacheKeys.ById(gym.Id));
         await hybridCache.RemoveByTagAsync(GymCacheKeys.Tag);
     }
-
-    // Write-through: evict tag-scoped entries (list pages + by-id) so any stale
-    // value is gone, then immediately prime the by-id key with the fresh entity.
-    // Order matters — Set must come after RemoveByTag, otherwise the tag-remove
-    // would clobber the freshly-set value.
+    
     private async Task InvalidateAndPrimeAsync(Gym fresh)
     {
         await hybridCache.RemoveByTagAsync(GymCacheKeys.Tag);

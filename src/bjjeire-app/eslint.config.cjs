@@ -99,5 +99,11 @@ module.exports = tseslint.config(
     rules: {
       'react-refresh/only-export-components': 'off',
     },
+  },
+  {
+    files: ['src/lib/logger.ts'],
+    rules: {
+      'no-console': ['error', { allow: ['debug', 'info', 'warn', 'error'] }],
+    },
   }
 )
