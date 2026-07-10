@@ -1,0 +1,136 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: layout/mobile-nav.ui.acceptance.spec.ts >> Mobile navigation UI acceptance >> Given the mobile menu is open, when the visitor selects "Gyms", then /gyms is opened and the menu closes
+- Location: tests/layout/mobile-nav.ui.acceptance.spec.ts:26:9
+
+# Error details
+
+```
+TimeoutError: locator.click: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('navigation-mobile-toggle')
+    - locator resolved to <button aria-expanded="false" aria-controls="mobile-menu-panel" data-testid="navigation-mobile-toggle" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-slate-500 transition-colors hover:bg-black/6 hover:text-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 dark:text-slate-400 dark:hover:bg-white/6 dark:hover:text-emerald-400">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e6]:
+      - link "BJJ Éire" [ref=e9]:
+        - /url: /
+      - generic [ref=e10]:
+        - button "Switch to light mode" [ref=e11]:
+          - img [ref=e12]
+        - button "Support" [ref=e14]:
+          - img [ref=e16]
+          - text: Support
+        - button "Open main menu" [ref=e19]:
+          - generic [ref=e20]: Open main menu
+          - img [ref=e21]
+  - main [ref=e23]:
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - heading "About BJJ Éire" [level=1] [ref=e28]
+        - paragraph [ref=e29]: A community-built, open source directory for Brazilian Jiu-Jitsu gyms and events across Ireland.
+      - generic [ref=e30]:
+        - region "Our Mission" [ref=e31]:
+          - heading "Our Mission" [level=2] [ref=e32]
+          - generic [ref=e33]:
+            - paragraph [ref=e34]: BJJ Éire exists to make Irish Jiu-Jitsu more accessible. Whether you are looking for a gym to train at, a tournament to compete in, or an open mat to visit, this is the place to find it — accurate, up to date, and free.
+            - paragraph [ref=e35]: "The goal is simple: help the Irish BJJ community train more, compete more, and connect more. Every listing, filter, and fix moves that mission forward."
+        - region "Open Source Philosophy" [ref=e36]:
+          - heading "Open Source Philosophy" [level=2] [ref=e37]
+          - list [ref=e38]:
+            - listitem [ref=e39]: BJJ Éire is fully open source — the code, the data model, and the roadmap are all public.
+            - listitem [ref=e40]: "Anyone can contribute: add a gym, report a correction, suggest a feature, or submit a pull request."
+            - listitem [ref=e41]: No ads, no paywalls, no trackers — built by the community, for the community.
+            - listitem [ref=e42]: The project grows through participation. If you train BJJ in Ireland, this is your directory too.
+        - region "Get Involved" [ref=e43]:
+          - heading "Get Involved" [level=2] [ref=e44]
+          - paragraph [ref=e45]:
+            - text: Have a gym to add, a correction to report, or want to contribute? Email
+            - link "Send an email to info@bjj-eire.com" [ref=e46]:
+              - /url: mailto:info@bjj-eire.com
+              - text: info@bjj-eire.com
+            - text: .
+  - contentinfo [ref=e47]:
+    - generic [ref=e48]:
+      - generic [ref=e50]:
+        - heading "Quick Links" [level=3] [ref=e51]
+        - list [ref=e52]:
+          - listitem [ref=e53]:
+            - link "Events" [ref=e54]:
+              - /url: /events
+          - listitem [ref=e55]:
+            - link "Gyms" [ref=e56]:
+              - /url: /gyms
+          - listitem [ref=e57]:
+            - link "Competitions" [ref=e58]:
+              - /url: /competitions
+          - listitem [ref=e59]:
+            - link "Stores" [ref=e60]:
+              - /url: /stores
+          - listitem [ref=e61]:
+            - link "About" [ref=e62]:
+              - /url: /about
+      - paragraph [ref=e64]: © 2026 BJJ Éire. All rights reserved.
+```
+
+# Test source
+
+```ts
+  1  | import { expect } from '@playwright/test';
+  2  | import { test } from '@ui/fixtures';
+  3  | import { HEADER_NAV_LINKS } from '@ui/sections/header.constants';
+  4  | 
+  5  | const mobileToggle = 'navigation-mobile-toggle';
+  6  | const mobilePanel = 'navigation-mobile-panel';
+  7  | 
+  8  | test.describe('Mobile navigation UI acceptance', { tag: ['@layout', '@navigation', '@ui', '@mobile'] }, () => {
+  9  |   test(
+  10 |     'Given the mobile header, when the visitor opens the menu, then every section link is listed',
+  11 |     { tag: '@acceptance' },
+  12 |     async ({ page }) => {
+  13 |       await page.goto('/about');
+  14 | 
+  15 |       await page.getByTestId(mobileToggle).click();
+  16 | 
+  17 |       const panel = page.getByTestId(mobilePanel);
+  18 |       await expect(panel).toBeVisible();
+  19 |       for (const { name, path } of HEADER_NAV_LINKS) {
+  20 |         await expect(panel.getByRole('link', { name, exact: true })).toHaveAttribute('href', path);
+  21 |       }
+  22 |     },
+  23 |   );
+  24 | 
+  25 |   for (const { name, path } of HEADER_NAV_LINKS) {
+  26 |     test(
+  27 |       `Given the mobile menu is open, when the visitor selects "${name}", then ${path} is opened and the menu closes`,
+  28 |       { tag: '@acceptance' },
+  29 |       async ({ page }) => {
+  30 |         await page.goto('/about');
+> 31 |         await page.getByTestId(mobileToggle).click();
+     |                                              ^ TimeoutError: locator.click: Timeout 10000ms exceeded.
+  32 | 
+  33 |         const panel = page.getByTestId(mobilePanel);
+  34 |         await panel.getByRole('link', { name, exact: true }).click();
+  35 | 
+  36 |         await expect(page).toHaveURL(new RegExp(`${path}(?:[/?#]|$)`));
+  37 |         await expect(panel).toBeHidden();
+  38 |       },
+  39 |     );
+  40 |   }
+  41 | });
+  42 | 
+```

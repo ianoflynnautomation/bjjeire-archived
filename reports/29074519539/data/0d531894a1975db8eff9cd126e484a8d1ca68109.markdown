@@ -1,0 +1,162 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: features/gyms/gyms.ui.acceptance.spec.ts >> Gyms UI acceptance >> Given the API failed once, when the visitor retries, then the gym list is displayed
+- Location: tests/features/gyms/gyms.ui.acceptance.spec.ts:130:7
+
+# Error details
+
+```
+TimeoutError: locator.click: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('error-state-button')
+    - locator resolved to <button data-testid="error-state-button" class="inline-flex items-center justify-center rounded-xl font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 border border-emerald-500/50 bg-linear-to-r from-emerald-600 via-emerald-500 to-green-500 text-white shadow-sm hover:-translate-y-0.5 hover:from-emerald-700 hover:to-green-600 hover:shadow-md px-4 py-2…>Retry</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - link "BJJ Éire" [ref=e9]:
+          - /url: /
+        - generic [ref=e10]:
+          - link "Events" [ref=e11]:
+            - /url: /events
+          - link "Gyms" [ref=e12]:
+            - /url: /gyms
+          - link "Competitions" [ref=e13]:
+            - /url: /competitions
+          - link "Stores" [ref=e14]:
+            - /url: /stores
+          - link "About" [ref=e15]:
+            - /url: /about
+      - generic [ref=e16]:
+        - button "Switch to light mode" [ref=e17]:
+          - img [ref=e18]
+        - button "Support" [ref=e20]:
+          - img [ref=e22]
+          - text: Support
+  - main [ref=e24]:
+    - generic [ref=e26]:
+      - region "BJJ Éire — Find gyms across Ireland":
+        - generic [ref=e27]:
+          - heading "Find BJJ Gyms Across Ireland" [level=1] [ref=e28]
+          - paragraph [ref=e29]: Browse clubs, academies, and training centres near you.
+      - heading "All BJJ Gyms" [level=2] [ref=e34]
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - generic [ref=e38]: Select County
+          - generic [ref=e39]:
+            - img
+            - combobox "Select County" [ref=e40]:
+              - option "All Counties" [selected]
+              - option "Dublin"
+              - option "Cork"
+              - option "Galway"
+              - option "Limerick"
+              - option "Waterford"
+              - option "Kilkenny"
+              - option "Wexford"
+              - option "Kerry"
+              - option "Tipperary"
+              - option "Clare"
+              - option "Mayo"
+              - option "Donegal"
+              - option "Sligo"
+              - option "Louth"
+              - option "Meath"
+              - option "Kildare"
+              - option "Wicklow"
+              - option "Laois"
+              - option "Offaly"
+              - option "Westmeath"
+              - option "Carlow"
+              - option "Leitrim"
+              - option "Roscommon"
+              - option "Longford"
+              - option "Cavan"
+              - option "Monaghan"
+        - search [ref=e42]:
+          - generic [ref=e43]: Search gyms
+          - generic [ref=e44]:
+            - generic:
+              - img
+            - searchbox "Search gyms" [ref=e45]
+      - paragraph [ref=e46]
+      - alert [ref=e48]:
+        - img [ref=e49]
+        - heading "Error Loading Data" [level=3] [ref=e51]
+        - paragraph [ref=e52]: Request failed with status code 500
+        - button "Retry" [ref=e53]
+  - contentinfo [ref=e54]:
+    - generic [ref=e55]:
+      - generic [ref=e57]:
+        - heading "Quick Links" [level=3] [ref=e58]
+        - list [ref=e59]:
+          - listitem [ref=e60]:
+            - link "Events" [ref=e61]:
+              - /url: /events
+          - listitem [ref=e62]:
+            - link "Gyms" [ref=e63]:
+              - /url: /gyms
+          - listitem [ref=e64]:
+            - link "Competitions" [ref=e65]:
+              - /url: /competitions
+          - listitem [ref=e66]:
+            - link "Stores" [ref=e67]:
+              - /url: /stores
+          - listitem [ref=e68]:
+            - link "About" [ref=e69]:
+              - /url: /about
+      - paragraph [ref=e71]: © 2026 BJJ Éire. All rights reserved.
+```
+
+# Test source
+
+```ts
+  1  | import { expect, type Page } from '@playwright/test';
+  2  | 
+  3  | export const ERROR = {
+  4  |   title: 'error-state-title',
+  5  |   messageLine1: 'error-state-message-line1',
+  6  |   button: 'error-state-button',
+  7  | } as const;
+  8  | 
+  9  | export const ERROR_TITLE = 'Error Loading Data';
+  10 | 
+  11 | export const NETWORK_ERROR_MESSAGE =
+  12 |   'Could not connect to the server. Please check your internet connection and try again.';
+  13 | 
+  14 | export const SERVER_ERROR_MESSAGE = 'Request failed with status code 500';
+  15 | 
+  16 | export async function expectNetworkError(page: Page): Promise<void> {
+  17 |   await expect(page.getByTestId(ERROR.title)).toHaveText(ERROR_TITLE);
+  18 |   await expect(page.getByTestId(ERROR.messageLine1)).toHaveText(NETWORK_ERROR_MESSAGE);
+  19 | }
+  20 | 
+  21 | export async function expectServerError(page: Page): Promise<void> {
+  22 |   await expect(page.getByTestId(ERROR.title)).toHaveText(ERROR_TITLE);
+  23 |   await expect(page.getByTestId(ERROR.messageLine1)).toHaveText(SERVER_ERROR_MESSAGE);
+  24 | }
+  25 | 
+  26 | export async function retryAfterError(page: Page): Promise<void> {
+> 27 |   await page.getByTestId(ERROR.button).click();
+     |                                        ^ TimeoutError: locator.click: Timeout 10000ms exceeded.
+  28 | }
+  29 | 
+  30 | export async function expectNoError(page: Page): Promise<void> {
+  31 |   await expect(page.getByTestId(ERROR.title)).toBeHidden();
+  32 | }
+  33 | 
+```

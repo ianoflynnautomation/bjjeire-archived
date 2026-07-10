@@ -1,0 +1,236 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: features/gyms/gyms.ui.acceptance.spec.ts >> Gyms UI acceptance >> Given part of a gym name, when a visitor searches, then the matching gym is displayed
+- Location: tests/features/gyms/gyms.ui.acceptance.spec.ts:54:7
+
+# Error details
+
+```
+TimeoutError: locator.clear: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('gyms-page-search').getByTestId('search-input')
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - link "BJJ Éire" [ref=e9]:
+          - /url: /
+        - generic [ref=e10]:
+          - link "Events" [ref=e11]:
+            - /url: /events
+          - link "Gyms" [ref=e12]:
+            - /url: /gyms
+          - link "Competitions" [ref=e13]:
+            - /url: /competitions
+          - link "Stores" [ref=e14]:
+            - /url: /stores
+          - link "About" [ref=e15]:
+            - /url: /about
+      - generic [ref=e16]:
+        - button "Switch to light mode" [ref=e17]:
+          - img [ref=e18]
+        - button "Support" [ref=e20]:
+          - img [ref=e22]
+          - text: Support
+  - main [ref=e24]:
+    - generic [ref=e26]:
+      - region "BJJ Éire — Find gyms across Ireland":
+        - generic [ref=e27]:
+          - heading "Find BJJ Gyms Across Ireland" [level=1] [ref=e28]
+          - paragraph [ref=e29]: Browse clubs, academies, and training centres near you.
+      - heading "All BJJ Gyms" [level=2] [ref=e34]
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - generic [ref=e38]: Select County
+          - generic [ref=e39]:
+            - img
+            - combobox "Select County" [disabled] [ref=e40]:
+              - option "All Counties" [selected]
+              - option "Dublin"
+              - option "Cork"
+              - option "Galway"
+              - option "Limerick"
+              - option "Waterford"
+              - option "Kilkenny"
+              - option "Wexford"
+              - option "Kerry"
+              - option "Tipperary"
+              - option "Clare"
+              - option "Mayo"
+              - option "Donegal"
+              - option "Sligo"
+              - option "Louth"
+              - option "Meath"
+              - option "Kildare"
+              - option "Wicklow"
+              - option "Laois"
+              - option "Offaly"
+              - option "Westmeath"
+              - option "Carlow"
+              - option "Leitrim"
+              - option "Roscommon"
+              - option "Longford"
+              - option "Cavan"
+              - option "Monaghan"
+        - search [ref=e42]:
+          - generic [ref=e43]: Search gyms
+          - generic [ref=e44]:
+            - generic:
+              - img
+            - searchbox "Search gyms" [disabled] [ref=e45]
+      - paragraph [ref=e46]
+      - status [ref=e49]:
+        - paragraph [ref=e51]: Loading data...
+        - generic [ref=e52]: Loading data...
+  - contentinfo [ref=e53]:
+    - generic [ref=e54]:
+      - generic [ref=e56]:
+        - heading "Quick Links" [level=3] [ref=e57]
+        - list [ref=e58]:
+          - listitem [ref=e59]:
+            - link "Events" [ref=e60]:
+              - /url: /events
+          - listitem [ref=e61]:
+            - link "Gyms" [ref=e62]:
+              - /url: /gyms
+          - listitem [ref=e63]:
+            - link "Competitions" [ref=e64]:
+              - /url: /competitions
+          - listitem [ref=e65]:
+            - link "Stores" [ref=e66]:
+              - /url: /stores
+          - listitem [ref=e67]:
+            - link "About" [ref=e68]:
+              - /url: /about
+      - paragraph [ref=e70]: © 2026 BJJ Éire. All rights reserved.
+```
+
+# Test source
+
+```ts
+  1   | import { expect, type Locator, type Page } from '@playwright/test';
+  2   | import type { TextMatcher } from '@ui/support';
+  3   | import { cardByName } from '../common/card.page';
+  4   | import { expectNoDataState } from '../common/empty.page';
+  5   | import {
+  6   |   expectNetworkError as expectNetworkErrorState,
+  7   |   expectNoError as expectNoErrorState,
+  8   |   expectServerError as expectServerErrorState,
+  9   |   retryAfterError as retryAfterErrorState,
+  10  | } from '../common/error.page';
+  11  | import { getGymCardData } from './gyms.card.page';
+  12  | import { NO_DATA_COPY, TEST_IDS } from './gyms.constants';
+  13  | import type { GymCard } from './gyms.types';
+  14  | 
+  15  | const ALL_COUNTIES_OPTION = 'all';
+  16  | 
+  17  | const header = (page: Page) => page.getByTestId(TEST_IDS.header);
+  18  | const headerTitle = (page: Page) => page.getByTestId(TEST_IDS.headerTitle);
+  19  | const searchContainer = (page: Page) => page.getByTestId(TEST_IDS.search);
+  20  | const searchInput = (page: Page) => searchContainer(page).getByTestId(TEST_IDS.searchInput);
+  21  | const countySelect = (page: Page) => page.getByTestId(TEST_IDS.countySelect);
+  22  | const listItems = (page: Page) => page.getByTestId(TEST_IDS.listItem);
+  23  | const emptyState = (page: Page) => page.getByTestId(TEST_IDS.emptyState);
+  24  | const gymCard = (page: Page, name: string): Locator => cardByName(page, listItems(page), TEST_IDS.cardName, name);
+  25  | 
+  26  | export async function goTo(page: Page): Promise<void> {
+  27  |   await page.goto('/gyms');
+  28  | }
+  29  | 
+  30  | export async function verifyIsLoaded(page: Page): Promise<void> {
+  31  |   await expect(header(page)).toBeVisible();
+  32  |   await expect(headerTitle(page)).toBeVisible();
+  33  |   await expect(searchContainer(page)).toBeVisible();
+  34  | }
+  35  | 
+  36  | export async function searchFor(page: Page, term: string): Promise<void> {
+  37  |   const input = searchInput(page);
+> 38  |   await input.clear();
+      |               ^ TimeoutError: locator.clear: Timeout 10000ms exceeded.
+  39  |   await input.fill(term);
+  40  | }
+  41  | 
+  42  | export async function clearSearch(page: Page): Promise<void> {
+  43  |   await searchInput(page).clear();
+  44  | }
+  45  | 
+  46  | export async function expectSearchValue(page: Page, term: TextMatcher): Promise<void> {
+  47  |   await expect(searchInput(page)).toHaveValue(term);
+  48  | }
+  49  | 
+  50  | export async function filterByCounty(page: Page, county: string): Promise<void> {
+  51  |   await countySelect(page).selectOption(county);
+  52  | }
+  53  | 
+  54  | export async function resetCountyFilter(page: Page): Promise<void> {
+  55  |   await countySelect(page).selectOption(ALL_COUNTIES_OPTION);
+  56  | }
+  57  | 
+  58  | export async function expectTitle(page: Page, title: string): Promise<void> {
+  59  |   await expect(headerTitle(page)).toHaveText(title);
+  60  | }
+  61  | 
+  62  | export async function expectNoResults(page: Page): Promise<void> {
+  63  |   await expect(emptyState(page)).toBeVisible();
+  64  |   await expect(listItems(page)).toHaveCount(0);
+  65  | }
+  66  | 
+  67  | export async function expectEmptyStateMessage(page: Page): Promise<void> {
+  68  |   await expectNoDataState(page, NO_DATA_COPY);
+  69  | }
+  70  | 
+  71  | export async function expectNetworkErrorMessage(page: Page): Promise<void> {
+  72  |   await expectNetworkErrorState(page);
+  73  | }
+  74  | 
+  75  | export async function expectServerErrorMessage(page: Page): Promise<void> {
+  76  |   await expectServerErrorState(page);
+  77  | }
+  78  | 
+  79  | export async function retryAfterError(page: Page): Promise<void> {
+  80  |   await retryAfterErrorState(page);
+  81  | }
+  82  | 
+  83  | export async function expectListNotEmpty(page: Page): Promise<void> {
+  84  |   await expectNoErrorState(page);
+  85  |   await expect(listItems(page)).not.toHaveCount(0);
+  86  | }
+  87  | 
+  88  | export async function readCard(page: Page, name: string): Promise<GymCard> {
+  89  |   const card = gymCard(page, name);
+  90  |   await expect(card).toBeVisible();
+  91  |   return getGymCardData(card);
+  92  | }
+  93  | 
+  94  | export async function expectCardData(page: Page, expected: Pick<GymCard, 'name'> & Partial<GymCard>): Promise<void> {
+  95  |   const actual = await readCard(page, expected.name);
+  96  |   expect(actual).toMatchObject(expected);
+  97  | }
+  98  | 
+  99  | export async function expectCardAbsent(page: Page, name: string): Promise<void> {
+  100 |   await expect(gymCard(page, name)).toHaveCount(0);
+  101 | }
+  102 | 
+  103 | export async function expectCardLinks(
+  104 |   page: Page,
+  105 |   name: string,
+  106 |   links: { website: string; googleMaps: string },
+  107 | ): Promise<void> {
+  108 |   const card = gymCard(page, name);
+  109 |   await expect(card.getByTestId(TEST_IDS.cardWebsiteLink)).toHaveAttribute('href', links.website);
+  110 |   await expect(card.getByTestId(TEST_IDS.cardAddressLink)).toHaveAttribute('href', links.googleMaps);
+  111 | }
+  112 | 
+```
