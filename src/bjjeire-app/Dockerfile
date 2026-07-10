@@ -36,6 +36,8 @@ FROM caddy:2.11.4-alpine
 ARG APP_VERSION=dev
 LABEL org.opencontainers.image.version="${APP_VERSION}"
 
+RUN setcap -r /usr/bin/caddy || true
+
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv
 
