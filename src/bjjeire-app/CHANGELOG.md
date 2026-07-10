@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.26](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.25...frontend-v0.1.26) (2026-07-10)
+
+
+### ### Bug Fixes
+
+* trigger frontend build ([#266](https://github.com/ianoflynnautomation/bjjeire/issues/266)) ([61ad9cb](https://github.com/ianoflynnautomation/bjjeire/commit/61ad9cba7bec8c01786ae25d1036b012bbf8c95a))
+
 ## [0.1.25](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.24...frontend-v0.1.25) (2026-07-08)
 
 
