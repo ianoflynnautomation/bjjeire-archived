@@ -52,8 +52,6 @@ class ApiService {
     this.instance.interceptors.response.use(
       undefined,
       (error: AxiosError<unknown>) => {
-        // Log status/url/message only — response bodies and headers can
-        // carry sensitive data and must not reach the console
         if (error.response !== undefined) {
           logger.error('API error:', {
             status: error.response.status,
