@@ -74,6 +74,7 @@ jobs:
       actions: read
       packages: write
       id-token: write
+      pages: write
       checks: write
       pull-requests: write
     uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@main # main
