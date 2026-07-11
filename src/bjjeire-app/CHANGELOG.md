@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.27](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.26...frontend-v0.1.27) (2026-07-11)
+
+
+### ### Features
+
+* update bjj event schedule and pricing model ([#268](https://github.com/ianoflynnautomation/bjjeire/issues/268)) ([f6b331d](https://github.com/ianoflynnautomation/bjjeire/commit/f6b331d2d64541ea0ef0b1a2c4b91bdad7bc760e))
+
 ## [0.1.26](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.25...frontend-v0.1.26) (2026-07-10)
 
 
