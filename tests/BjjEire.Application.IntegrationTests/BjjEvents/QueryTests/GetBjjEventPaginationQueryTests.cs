@@ -36,14 +36,14 @@ public class GetBjjEventPaginationQueryTests(CustomApiFactory apiFactory)
     public async Task GetBjjEvents_FilterByType_ReturnsOnlyMatchingEvents()
     {
         await Database.SeedEntitiesAsync(
-            BjjEventTestDataFactory.CreateBjjEvent(e => e.Type = BjjEventType.Seminar),
-            BjjEventTestDataFactory.CreateBjjEvent(e => e.Type = BjjEventType.Seminar),
-            BjjEventTestDataFactory.CreateBjjEvent(e => e.Type = BjjEventType.Camp));
+            BjjEventTestDataFactory.CreateBjjEvent(e => e.Types = [BjjEventType.Seminar]),
+            BjjEventTestDataFactory.CreateBjjEvent(e => e.Types = [BjjEventType.Seminar, BjjEventType.OpenMat]),
+            BjjEventTestDataFactory.CreateBjjEvent(e => e.Types = [BjjEventType.Camp]));
 
-        PagedResponse<BjjEventDto> response = await SendAsync(new GetBjjEventPaginationQuery { Page = 1, PageSize = 20, Type = BjjEventType.Seminar });
+        PagedResponse<BjjEventDto> response = await SendAsync(new GetBjjEventPaginationQuery { Page = 1, PageSize = 20, Types = [BjjEventType.Seminar] });
 
         response.Data.Count.ShouldBe(2);
-        response.Data.ShouldAllBe(e => e.Type == BjjEventType.Seminar);
+        response.Data.ShouldAllBe(e => e.Types.Contains(BjjEventType.Seminar));
     }
 
     [Fact]

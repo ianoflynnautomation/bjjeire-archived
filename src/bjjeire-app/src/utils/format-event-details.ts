@@ -1,23 +1,16 @@
-import { PricingType } from '@/types/event'
 import type { OrganizerDto } from '@/types/event'
 import type { CalculatedPrice } from '@/utils/price-calculator'
 import { uiContent } from '@/config/ui-content'
 
 const { card: eventCard } = uiContent.events
 
-function getUnitText(
-  unit: CalculatedPrice['unit'],
-  originalPricingType?: PricingType
-): string {
-  // A weekly total (recurring schedule with no fixed dates) overrides the
-  // per-day/per-session wording — the amount shown is the cost of one week
-  if (unit === 'weekly') {
-    return eventCard.pricingPerWeek
-  }
-  switch (originalPricingType) {
-    case PricingType.PerDay:
+function getUnitText(unit: CalculatedPrice['unit']): string {
+  switch (unit) {
+    case 'weekly':
+      return eventCard.pricingPerWeek
+    case 'perDay':
       return eventCard.pricingPerDay
-    case PricingType.PerSession:
+    case 'perSession':
       return eventCard.pricingPerSession
     default:
       return ''
@@ -25,19 +18,19 @@ function getUnitText(
 }
 
 export function formatPricingDisplay(
-  calculatedPrice: CalculatedPrice,
-  originalPricingType?: PricingType
+  calculatedPrice: CalculatedPrice | undefined
 ): string {
-  if (originalPricingType === PricingType.Free) {
-    return eventCard.pricingFree
-  }
-  if (calculatedPrice.total === 0 && originalPricingType === undefined) {
+  if (!calculatedPrice) {
     return eventCard.pricingUnavailable
+  }
+  const labelPrefix = calculatedPrice.label ? `${calculatedPrice.label}: ` : ''
+  if (calculatedPrice.unit === 'free') {
+    return `${labelPrefix}${eventCard.pricingFree}`
   }
   const formattedTotal = calculatedPrice.total.toFixed(2)
   const currencyDisplay = calculatedPrice.currency ?? ''
-  const unitText = getUnitText(calculatedPrice.unit, originalPricingType)
-  return `${currencyDisplay ? currencyDisplay + ' ' : ''}${formattedTotal}${unitText ? ' ' + unitText : ''}`.trim()
+  const unitText = getUnitText(calculatedPrice.unit)
+  return `${labelPrefix}${currencyDisplay ? currencyDisplay + ' ' : ''}${formattedTotal}${unitText ? ' ' + unitText : ''}`.trim()
 }
 
 function parseWebsiteHostname(website: string): string | undefined {

@@ -26,7 +26,7 @@ public sealed class GetBjjEventByPaginationQueryHandler(
         bjjEventRepository, mapper, hybridCache, uriService, logger)
 {
     protected override string BuildCacheKey(GetBjjEventPaginationQuery request)
-        => BjjEventCacheKeys.All(request.Page, request.PageSize, request.County, request.Type, request.IncludeInactive);
+        => BjjEventCacheKeys.All(request.Page, request.PageSize, request.County, request.Types, request.IncludeInactive);
 
     protected override string CacheTag => BjjEventCacheKeys.Tag;
 
@@ -49,9 +49,9 @@ public sealed class GetBjjEventByPaginationQueryHandler(
             query = query.Where(x => x.County == request.County.Value);
         }
 
-        if (request.Type.HasValue)
+        if (request.Types is { Count: > 0 } types)
         {
-            query = query.Where(x => x.Type == request.Type.Value);
+            query = query.Where(x => x.Types.Any(t => types.Contains(t)));
         }
 
         return query;

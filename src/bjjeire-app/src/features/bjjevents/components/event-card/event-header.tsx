@@ -15,7 +15,7 @@ const { shared } = uiContent
 
 interface EventHeaderProps {
   name: string
-  type: BjjEventType
+  types: BjjEventType[]
   county: string
   imageUrl?: string
   headingId?: string
@@ -23,12 +23,13 @@ interface EventHeaderProps {
 
 export const EventHeader = memo(function EventHeader({
   name,
-  type,
+  types,
   county,
   imageUrl,
   headingId,
 }: EventHeaderProps): JSX.Element {
-  const eventTypeLabel = getEventTypeLabel(type)
+  // The first type drives the fallback banner gradient
+  const primaryType = types[0] ?? ''
   const displayName = name || eventCard.fallbackName
 
   return (
@@ -44,7 +45,7 @@ export const EventHeader = memo(function EventHeader({
           />
         ) : (
           <div
-            className={`h-full w-full bg-linear-to-br ${getEventTypeBannerGradient(type)}`}
+            className={`h-full w-full bg-linear-to-br ${getEventTypeBannerGradient(primaryType)}`}
             aria-hidden="true"
           />
         )}
@@ -63,13 +64,18 @@ export const EventHeader = memo(function EventHeader({
           >
             {displayName}
           </h3>
-          {eventTypeLabel && (
-            <span
-              data-testid={EventCardTestIds.TYPE}
-              className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-sm ${getEventTypeColorClasses(type)}`}
-            >
-              {eventTypeLabel}
-            </span>
+          {types.length > 0 && (
+            <div className="flex flex-wrap justify-end gap-1">
+              {types.map(type => (
+                <span
+                  key={String(type)}
+                  data-testid={EventCardTestIds.TYPE}
+                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-sm ${getEventTypeColorClasses(type)}`}
+                >
+                  {getEventTypeLabel(type)}
+                </span>
+              ))}
+            </div>
           )}
         </div>
         <div className="flex items-center text-slate-500 dark:text-slate-400">

@@ -14,7 +14,7 @@ public class BjjEventDto : BaseApiEntityModel
 
     public string? Description { get; set; } = string.Empty;
 
-    public BjjEventType Type { get; init; }
+    public List<BjjEventType> Types { get; set; } = [];
 
     public OrganizerDto Organiser { get; set; } = new();
 
@@ -30,7 +30,7 @@ public class BjjEventDto : BaseApiEntityModel
 
     public BjjEventScheduleDto Schedule { get; set; } = null!;
 
-    public PricingModelDto Pricing { get; set; } = new();
+    public List<PricingModelDto> PricingOptions { get; set; } = [];
 
     public string EventUrl { get; set; } = string.Empty;
 

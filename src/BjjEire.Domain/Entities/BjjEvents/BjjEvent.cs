@@ -26,8 +26,9 @@ public class BjjEvent : BaseEntity, IExpiringEntity
     [BsonElement("description")]
     public string? Description { get; set; } = string.Empty;
 
-    [BsonElement("type")]
-    public BjjEventType Type { get; set; }
+    [BsonElement("types")]
+    [BsonRepresentation(BsonType.String)]
+    public List<BjjEventType> Types { get; set; } = [];
 
     [BsonElement("organiser")]
     public Organizer Organiser { get; set; } = new();
@@ -50,8 +51,8 @@ public class BjjEvent : BaseEntity, IExpiringEntity
     [BsonElement("schedule")]
     public BjjEventSchedule Schedule { get; set; } = null!;
 
-    [BsonElement("pricing")]
-    public PricingModel? Pricing { get; set; }
+    [BsonElement("pricingOptions")]
+    public List<PricingModel> PricingOptions { get; set; } = [];
 
     [BsonElement("eventUrl")]
     public string EventUrl { get; set; } = string.Empty;

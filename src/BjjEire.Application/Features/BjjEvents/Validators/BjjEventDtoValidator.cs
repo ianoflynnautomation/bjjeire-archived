@@ -29,8 +29,23 @@ public class BjjEventDtoValidator : AbstractValidator<BjjEventDto>
         _ = RuleFor(x => x.Description!)
             .ApplyMaxLengthValidator("Description", 200);
 
-        _ = RuleFor(x => x.Type)
-            .ApplyEnumValidator("Event Type");
+        _ = RuleFor(x => x.Types)
+            .NotEmpty()
+            .WithName("Event Types")
+            .WithMessage("At least one Event Type is required.")
+            .WithErrorCode("EVENT_TYPES_REQUIRED");
+
+        _ = RuleFor(x => x.Types)
+            .Must(types => types is null || types.Distinct().Count() == types.Count)
+            .WithName("Event Types")
+            .WithMessage("Event Types must not contain duplicates.")
+            .WithErrorCode("EVENT_TYPES_DUPLICATED");
+
+        _ = RuleForEach(x => x.Types)
+            .IsInEnum()
+            .WithName("Event Type")
+            .WithMessage(ValidationMessages.Invalid.Message)
+            .WithErrorCode(ValidationMessages.Invalid.ErrorCode);
 
         _ = RuleFor(x => x.Organiser)
             .ApplyNotNullValidator("Organiser")
@@ -57,9 +72,33 @@ public class BjjEventDtoValidator : AbstractValidator<BjjEventDto>
             .ApplyNotNullValidator("Schedule")
             .SetValidator(bjjEventScheduleDtoValidator);
 
-        _ = RuleFor(x => x.Pricing)
-            .ApplyNotNullValidator("Pricing")
+        _ = RuleFor(x => x.PricingOptions)
+            .NotEmpty()
+            .WithName("Pricing Options")
+            .WithMessage("At least one Pricing Option is required.")
+            .WithErrorCode("PRICING_OPTIONS_REQUIRED");
+
+        _ = RuleFor(x => x.PricingOptions)
+            .ApplyNoNullEntriesValidator<BjjEventDto, List<PricingModelDto>, PricingModelDto>("Pricing Options");
+
+        _ = RuleForEach(x => x.PricingOptions)
             .SetValidator(pricingModelDtoValidator);
+
+        _ = RuleFor(x => x)
+            .Must(dto => dto.PricingOptions?.All(p =>
+                p?.AppliesToTypes is null
+                || p.AppliesToTypes.All(t => dto.Types?.Contains(t) ?? false)) ?? true)
+            .WithName("Pricing Options")
+            .WithMessage("Pricing Options may only reference the event's own types.")
+            .WithErrorCode("PRICING_SCOPE_UNKNOWN_TYPE");
+
+        _ = RuleFor(x => x)
+            .Must(dto => dto.Schedule?.Sessions?.All(s =>
+                s?.Types is null
+                || s.Types.All(t => dto.Types?.Contains(t) ?? false)) ?? true)
+            .WithName("Schedule Sessions")
+            .WithMessage("Schedule sessions may only reference the event's own types.")
+            .WithErrorCode("SESSION_SCOPE_UNKNOWN_TYPE");
 
         _ = RuleFor(x => x.EventUrl)
             .ApplyUrlValidator("Event URL");

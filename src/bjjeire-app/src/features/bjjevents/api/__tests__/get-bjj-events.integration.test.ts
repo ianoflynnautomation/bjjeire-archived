@@ -37,7 +37,7 @@ describe('getBjjEvents', () => {
     expect(params.get('page')).toBe('1')
     expect(params.get('pageSize')).toBe('20')
     expect(params.has('county')).toBe(false)
-    expect(params.has('type')).toBe(false)
+    expect(params.has('types')).toBe(false)
   })
 
   it('includes county param when a county is specified', async () => {
@@ -56,20 +56,36 @@ describe('getBjjEvents', () => {
     expect(getUrl().searchParams.has('county')).toBe(false)
   })
 
-  it('includes type param when an event type is specified', async () => {
+  it('includes a types param when a single event type is specified', async () => {
     const { getUrl } = captureQuery()
 
-    await getBjjEvents({ ...defaults, type: BjjEventType.Camp })
+    await getBjjEvents({ ...defaults, types: [BjjEventType.Camp] })
 
-    expect(getUrl().searchParams.get('type')).toBe(String(BjjEventType.Camp))
+    expect(getUrl().searchParams.getAll('types')).toEqual([
+      String(BjjEventType.Camp),
+    ])
   })
 
-  it('omits type param when type is "all"', async () => {
+  it('repeats the types param for multiple event types', async () => {
     const { getUrl } = captureQuery()
 
-    await getBjjEvents({ ...defaults, type: 'all' })
+    await getBjjEvents({
+      ...defaults,
+      types: [BjjEventType.Camp, BjjEventType.Seminar],
+    })
 
-    expect(getUrl().searchParams.has('type')).toBe(false)
+    expect(getUrl().searchParams.getAll('types')).toEqual([
+      String(BjjEventType.Camp),
+      String(BjjEventType.Seminar),
+    ])
+  })
+
+  it('omits the types param when types is empty', async () => {
+    const { getUrl } = captureQuery()
+
+    await getBjjEvents({ ...defaults, types: [] })
+
+    expect(getUrl().searchParams.has('types')).toBe(false)
   })
 
   it('sends the requested page number', async () => {

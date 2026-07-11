@@ -15,6 +15,15 @@ public class PricingModelDtoValidator : AbstractValidator<PricingModelDto>
         _ = RuleFor(x => x.Type)
             .ApplyEnumValidator("Pricing Type");
 
+        _ = RuleFor(x => x.Label!)
+            .ApplyMaxLengthValidator("Pricing Label", 50);
+
+        _ = RuleForEach(x => x.AppliesToTypes)
+            .IsInEnum()
+            .WithName("Applies To Type")
+            .WithMessage(ValidationMessages.Invalid.Message)
+            .WithErrorCode(ValidationMessages.Invalid.ErrorCode);
+
         _ = When(x => x.Type == PricingType.Free, () =>
         {
             _ = RuleFor(x => x.Amount)

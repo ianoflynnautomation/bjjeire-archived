@@ -1,5 +1,10 @@
 import type { BjjEventDto } from '@/types/event'
-import { BjjEventType, EventStatus, PricingType } from '@/types/event'
+import {
+  BjjEventType,
+  EventStatus,
+  PricingType,
+  ScheduleKind,
+} from '@/types/event'
 import type { PaginatedResponse } from '@/types/common'
 import { County } from '@/constants/counties'
 
@@ -14,7 +19,7 @@ export function createEvent(overrides: Partial<BjjEventDto> = {}): BjjEventDto {
   return {
     id: `event-id-${id}`,
     name: `Test Event ${id}`,
-    type: BjjEventType.OpenMat,
+    types: [BjjEventType.OpenMat],
     status: EventStatus.Upcoming,
     county: County.Dublin,
     organiser: { name: 'Test Organiser', website: 'https://example.com' },
@@ -29,8 +34,13 @@ export function createEvent(overrides: Partial<BjjEventDto> = {}): BjjEventDto {
         longitude: -6.26,
       },
     },
-    schedule: { startDate: '2026-04-01', endDate: null, hours: [] },
-    pricing: { type: PricingType.Free, amount: 0, currency: 'EUR' },
+    schedule: {
+      kind: ScheduleKind.FixedDates,
+      startDate: '2026-04-01',
+      endDate: null,
+      sessions: [],
+    },
+    pricingOptions: [{ type: PricingType.Free, amount: 0, currency: 'EUR' }],
     eventUrl: 'https://example.com/event',
     imageUrl: 'https://example.com/image.jpg',
     ...overrides,

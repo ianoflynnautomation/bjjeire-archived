@@ -46,11 +46,25 @@ public sealed class ExpiresAtStampingIntegrationTests : ApplicationTestBase
         before.ShouldNotBeNull();
         DateTime originalExpiry = before.ExpiresAt!.Value;
 
-        // Reuse the factory's full DTO (with required Hours) and only swap EndDate forward.
         BjjEventDto dto = BjjEventTestDataFactory.GetValidBjjEventDto();
         dto.Id = created.Data.Id!;
-        DateTime newEnd = (before.Schedule.EndDate ?? DateTime.UtcNow).AddDays(30);
-        dto.Schedule.EndDate = newEnd;
+        DateTime newStart = (before.Schedule.EndDate ?? DateTime.UtcNow.Date).AddDays(1);
+        DateTime newEnd = newStart.AddDays(30);
+        dto.Schedule = new BjjEventScheduleDto
+        {
+            Kind = ScheduleKind.FixedDates,
+            StartDate = newStart,
+            EndDate = newEnd,
+            Sessions =
+            [
+                new BjjEventSessionDto
+                {
+                    Date = newStart,
+                    StartTime = TimeSpan.FromHours(10),
+                    EndTime = TimeSpan.FromHours(18)
+                }
+            ]
+        };
 
         await SendAsync(new UpdateBjjEventCommand { Data = dto });
 

@@ -1,5 +1,10 @@
 import type { BjjEventDto, BjjEventScheduleDto } from '@/types/event'
-import { BjjEventType, PricingType, EventStatus } from '@/types/event'
+import {
+  BjjEventType,
+  PricingType,
+  EventStatus,
+  ScheduleKind,
+} from '@/types/event'
 import type { LocationDto } from '@/types/common'
 import { County } from '@/constants/counties'
 import { createEvent } from '@/testing/factories/event.factory'
@@ -18,16 +23,19 @@ const location: LocationDto = {
 }
 
 const fullSchedule: BjjEventScheduleDto = {
+  kind: ScheduleKind.FixedDates,
   startDate: '2026-04-01T10:00:00Z',
   endDate: '2026-04-01T12:00:00Z',
-  hours: [{ day: 'Tuesday', openTime: '10:00', closeTime: '12:00' }],
+  sessions: [
+    { date: '2026-04-01T00:00:00Z', startTime: '10:00', endTime: '12:00' },
+  ],
 }
 
 export const MOCK_EVENT_FULL: BjjEventDto = createEvent({
   id: 'event-id-001',
   name: 'Dublin Open Mat',
   description: 'A friendly open mat session for all levels.',
-  type: BjjEventType.OpenMat,
+  types: [BjjEventType.OpenMat],
   county: County.Dublin,
   status: EventStatus.Upcoming,
   organiser: {
@@ -42,7 +50,7 @@ export const MOCK_EVENT_FULL: BjjEventDto = createEvent({
     youTube: '',
   },
   schedule: fullSchedule,
-  pricing: { type: PricingType.Free, amount: 0, currency: 'EUR' },
+  pricingOptions: [{ type: PricingType.Free, amount: 0, currency: 'EUR' }],
   eventUrl: 'https://grapplingireland.ie/events/dublin-open-mat',
   imageUrl: 'https://example.com/events/open-mat.jpg',
 })
@@ -50,14 +58,14 @@ export const MOCK_EVENT_FULL: BjjEventDto = createEvent({
 export const MOCK_EVENT_MINIMAL: BjjEventDto = createEvent({
   id: 'event-id-002',
   name: 'Cork BJJ Seminar',
-  type: BjjEventType.Seminar,
+  types: [BjjEventType.Seminar],
   county: County.Cork,
   status: EventStatus.RegistrationOpen,
   organiser: { name: 'Cork BJJ', website: '' },
   location,
   socialMedia: {},
-  schedule: { hours: [] },
-  pricing: { type: PricingType.FlatRate, amount: 40, currency: 'EUR' },
+  schedule: { kind: ScheduleKind.FixedDates, sessions: [] },
+  pricingOptions: [{ type: PricingType.FlatRate, amount: 40, currency: 'EUR' }],
   eventUrl: '',
   imageUrl: '',
 })

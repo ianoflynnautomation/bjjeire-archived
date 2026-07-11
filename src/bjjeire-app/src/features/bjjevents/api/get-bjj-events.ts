@@ -6,11 +6,14 @@ import { env } from '@/config/env'
 
 export const getBjjEvents = ({
   county,
-  type,
+  types,
   page = env.PAGE_NUMBER,
   pageSize = env.PAGE_SIZE,
 }: GetBjjEventsPaginationQuery): Promise<PaginatedResponse<BjjEventDto>> => {
-  const params: Record<string, string | number | undefined> = {
+  const params: Record<
+    string,
+    string | number | (string | number)[] | undefined
+  > = {
     page,
     pageSize,
   }
@@ -19,9 +22,12 @@ export const getBjjEvents = ({
     params.county = county
   }
 
-  if (type !== undefined && type !== null && type !== 'all') {
-    params.type = type
+  if (types && types.length > 0) {
+    params.types = types
   }
 
-  return api.get(API_RESOURCE_ROUTES.bjjEvents, { params })
+  return api.get(API_RESOURCE_ROUTES.bjjEvents, {
+    params,
+    paramsSerializer: { indexes: null },
+  })
 }

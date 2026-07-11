@@ -62,7 +62,7 @@ internal static class OpenApiContractSeedData
             e.Id = ObjectId.GenerateNewId().ToString();
             e.Name = "Contract BJJ Event";
             e.Description = "Contract event with every published field populated.";
-            e.Type = BjjEventType.Seminar;
+            e.Types = [BjjEventType.Seminar, BjjEventType.OpenMat];
             e.Organiser = new Organizer { Name = "Contract Organiser", Website = "https://organiser.example.com" };
             e.Status = EventStatus.Upcoming;
             e.StatusReason = "Contract status reason";
@@ -87,11 +87,26 @@ internal static class OpenApiContractSeedData
             };
             e.Schedule = new BjjEventSchedule
             {
+                Kind = ScheduleKind.FixedDates,
                 StartDate = DateTime.UtcNow.Date.AddDays(10),
                 EndDate = DateTime.UtcNow.Date.AddDays(11),
-                Hours = [new BjjEventHours { Day = DayOfWeek.Saturday, OpenTime = TimeSpan.FromHours(10), CloseTime = TimeSpan.FromHours(16) }]
+                Sessions =
+                [
+                    new BjjEventSession
+                    {
+                        Date = DateTime.UtcNow.Date.AddDays(10),
+                        StartTime = TimeSpan.FromHours(10),
+                        EndTime = TimeSpan.FromHours(16),
+                        Title = "Contract Session",
+                        Types = [BjjEventType.Seminar]
+                    }
+                ]
             };
-            e.Pricing = new PricingModel { Type = PricingType.FlatRate, Amount = 25m, DurationDays = 1, Currency = "EUR" };
+            e.PricingOptions =
+            [
+                new PricingModel { Type = PricingType.FlatRate, Label = "Full event", Amount = 25m, DurationDays = 1, Currency = "EUR" },
+                new PricingModel { Type = PricingType.PerDay, Label = "Day pass", AppliesToTypes = [BjjEventType.OpenMat], Amount = 10m, Currency = "EUR" }
+            ];
             e.EventUrl = "https://event.example.com";
             e.ImageUrl = "https://event.example.com/image.jpg";
             e.IsActive = true;

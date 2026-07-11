@@ -1,12 +1,21 @@
 import { memo } from 'react'
 import type { JSX } from 'react'
-import type { BjjEventDto } from '@/types/event'
+import type { BjjEventDto, BjjEventSessionDto } from '@/types/event'
 import { formatDate, formatTime } from '@/utils/date-utils'
 import { CalendarDaysIcon, ClockIcon } from '@heroicons/react/20/solid'
 import { uiContent } from '@/config/ui-content'
 import { EventCardTestIds } from '@/constants/eventDataTestIds'
 
 const { schedule: scheduleContent } = uiContent.events
+
+const MAX_VISIBLE_SESSIONS = 3
+
+function formatSessionLine(session: BjjEventSessionDto): string {
+  const when = session.date ? formatDate(session.date) : (session.day ?? '')
+  const times = `${formatTime(session.startTime)}–${formatTime(session.endTime)}`
+  const base = when ? `${when}: ${times}` : times
+  return session.title ? `${base} · ${session.title}` : base
+}
 
 interface EventScheduleProps {
   schedule: BjjEventDto['schedule'] | null | undefined
@@ -31,8 +40,8 @@ export const EventSchedule = memo(function EventSchedule({
     dateText = `${scheduleContent.endsPrefix} ${formatDate(schedule.endDate)}`
   }
 
-  const hours = schedule.hours?.slice(0, 3) ?? []
-  const extraCount = (schedule.hours?.length ?? 0) - hours.length
+  const sessions = schedule.sessions?.slice(0, MAX_VISIBLE_SESSIONS) ?? []
+  const extraCount = (schedule.sessions?.length ?? 0) - sessions.length
 
   return (
     <div className="space-y-1.5" data-testid={dataTestId}>
@@ -48,19 +57,17 @@ export const EventSchedule = memo(function EventSchedule({
           <span>{dateText}</span>
         </div>
       )}
-      {hours.map((hour, i) => (
+      {sessions.map((session, i) => (
         <div
-          key={`${hour.day}-${i}`}
+          key={`${session.date ?? session.day}-${i}`}
           className="flex items-center gap-1.5"
-          data-testid={`${EventCardTestIds.SCHEDULE_HOUR}-${i}`}
+          data-testid={`${EventCardTestIds.SCHEDULE_SESSION}-${i}`}
         >
           <ClockIcon
             className="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400"
             aria-hidden="true"
           />
-          <span>
-            {hour.day}: {formatTime(hour.openTime)}–{formatTime(hour.closeTime)}
-          </span>
+          <span>{formatSessionLine(session)}</span>
         </div>
       ))}
       {extraCount > 0 && (

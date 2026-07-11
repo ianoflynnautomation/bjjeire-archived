@@ -1,11 +1,16 @@
 import type { BjjEventDto } from '@/types/event'
-import { BjjEventType, EventStatus, PricingType } from '@/types/event'
+import {
+  BjjEventType,
+  EventStatus,
+  PricingType,
+  ScheduleKind,
+} from '@/types/event'
 import { County } from '@/constants/counties'
 
 export const MOCK_EVENT_FULL: BjjEventDto = {
   id: 'event-id-100',
   name: 'Dublin Open Mat 2026',
-  type: BjjEventType.OpenMat,
+  types: [BjjEventType.OpenMat],
   status: EventStatus.Upcoming,
   county: County.Dublin,
   organiser: {
@@ -29,11 +34,12 @@ export const MOCK_EVENT_FULL: BjjEventDto = {
     },
   },
   schedule: {
+    kind: ScheduleKind.FixedDates,
     startDate: '2026-04-15',
     endDate: '2026-04-15',
-    hours: [{ day: 'Saturday', openTime: '10:00', closeTime: '16:00' }],
+    sessions: [{ date: '2026-04-15', startTime: '10:00', endTime: '16:00' }],
   },
-  pricing: { type: PricingType.FlatRate, amount: 15, currency: 'EUR' },
+  pricingOptions: [{ type: PricingType.FlatRate, amount: 15, currency: 'EUR' }],
   eventUrl: 'https://dublinbjj.ie/open-mat-2026',
   imageUrl: 'https://example.com/images/dublin-open-mat.jpg',
   createdOnUtc: new Date().toISOString(),
@@ -43,7 +49,7 @@ export const MOCK_EVENT_FULL: BjjEventDto = {
 export const MOCK_EVENT_MINIMAL: BjjEventDto = {
   id: 'event-id-101',
   name: 'Cork Seminar',
-  type: BjjEventType.Seminar,
+  types: [BjjEventType.Seminar],
   status: EventStatus.RegistrationOpen,
   county: County.Cork,
   organiser: {
@@ -61,8 +67,13 @@ export const MOCK_EVENT_MINIMAL: BjjEventDto = {
       longitude: -8.4863,
     },
   },
-  schedule: { startDate: '2026-05-01', endDate: null, hours: [] },
-  pricing: { type: PricingType.Free, amount: 0, currency: 'EUR' },
+  schedule: {
+    kind: ScheduleKind.FixedDates,
+    startDate: '2026-05-01',
+    endDate: null,
+    sessions: [],
+  },
+  pricingOptions: [{ type: PricingType.Free, amount: 0, currency: 'EUR' }],
   eventUrl: 'https://corkgrappling.ie/seminar',
   imageUrl: 'https://example.com/images/cork-seminar.jpg',
 }
