@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@azure/msal-browser": "^5.4.0",
-    "@azure/msal-react": "^5.4.1",
+    "@azure/msal-react": "^5.5.2",
     "@heroicons/react": "^2.2.0",
     "@hookform/resolvers": "^5.2.2",
     "@tailwindcss/vite": "^4.2.1",
