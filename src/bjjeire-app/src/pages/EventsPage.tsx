@@ -45,9 +45,9 @@ export default function EventsPage(): JSX.Element {
         <>
           <EventFilters
             selectedCity={activeFilters.county}
-            selectedType={activeFilters.type}
+            selectedTypes={activeFilters.types ?? []}
             onCityChange={city => handleFilterChange('county', city)}
-            onTypeChange={type => handleFilterChange('type', type)}
+            onTypesChange={types => handleFilterChange('types', types)}
             disabled={isFetching || isLoading}
             dataTestId={EventsPageTestIds.FILTERS}
           />

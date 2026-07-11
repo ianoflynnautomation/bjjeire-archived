@@ -11,6 +11,6 @@ namespace BjjEire.Application.Features.BjjEvents.Queries;
 public record GetBjjEventPaginationQuery : BasePaginationQuery, IRequest<PagedResponse<BjjEventDto>>
 {
     public County? County { get; set; }
-    public BjjEventType? Type { get; set; }
+    public List<BjjEventType>? Types { get; set; }
     public bool IncludeInactive { get; init; }
 }

@@ -3,6 +3,7 @@ import { userEvent, page } from '@vitest/browser/context'
 import { describe, it, expect, vi } from 'vitest'
 import { EventFilters } from '../event-filters/event-filters'
 import { ButtonGroupFilterTestIds } from '@/constants/commonDataTestIds'
+import { BjjEventType } from '@/types/event'
 
 // These tests verify browser-native behaviors:
 // 1. Disabled buttons are skipped by the browser's natural Tab sequence
@@ -14,9 +15,9 @@ import { ButtonGroupFilterTestIds } from '@/constants/commonDataTestIds'
 
 const defaultProps = {
   selectedCity: 'all' as const,
-  selectedType: 'all' as const,
+  selectedTypes: [] as BjjEventType[],
   onCityChange: vi.fn(),
-  onTypeChange: vi.fn(),
+  onTypesChange: vi.fn(),
   disabled: false,
 }
 
@@ -57,10 +58,10 @@ describe('EventFilters (browser)', () => {
   })
 
   describe('Keyboard activation', () => {
-    it('pressing Space on a focused event type button calls onTypeChange', async () => {
-      const onTypeChange = vi.fn()
+    it('pressing Space on a focused event type button calls onTypesChange', async () => {
+      const onTypesChange = vi.fn()
       const screen = await render(
-        <EventFilters {...defaultProps} onTypeChange={onTypeChange} />
+        <EventFilters {...defaultProps} onTypesChange={onTypesChange} />
       )
 
       await page.elementLocator(document.body).click()
@@ -73,13 +74,13 @@ describe('EventFilters (browser)', () => {
       await expect.element(firstTypeButton).toHaveFocus()
 
       await userEvent.keyboard(' ')
-      expect(onTypeChange).toHaveBeenCalledTimes(1)
+      expect(onTypesChange).toHaveBeenCalledTimes(1)
     })
 
-    it('pressing Enter on a focused event type button calls onTypeChange', async () => {
-      const onTypeChange = vi.fn()
+    it('pressing Enter on a focused event type button calls onTypesChange', async () => {
+      const onTypesChange = vi.fn()
       await render(
-        <EventFilters {...defaultProps} onTypeChange={onTypeChange} />
+        <EventFilters {...defaultProps} onTypesChange={onTypesChange} />
       )
 
       await page.elementLocator(document.body).click()
@@ -87,14 +88,74 @@ describe('EventFilters (browser)', () => {
       await userEvent.tab()
 
       await userEvent.keyboard('{Enter}')
-      expect(onTypeChange).toHaveBeenCalledTimes(1)
+      expect(onTypesChange).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('Multi-select behaviour', () => {
+    it('clicking an unselected type adds it to the selection', async () => {
+      const onTypesChange = vi.fn()
+      const screen = await render(
+        <EventFilters
+          {...defaultProps}
+          selectedTypes={[BjjEventType.OpenMat]}
+          onTypesChange={onTypesChange}
+        />
+      )
+
+      // Buttons: [All, Open Mat, Seminar, Camp, Other]
+      const seminarButton = screen
+        .getByTestId(ButtonGroupFilterTestIds.BUTTON)
+        .nth(2)
+      await seminarButton.click()
+
+      expect(onTypesChange).toHaveBeenCalledWith([
+        BjjEventType.OpenMat,
+        BjjEventType.Seminar,
+      ])
+    })
+
+    it('clicking a selected type removes it from the selection', async () => {
+      const onTypesChange = vi.fn()
+      const screen = await render(
+        <EventFilters
+          {...defaultProps}
+          selectedTypes={[BjjEventType.OpenMat, BjjEventType.Seminar]}
+          onTypesChange={onTypesChange}
+        />
+      )
+
+      const openMatButton = screen
+        .getByTestId(ButtonGroupFilterTestIds.BUTTON)
+        .nth(1)
+      await openMatButton.click()
+
+      expect(onTypesChange).toHaveBeenCalledWith([BjjEventType.Seminar])
+    })
+
+    it('clicking the All chip clears the selection', async () => {
+      const onTypesChange = vi.fn()
+      const screen = await render(
+        <EventFilters
+          {...defaultProps}
+          selectedTypes={[BjjEventType.OpenMat, BjjEventType.Camp]}
+          onTypesChange={onTypesChange}
+        />
+      )
+
+      const allButton = screen
+        .getByTestId(ButtonGroupFilterTestIds.BUTTON)
+        .first()
+      await allButton.click()
+
+      expect(onTypesChange).toHaveBeenCalledWith([])
     })
   })
 
   describe('aria-pressed state', () => {
-    it('selected button has aria-pressed=true, others have aria-pressed=false', async () => {
+    it('All chip is pressed when nothing is selected, others are not', async () => {
       const screen = await render(
-        <EventFilters {...defaultProps} selectedType="all" />
+        <EventFilters {...defaultProps} selectedTypes={[]} />
       )
 
       const typeButtons = screen
@@ -104,6 +165,25 @@ describe('EventFilters (browser)', () => {
       typeButtons
         .slice(1)
         .forEach(btn => expect(btn).toHaveAttribute('aria-pressed', 'false'))
+    })
+
+    it('each selected type is pressed and the All chip is not', async () => {
+      const screen = await render(
+        <EventFilters
+          {...defaultProps}
+          selectedTypes={[BjjEventType.OpenMat, BjjEventType.Camp]}
+        />
+      )
+
+      const typeButtons = screen
+        .getByTestId(ButtonGroupFilterTestIds.BUTTON)
+        .elements()
+      // Buttons: [All, Open Mat, Seminar, Camp, Other]
+      expect(typeButtons[0]).toHaveAttribute('aria-pressed', 'false')
+      expect(typeButtons[1]).toHaveAttribute('aria-pressed', 'true')
+      expect(typeButtons[2]).toHaveAttribute('aria-pressed', 'false')
+      expect(typeButtons[3]).toHaveAttribute('aria-pressed', 'true')
+      expect(typeButtons[4]).toHaveAttribute('aria-pressed', 'false')
     })
   })
 })

@@ -10,7 +10,7 @@ import { getCountyDisplayLabel } from '@/utils/county-utils'
 
 const initialEventFilters: GetBjjEventsPaginationQuery = {
   county: 'all',
-  type: 'all',
+  types: [],
   page: env.PAGE_NUMBER,
   pageSize: env.PAGE_SIZE,
 }
@@ -38,7 +38,7 @@ type UseEventsPageResult = UseListPageResult<
   countyLabel: string | undefined
   handleFilterChange: (
     key: EventFilterKey,
-    value: County | BjjEventType | 'all' | undefined
+    value: County | BjjEventType[] | 'all' | undefined
   ) => void
 }
 
@@ -58,7 +58,10 @@ export function useEventsPage(): UseEventsPageResult {
   )
 
   const handleFilterChange = useCallback(
-    (key: EventFilterKey, value: County | BjjEventType | 'all' | undefined) => {
+    (
+      key: EventFilterKey,
+      value: County | BjjEventType[] | 'all' | undefined
+    ) => {
       updateFilters({ [key]: value })
       scrollToTop()
     },

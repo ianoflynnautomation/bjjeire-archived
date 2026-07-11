@@ -9,7 +9,7 @@ import { County } from '@/constants/counties'
 const baseEvent = {
   id: 'test-id',
   name: 'Test Event',
-  type: BjjEventType.OpenMat,
+  types: [BjjEventType.OpenMat],
   county: County.Dublin,
   status: EventStatus.Upcoming,
 } as BjjEventDto
@@ -69,21 +69,41 @@ describe('EventDetails Component', () => {
       expect(screen.getByText(/EUR 40\.00/)).toBeInTheDocument()
     })
 
-    it('hides pricing section when pricing is absent', () => {
+    it('renders one pricing row per option, with labels', () => {
       render(
         <EventDetails
           event={{
-            ...baseEvent,
-            pricing: {
-              type: PricingType.FlatRate,
-              amount: 0,
-              currency: 'EUR',
-            },
+            ...MOCK_EVENT_FULL,
+            types: [BjjEventType.Camp, BjjEventType.OpenMat],
+            pricingOptions: [
+              {
+                type: PricingType.FlatRate,
+                label: 'Full camp',
+                amount: 275,
+                currency: 'EUR',
+              },
+              {
+                type: PricingType.PerDay,
+                label: 'Day pass',
+                appliesToTypes: [BjjEventType.OpenMat],
+                amount: 110,
+                durationDays: 1,
+                currency: 'EUR',
+              },
+            ],
           }}
         />
       )
-      // amount 0 with FlatRate — formatPricingDisplay returns empty for 0 flat rate
-      // Just verify the component doesn't throw and pricing section logic is exercised
+      expect(screen.getByText('Full camp: EUR 275.00')).toBeInTheDocument()
+      expect(
+        screen.getByText('Day pass: EUR 110.00 per day')
+      ).toBeInTheDocument()
+    })
+
+    it('hides the pricing section when there are no pricing options', () => {
+      render(<EventDetails event={{ ...baseEvent, pricingOptions: [] }} />)
+      expect(screen.queryByText(/EUR/)).not.toBeInTheDocument()
+      expect(screen.queryByText('Free')).not.toBeInTheDocument()
     })
   })
 })

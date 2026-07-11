@@ -3,78 +3,67 @@ import {
   formatPricingDisplay,
   formatOrganiserDisplay,
 } from '../format-event-details'
-import { PricingType } from '@/types/event'
 
 describe('formatPricingDisplay', () => {
-  it('returns "Free" for Free pricing type regardless of total', () => {
+  it('returns "Free" for a free price regardless of total', () => {
     expect(
-      formatPricingDisplay(
-        { total: 0, unit: 'event', currency: 'EUR' },
-        PricingType.Free
-      )
+      formatPricingDisplay({ total: 0, unit: 'free', currency: 'EUR' })
     ).toBe('Free')
   })
 
-  it('returns unavailable message when total is 0 and no pricing type', () => {
-    expect(
-      formatPricingDisplay(
-        { total: 0, unit: 'event', currency: 'EUR' },
-        undefined
-      )
-    ).toBe('Pricing details unavailable')
+  it('returns unavailable message when no price is given', () => {
+    expect(formatPricingDisplay(undefined)).toBe('Pricing details unavailable')
   })
 
   it('formats flat rate without unit suffix', () => {
     expect(
-      formatPricingDisplay(
-        { total: 100, unit: 'event', currency: 'EUR' },
-        PricingType.FlatRate
-      )
+      formatPricingDisplay({ total: 100, unit: 'event', currency: 'EUR' })
     ).toBe('EUR 100.00')
   })
 
-  it('appends "per day" for PerDay pricing', () => {
+  it('appends "per day" for perDay prices', () => {
     expect(
-      formatPricingDisplay(
-        { total: 150, unit: 'event', currency: 'EUR' },
-        PricingType.PerDay
-      )
+      formatPricingDisplay({ total: 150, unit: 'perDay', currency: 'EUR' })
     ).toBe('EUR 150.00 per day')
   })
 
-  it('appends "per session" for PerSession pricing', () => {
+  it('appends "per session" for perSession prices', () => {
     expect(
-      formatPricingDisplay(
-        { total: 60, unit: 'event', currency: 'EUR' },
-        PricingType.PerSession
-      )
+      formatPricingDisplay({ total: 60, unit: 'perSession', currency: 'EUR' })
     ).toBe('EUR 60.00 per session')
   })
 
   it('appends "per week" when the calculated price is weekly', () => {
     expect(
-      formatPricingDisplay(
-        { total: 60, unit: 'weekly', currency: 'EUR' },
-        PricingType.PerSession
-      )
+      formatPricingDisplay({ total: 60, unit: 'weekly', currency: 'EUR' })
     ).toBe('EUR 60.00 per week')
   })
 
-  it('appends "per week" for weekly PerDay pricing', () => {
+  it('prefixes the pricing option label when present', () => {
     expect(
-      formatPricingDisplay(
-        { total: 40, unit: 'weekly', currency: 'EUR' },
-        PricingType.PerDay
-      )
-    ).toBe('EUR 40.00 per week')
+      formatPricingDisplay({
+        label: 'Day pass',
+        total: 110,
+        unit: 'perDay',
+        currency: 'EUR',
+      })
+    ).toBe('Day pass: EUR 110.00 per day')
+  })
+
+  it('prefixes the label on free prices', () => {
+    expect(
+      formatPricingDisplay({
+        label: 'Spectators',
+        total: 0,
+        unit: 'free',
+        currency: 'EUR',
+      })
+    ).toBe('Spectators: Free')
   })
 
   it('omits currency prefix when currency is empty', () => {
     expect(
-      formatPricingDisplay(
-        { total: 50, unit: 'event', currency: '' },
-        PricingType.FlatRate
-      )
+      formatPricingDisplay({ total: 50, unit: 'event', currency: '' })
     ).toBe('50.00')
   })
 })

@@ -93,35 +93,52 @@ public class GetAllBjjEventControllerTests(ApiTestFixture fixture)
     public async Task GetAllBjjEvents_WithTypeFilter_ShouldReturnOnlyEventsOfThatTypeAsync()
     {
         // Arrange
-        BjjEvent seminar1 = BjjEventTestDataFactory.CreateBjjEvent(e => e.Type = BjjEventType.Seminar);
-        BjjEvent seminar2 = BjjEventTestDataFactory.CreateBjjEvent(e => e.Type = BjjEventType.Seminar);
-        BjjEvent camp = BjjEventTestDataFactory.CreateBjjEvent(e => e.Type = BjjEventType.Camp);
-        await Database.SeedEntitiesAsync(seminar1, seminar2, camp);
-        GetBjjEventPaginationQuery query = new()
-        { Type = BjjEventType.Seminar, Page = 1, PageSize = 20 };
+        BjjEvent seminar1 = BjjEventTestDataFactory.CreateBjjEvent(e => e.Types = [BjjEventType.Seminar]);
+        BjjEvent seminarAndOpenMat = BjjEventTestDataFactory.CreateBjjEvent(e => e.Types = [BjjEventType.Seminar, BjjEventType.OpenMat]);
+        BjjEvent camp = BjjEventTestDataFactory.CreateBjjEvent(e => e.Types = [BjjEventType.Camp]);
+        await Database.SeedEntitiesAsync(seminar1, seminarAndOpenMat, camp);
 
         // Act
-        HttpResponseMessage response = await HttpClient.GetAsync($"{ApiRoutes.BjjEvents}?type={query.Type}");
+        HttpResponseMessage response = await HttpClient.GetAsync($"{ApiRoutes.BjjEvents}?types={BjjEventType.Seminar}");
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         PagedResponse<BjjEventDto> pagedResponse = await ReadJsonAsync<PagedResponse<BjjEventDto>>(response);
         pagedResponse.Data.Count.ShouldBe(2);
         pagedResponse.Pagination.TotalItems.ShouldBe(2);
-        pagedResponse.Data.ShouldAllBe(e => e.Type == BjjEventType.Seminar);
+        pagedResponse.Data.ShouldAllBe(e => e.Types.Contains(BjjEventType.Seminar));
+    }
+
+    [Fact]
+    public async Task GetAllBjjEvents_WithMultipleTypeFilters_ShouldReturnEventsMatchingAnyTypeAsync()
+    {
+        // Arrange
+        BjjEvent seminar = BjjEventTestDataFactory.CreateBjjEvent(e => e.Types = [BjjEventType.Seminar]);
+        BjjEvent camp = BjjEventTestDataFactory.CreateBjjEvent(e => e.Types = [BjjEventType.Camp]);
+        BjjEvent openMat = BjjEventTestDataFactory.CreateBjjEvent(e => e.Types = [BjjEventType.OpenMat]);
+        await Database.SeedEntitiesAsync(seminar, camp, openMat);
+
+        // Act
+        HttpResponseMessage response = await HttpClient.GetAsync($"{ApiRoutes.BjjEvents}?types={BjjEventType.Seminar}&types={BjjEventType.Camp}");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        PagedResponse<BjjEventDto> pagedResponse = await ReadJsonAsync<PagedResponse<BjjEventDto>>(response);
+        pagedResponse.Data.Count.ShouldBe(2);
+        pagedResponse.Data.ShouldAllBe(e => !e.Types.Contains(BjjEventType.OpenMat));
     }
 
     [Fact]
     public async Task GetAllBjjEvents_WithCountyAndTypeFilter_ShouldReturnCorrectSubsetAsync()
     {
         // Arrange
-        BjjEvent corkSeminar = BjjEventTestDataFactory.CreateBjjEvent(e => { e.County = County.Cork; e.Type = BjjEventType.Seminar; });
-        BjjEvent corkCamp = BjjEventTestDataFactory.CreateBjjEvent(e => { e.County = County.Cork; e.Type = BjjEventType.Camp; });
-        BjjEvent dublinSeminar = BjjEventTestDataFactory.CreateBjjEvent(e => { e.County = County.Dublin; e.Type = BjjEventType.Seminar; });
+        BjjEvent corkSeminar = BjjEventTestDataFactory.CreateBjjEvent(e => { e.County = County.Cork; e.Types = [BjjEventType.Seminar]; });
+        BjjEvent corkCamp = BjjEventTestDataFactory.CreateBjjEvent(e => { e.County = County.Cork; e.Types = [BjjEventType.Camp]; });
+        BjjEvent dublinSeminar = BjjEventTestDataFactory.CreateBjjEvent(e => { e.County = County.Dublin; e.Types = [BjjEventType.Seminar]; });
         await Database.SeedEntitiesAsync(corkSeminar, corkCamp, dublinSeminar);
 
         // Act
-        HttpResponseMessage response = await HttpClient.GetAsync($"{ApiRoutes.BjjEvents}?county=Cork&type=Seminar");
+        HttpResponseMessage response = await HttpClient.GetAsync($"{ApiRoutes.BjjEvents}?county=Cork&types=Seminar");
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -241,16 +258,16 @@ public class GetAllBjjEventControllerTests(ApiTestFixture fixture)
         BjjEvent[] corkSeminars = Enumerable.Range(1, 5).Select(i => BjjEventTestDataFactory.CreateBjjEvent(e =>
         {
             e.County = County.Cork;
-            e.Type = BjjEventType.Seminar;
+            e.Types = [BjjEventType.Seminar];
         })).ToArray();
-        BjjEvent dublinSeminar = BjjEventTestDataFactory.CreateBjjEvent(e => { e.County = County.Dublin; e.Type = BjjEventType.Seminar; });
+        BjjEvent dublinSeminar = BjjEventTestDataFactory.CreateBjjEvent(e => { e.County = County.Dublin; e.Types = [BjjEventType.Seminar]; });
         await Database.SeedEntitiesAsync(corkSeminars);
         await Database.SeedEntitiesAsync(dublinSeminar);
         GetBjjEventPaginationQuery query = new()
-        { County = County.Cork, Type = BjjEventType.Seminar, Page = 2, PageSize = 3 };
+        { County = County.Cork, Types = [BjjEventType.Seminar], Page = 2, PageSize = 3 };
 
         // Act
-        HttpResponseMessage response = await HttpClient.GetAsync($"{ApiRoutes.BjjEvents}?county={query.County}&type={query.Type}&page={query.Page}&pageSize={query.PageSize}");
+        HttpResponseMessage response = await HttpClient.GetAsync($"{ApiRoutes.BjjEvents}?county={query.County}&types={query.Types![0]}&page={query.Page}&pageSize={query.PageSize}");
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);

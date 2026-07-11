@@ -1,6 +1,14 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { EventSchedule } from '../event-card/event-schedule'
+import { ScheduleKind } from '@/types/event'
+import type { BjjEventSessionDto } from '@/types/event'
+
+const weeklySession = (day: string): BjjEventSessionDto => ({
+  day,
+  startTime: '10:00',
+  endTime: '12:00',
+})
 
 describe('EventSchedule Component', () => {
   it('renders nothing when schedule is null', () => {
@@ -16,7 +24,11 @@ describe('EventSchedule Component', () => {
   it('shows formatted startDate when only startDate is provided', () => {
     render(
       <EventSchedule
-        schedule={{ startDate: '2026-04-01T10:00:00Z', hours: [] }}
+        schedule={{
+          kind: ScheduleKind.FixedDates,
+          startDate: '2026-04-01T10:00:00Z',
+          sessions: [],
+        }}
       />
     )
     expect(screen.getByText('April 1, 2026')).toBeInTheDocument()
@@ -26,9 +38,10 @@ describe('EventSchedule Component', () => {
     render(
       <EventSchedule
         schedule={{
+          kind: ScheduleKind.FixedDates,
           startDate: '2026-04-01T10:00:00Z',
           endDate: '2026-04-03T10:00:00Z',
-          hours: [],
+          sessions: [],
         }}
       />
     )
@@ -41,9 +54,10 @@ describe('EventSchedule Component', () => {
     render(
       <EventSchedule
         schedule={{
+          kind: ScheduleKind.FixedDates,
           startDate: '2026-04-01T10:00:00Z',
           endDate: '2026-04-01T10:00:00Z',
-          hours: [],
+          sessions: [],
         }}
       />
     )
@@ -54,20 +68,25 @@ describe('EventSchedule Component', () => {
   it('shows "Ends {date}" when only endDate is provided', () => {
     render(
       <EventSchedule
-        schedule={{ endDate: '2026-04-05T10:00:00Z', hours: [] }}
+        schedule={{
+          kind: ScheduleKind.FixedDates,
+          endDate: '2026-04-05T10:00:00Z',
+          sessions: [],
+        }}
       />
     )
     expect(screen.getByText('Ends April 5, 2026')).toBeInTheDocument()
   })
 
-  it('renders up to 3 hour rows', () => {
+  it('renders up to 3 weekly session rows', () => {
     render(
       <EventSchedule
         schedule={{
-          hours: [
-            { day: 'Monday', openTime: '10:00', closeTime: '12:00' },
-            { day: 'Wednesday', openTime: '18:00', closeTime: '20:00' },
-            { day: 'Friday', openTime: '09:00', closeTime: '11:00' },
+          kind: ScheduleKind.WeeklyRecurring,
+          sessions: [
+            weeklySession('Monday'),
+            weeklySession('Wednesday'),
+            weeklySession('Friday'),
           ],
         }}
       />
@@ -78,17 +97,40 @@ describe('EventSchedule Component', () => {
     expect(screen.queryByText(/more/)).not.toBeInTheDocument()
   })
 
-  it('shows "+N more" when more than 3 hours exist', () => {
+  it('renders dated sessions with their titles', () => {
+    render(
+      <EventSchedule
+        schedule={{
+          kind: ScheduleKind.FixedDates,
+          startDate: '2026-07-25T00:00:00Z',
+          endDate: '2026-07-26T00:00:00Z',
+          sessions: [
+            {
+              date: '2026-07-25T00:00:00Z',
+              startTime: '10:00',
+              endTime: '16:00',
+              title: 'Day 1 — Gi',
+            },
+          ],
+        }}
+      />
+    )
+    expect(screen.getByText(/July 25, 2026: /)).toBeInTheDocument()
+    expect(screen.getByText(/Day 1 — Gi/)).toBeInTheDocument()
+  })
+
+  it('shows "+N more" when more than 3 sessions exist', () => {
     render(
       <EventSchedule
         data-testid="sched"
         schedule={{
-          hours: [
-            { day: 'Monday', openTime: '10:00', closeTime: '12:00' },
-            { day: 'Tuesday', openTime: '10:00', closeTime: '12:00' },
-            { day: 'Wednesday', openTime: '10:00', closeTime: '12:00' },
-            { day: 'Thursday', openTime: '10:00', closeTime: '12:00' },
-            { day: 'Friday', openTime: '10:00', closeTime: '12:00' },
+          kind: ScheduleKind.WeeklyRecurring,
+          sessions: [
+            weeklySession('Monday'),
+            weeklySession('Tuesday'),
+            weeklySession('Wednesday'),
+            weeklySession('Thursday'),
+            weeklySession('Friday'),
           ],
         }}
       />
@@ -99,11 +141,19 @@ describe('EventSchedule Component', () => {
     expect(screen.queryByText(/Friday/)).not.toBeInTheDocument()
   })
 
-  it('renders no hour rows and no "more" text when hours array is empty', () => {
-    render(<EventSchedule schedule={{ hours: [] }} />)
+  it('renders no session rows and no "more" text when sessions array is empty', () => {
+    render(
+      <EventSchedule
+        schedule={{ kind: ScheduleKind.WeeklyRecurring, sessions: [] }}
+      />
+    )
     expect(screen.queryByText(/more/)).not.toBeInTheDocument()
     // No clock rows — container still mounts but is effectively empty
-    const { container } = render(<EventSchedule schedule={{ hours: [] }} />)
-    expect(container.querySelector('[data-testid^="sched-hour"]')).toBeNull()
+    const { container } = render(
+      <EventSchedule
+        schedule={{ kind: ScheduleKind.WeeklyRecurring, sessions: [] }}
+      />
+    )
+    expect(container.querySelector('[data-testid^="sched-session"]')).toBeNull()
   })
 })

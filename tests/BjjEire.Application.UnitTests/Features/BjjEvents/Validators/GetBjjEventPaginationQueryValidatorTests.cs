@@ -53,7 +53,7 @@ public sealed class GetBjjEventPaginationQueryValidatorTests
     public async Task Validate_ValidType_Passes(BjjEventType type)
     {
         GetBjjEventPaginationQuery query = new()
-        { Type = type };
+        { Types = [type] };
 
         ValidationResult result = await _validator.ValidateAsync(query);
 
@@ -76,12 +76,23 @@ public sealed class GetBjjEventPaginationQueryValidatorTests
     public async Task Validate_InvalidTypeValue_FailsValidation()
     {
         GetBjjEventPaginationQuery query = new()
-        { Type = (BjjEventType)999 };
+        { Types = [(BjjEventType)999] };
 
         ValidationResult result = await _validator.ValidateAsync(query);
 
         result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName == "Type");
+        result.Errors.ShouldContain(e => e.PropertyName.StartsWith("Types"));
+    }
+
+    [Fact]
+    public async Task Validate_MultipleValidTypes_Passes()
+    {
+        GetBjjEventPaginationQuery query = new()
+        { Types = [BjjEventType.Seminar, BjjEventType.Camp] };
+
+        ValidationResult result = await _validator.ValidateAsync(query);
+
+        result.IsValid.ShouldBeTrue();
     }
 
     [Fact]
@@ -90,7 +101,7 @@ public sealed class GetBjjEventPaginationQueryValidatorTests
         GetBjjEventPaginationQuery query = new()
         {
             County = County.Dublin,
-            Type = BjjEventType.Seminar,
+            Types = [BjjEventType.Seminar],
             Page = 2,
             PageSize = 50
         };
@@ -104,7 +115,7 @@ public sealed class GetBjjEventPaginationQueryValidatorTests
     public async Task Validate_NullableFiltersNotProvided_Passes()
     {
         GetBjjEventPaginationQuery query = new()
-        { County = null, Type = null };
+        { County = null, Types = null };
 
         ValidationResult result = await _validator.ValidateAsync(query);
 

@@ -15,9 +15,9 @@ public class GetBjjEventPaginationQueryValidator : BasePaginationQueryValidator<
             .When(x => x.County.HasValue)
             .WithMessage("The provided County is not valid.");
 
-        _ = RuleFor(x => x.Type)
+        _ = RuleForEach(x => x.Types)
            .IsInEnum()
-           .When(x => x.Type.HasValue)
+           .When(x => x.Types is not null)
            .WithMessage("The provided Type is not valid.");
     }
 }

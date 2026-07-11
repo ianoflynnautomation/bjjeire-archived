@@ -194,17 +194,10 @@ public sealed class BjjEventDtoValidatorTests
         DateTime now = DateTime.UtcNow;
         dto.Schedule = new BjjEventScheduleDto
         {
+            Kind = ScheduleKind.FixedDates,
             StartDate = now.AddDays(5),
             EndDate = now.AddDays(1),   // before start
-            Hours =
-            [
-                new BjjEventHoursDto
-                {
-                    Day = DayOfWeek.Saturday,
-                    OpenTime = TimeSpan.FromHours(10),
-                    CloseTime = TimeSpan.FromHours(18)
-                }
-            ]
+            Sessions = []
         };
 
         ValidationResult result = await _validator.ValidateAsync(dto);
@@ -214,103 +207,251 @@ public sealed class BjjEventDtoValidatorTests
     }
 
     [Fact]
-    public async Task Validate_ScheduleWithNullHours_FailsWithNotNullError()
+    public async Task Validate_ScheduleWithNullSessions_FailsWithNotNullError()
     {
         BjjEventDto dto = BjjEventTestData.ValidDto();
         dto.Schedule = new BjjEventScheduleDto
         {
+            Kind = ScheduleKind.FixedDates,
             StartDate = DateTime.UtcNow.AddDays(1),
             EndDate = DateTime.UtcNow.AddDays(2),
-            Hours = null
+            Sessions = null!
         };
 
         ValidationResult result = await _validator.ValidateAsync(dto);
 
         result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName.Contains("Hours"));
+        result.Errors.ShouldContain(e => e.PropertyName.Contains("Sessions"));
     }
 
     [Fact]
-    public async Task Validate_ScheduleWithEmptyHours_FailsWithRequiredError()
+    public async Task Validate_WeeklyRecurringWithEmptySessions_FailsWithRequiredError()
     {
         BjjEventDto dto = BjjEventTestData.ValidDto();
-        dto.Schedule.Hours = [];
+        dto.Schedule = new BjjEventScheduleDto
+        {
+            Kind = ScheduleKind.WeeklyRecurring,
+            Sessions = []
+        };
 
         ValidationResult result = await _validator.ValidateAsync(dto);
 
         result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName.Contains("Hours"));
+        result.Errors.ShouldContain(e => e.PropertyName.Contains("Sessions"));
     }
 
     [Fact]
-    public async Task Validate_HoursWithCloseTimeLessThanOpenTime_FailsWithGreaterThanError()
+    public async Task Validate_SessionWithEndTimeBeforeStartTime_FailsWithGreaterThanError()
     {
         BjjEventDto dto = BjjEventTestData.ValidDto();
-        dto.Schedule.Hours =
+        dto.Schedule.Sessions =
         [
-            new BjjEventHoursDto
+            new BjjEventSessionDto
             {
-                Day = DayOfWeek.Monday,
-                OpenTime = TimeSpan.FromHours(18),
-                CloseTime = TimeSpan.FromHours(10)   // before open
+                Date = dto.Schedule.StartDate,
+                StartTime = TimeSpan.FromHours(18),
+                EndTime = TimeSpan.FromHours(10)   // before start
             }
         ];
 
         ValidationResult result = await _validator.ValidateAsync(dto);
 
         result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName.Contains("CloseTime") && e.ErrorCode == "GREATER_THAN");
+        result.Errors.ShouldContain(e => e.PropertyName.Contains("EndTime") && e.ErrorCode == "GREATER_THAN");
     }
 
-    // ─── Pricing ──────────────────────────────────────────────────────────────
-
     [Fact]
-    public async Task Validate_FreePricingWithNonZeroAmount_FailsValidation()
+    public async Task Validate_FixedDatesSessionWithoutDate_FailsValidation()
     {
         BjjEventDto dto = BjjEventTestData.ValidDto();
-        dto.Pricing = new PricingModelDto
+        dto.Schedule.Sessions =
+        [
+            new BjjEventSessionDto
+            {
+                Day = DayOfWeek.Saturday,   // weekly shape inside a fixed-dates schedule
+                StartTime = TimeSpan.FromHours(10),
+                EndTime = TimeSpan.FromHours(18)
+            }
+        ];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldContain(e => e.ErrorCode == "SESSION_DATE_REQUIRED_FOR_FIXED_DATES");
+    }
+
+    [Fact]
+    public async Task Validate_FixedDatesSessionOutsideDateRange_FailsValidation()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();
+        dto.Schedule.Sessions =
+        [
+            new BjjEventSessionDto
+            {
+                Date = dto.Schedule.EndDate!.Value.AddDays(5),   // beyond end date
+                StartTime = TimeSpan.FromHours(10),
+                EndTime = TimeSpan.FromHours(18)
+            }
+        ];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldContain(e => e.ErrorCode == "SESSION_DATE_OUT_OF_RANGE");
+    }
+
+    [Fact]
+    public async Task Validate_WeeklyRecurringSessionWithDate_FailsValidation()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();
+        dto.Schedule = new BjjEventScheduleDto
         {
-            Type = PricingType.Free,
-            Amount = 10m,           // must be 0 when Free
-            Currency = null,
-            DurationDays = null
+            Kind = ScheduleKind.WeeklyRecurring,
+            Sessions =
+            [
+                new BjjEventSessionDto
+                {
+                    Date = DateTime.UtcNow.AddDays(7),   // fixed-date shape inside a weekly schedule
+                    StartTime = TimeSpan.FromHours(10),
+                    EndTime = TimeSpan.FromHours(18)
+                }
+            ]
         };
 
         ValidationResult result = await _validator.ValidateAsync(dto);
 
         result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName == "Pricing.Amount" && e.ErrorCode == "MUST_BE_ZERO_WHEN_FREE");
+        result.Errors.ShouldContain(e => e.ErrorCode == "SESSION_DAY_REQUIRED_FOR_WEEKLY");
+    }
+
+    [Fact]
+    public async Task Validate_SessionReferencingUnknownEventType_FailsValidation()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();   // Types = [OpenMat]
+        dto.Schedule.Sessions =
+        [
+            new BjjEventSessionDto
+            {
+                Date = dto.Schedule.StartDate,
+                StartTime = TimeSpan.FromHours(10),
+                EndTime = TimeSpan.FromHours(18),
+                Types = [BjjEventType.Camp]   // not one of the event's types
+            }
+        ];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldContain(e => e.ErrorCode == "SESSION_SCOPE_UNKNOWN_TYPE");
+    }
+
+    // ─── Types ────────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Validate_EmptyTypes_FailsWithRequiredError()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();
+        dto.Types = [];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldContain(e => e.ErrorCode == "EVENT_TYPES_REQUIRED");
+    }
+
+    [Fact]
+    public async Task Validate_DuplicateTypes_FailsValidation()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();
+        dto.Types = [BjjEventType.OpenMat, BjjEventType.OpenMat];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldContain(e => e.ErrorCode == "EVENT_TYPES_DUPLICATED");
+    }
+
+    [Fact]
+    public async Task Validate_MultipleDistinctTypes_Passes()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();
+        dto.Types = [BjjEventType.OpenMat, BjjEventType.Seminar];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeTrue();
+    }
+
+    // ─── Pricing ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Validate_EmptyPricingOptions_FailsWithRequiredError()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();
+        dto.PricingOptions = [];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldContain(e => e.ErrorCode == "PRICING_OPTIONS_REQUIRED");
+    }
+
+    [Fact]
+    public async Task Validate_FreePricingWithNonZeroAmount_FailsValidation()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();
+        dto.PricingOptions =
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.Free,
+                Amount = 10m,           // must be 0 when Free
+                Currency = null,
+                DurationDays = null
+            }
+        ];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldContain(e => e.PropertyName.EndsWith("Amount") && e.ErrorCode == "MUST_BE_ZERO_WHEN_FREE");
     }
 
     [Fact]
     public async Task Validate_PaidPricingWithZeroAmount_FailsValidation()
     {
         BjjEventDto dto = BjjEventTestData.ValidDto();
-        dto.Pricing = new PricingModelDto
-        {
-            Type = PricingType.FlatRate,
-            Amount = 0m,           // must be > 0 for paid
-            Currency = "EUR",
-            DurationDays = 30
-        };
+        dto.PricingOptions =
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.FlatRate,
+                Amount = 0m,           // must be > 0 for paid
+                Currency = "EUR",
+                DurationDays = 30
+            }
+        ];
 
         ValidationResult result = await _validator.ValidateAsync(dto);
 
         result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName == "Pricing.Amount" && e.ErrorCode == "MUST_BE_POSITIVE_FOR_PAID");
+        result.Errors.ShouldContain(e => e.PropertyName.EndsWith("Amount") && e.ErrorCode == "MUST_BE_POSITIVE_FOR_PAID");
     }
 
     [Fact]
     public async Task Validate_FlatRatePricingWithMissingDurationDays_FailsValidation()
     {
         BjjEventDto dto = BjjEventTestData.ValidDto();
-        dto.Pricing = new PricingModelDto
-        {
-            Type = PricingType.FlatRate,
-            Amount = 50m,
-            Currency = "EUR",
-            DurationDays = null    // required for FlatRate
-        };
+        dto.PricingOptions =
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.FlatRate,
+                Amount = 50m,
+                Currency = "EUR",
+                DurationDays = null    // required for FlatRate
+            }
+        ];
 
         ValidationResult result = await _validator.ValidateAsync(dto);
 
@@ -322,13 +463,16 @@ public sealed class BjjEventDtoValidatorTests
     public async Task Validate_PaidPricingWithInvalidCurrency_FailsValidation()
     {
         BjjEventDto dto = BjjEventTestData.ValidDto();
-        dto.Pricing = new PricingModelDto
-        {
-            Type = PricingType.PerSession,
-            Amount = 20m,
-            Currency = "XYZ",      // not a valid ISO 4217 code in the allowed set
-            DurationDays = null
-        };
+        dto.PricingOptions =
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.PerSession,
+                Amount = 20m,
+                Currency = "XYZ",      // not a valid ISO 4217 code in the allowed set
+                DurationDays = null
+            }
+        ];
 
         ValidationResult result = await _validator.ValidateAsync(dto);
 
@@ -340,17 +484,71 @@ public sealed class BjjEventDtoValidatorTests
     public async Task Validate_ValidFlatRatePricing_Passes()
     {
         BjjEventDto dto = BjjEventTestData.ValidDto();
-        dto.Pricing = new PricingModelDto
-        {
-            Type = PricingType.FlatRate,
-            Amount = 50m,
-            Currency = "EUR",
-            DurationDays = 30
-        };
+        dto.PricingOptions =
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.FlatRate,
+                Amount = 50m,
+                Currency = "EUR",
+                DurationDays = 30
+            }
+        ];
 
         ValidationResult result = await _validator.ValidateAsync(dto);
 
         result.IsValid.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Validate_MultiplePricingOptions_Passes()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();
+        dto.Types = [BjjEventType.Camp, BjjEventType.OpenMat];
+        dto.PricingOptions =
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.FlatRate,
+                Label = "Full camp",
+                Amount = 275m,
+                Currency = "EUR",
+                DurationDays = 3
+            },
+            new PricingModelDto
+            {
+                Type = PricingType.PerDay,
+                Label = "Day pass",
+                AppliesToTypes = [BjjEventType.OpenMat],
+                Amount = 110m,
+                Currency = "EUR"
+            }
+        ];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Validate_PricingOptionReferencingUnknownEventType_FailsValidation()
+    {
+        BjjEventDto dto = BjjEventTestData.ValidDto();   // Types = [OpenMat]
+        dto.PricingOptions =
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.PerDay,
+                AppliesToTypes = [BjjEventType.Camp],   // not one of the event's types
+                Amount = 110m,
+                Currency = "EUR"
+            }
+        ];
+
+        ValidationResult result = await _validator.ValidateAsync(dto);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldContain(e => e.ErrorCode == "PRICING_SCOPE_UNKNOWN_TYPE");
     }
 
     // ─── Location ─────────────────────────────────────────────────────────────

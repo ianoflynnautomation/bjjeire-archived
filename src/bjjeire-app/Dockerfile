@@ -40,6 +40,7 @@ RUN setcap -r /usr/bin/caddy || true
 
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv
+COPY tools/images/processed /srv/images
 
 EXPOSE 80
 

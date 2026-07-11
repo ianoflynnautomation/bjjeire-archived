@@ -29,7 +29,7 @@ public static class BjjEventTestData
         Id = id ?? ObjectIds.Valid1,
         Name = "BJJ Open Mat Dublin",
         Description = "Monthly open mat session",
-        Type = BjjEventType.OpenMat,
+        Types = [BjjEventType.OpenMat],
         Organiser = new OrganizerDto
         {
             Name = "Dublin BJJ Club",
@@ -50,25 +50,29 @@ public static class BjjEventTestData
         },
         Schedule = new BjjEventScheduleDto
         {
+            Kind = ScheduleKind.FixedDates,
             StartDate = DateTime.UtcNow.AddDays(14),
             EndDate = DateTime.UtcNow.AddDays(14).AddHours(8),
-            Hours =
+            Sessions =
             [
-                new BjjEventHoursDto
+                new BjjEventSessionDto
                 {
-                    Day = DayOfWeek.Saturday,
-                    OpenTime = TimeSpan.FromHours(10),
-                    CloseTime = TimeSpan.FromHours(18)
+                    Date = DateTime.UtcNow.AddDays(14),
+                    StartTime = TimeSpan.FromHours(10),
+                    EndTime = TimeSpan.FromHours(18)
                 }
             ]
         },
-        Pricing = new PricingModelDto
-        {
-            Type = PricingType.Free,
-            Amount = 0m,
-            Currency = null,
-            DurationDays = null
-        },
+        PricingOptions =
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.Free,
+                Amount = 0m,
+                Currency = null,
+                DurationDays = null
+            }
+        ],
         EventUrl = "https://eventbrite.com/bjjopen",
         ImageUrl = "https://cdn.example.com/event.jpg"
     };
@@ -83,7 +87,7 @@ public static class BjjEventTestData
         {
             Id = id ?? ObjectIds.Valid1,
             Name = "BJJ Open Mat Dublin",
-            Type = BjjEventType.OpenMat,
+            Types = [BjjEventType.OpenMat],
             Status = EventStatus.Upcoming,
             County = County.Dublin
         };

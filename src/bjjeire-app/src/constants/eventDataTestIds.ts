@@ -27,7 +27,7 @@ export const EventCardTestIds = {
   PRICING: 'event-card-pricing',
   SCHEDULE: 'event-card-schedule',
   SCHEDULE_DATES: 'event-card-schedule-dates',
-  SCHEDULE_HOUR: 'event-card-schedule-hour',
+  SCHEDULE_SESSION: 'event-card-schedule-session',
   SCHEDULE_MORE: 'event-card-schedule-more',
   SOCIAL_MEDIA: 'event-card-social-media',
   BUTTON: 'event-card-button',

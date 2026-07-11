@@ -10,6 +10,14 @@ public class PricingModel
     [BsonElement("type")]
     public PricingType Type { get; set; }
 
+    [BsonElement("label")]
+    public string? Label { get; set; }
+
+    // Which of the event's types this option covers; null/empty = the whole event.
+    [BsonElement("appliesToTypes")]
+    [BsonRepresentation(BsonType.String)]
+    public List<BjjEventType>? AppliesToTypes { get; set; }
+
     [BsonElement("amount")]
     public decimal Amount { get; set; }
 

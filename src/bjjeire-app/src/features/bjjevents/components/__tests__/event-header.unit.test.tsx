@@ -8,7 +8,7 @@ import { County } from '@/constants/counties'
 describe('EventHeader Component', () => {
   const defaultProps = {
     name: 'Dublin Open Mat',
-    type: BjjEventType.OpenMat,
+    types: [BjjEventType.OpenMat],
     county: County.Dublin,
   }
 
@@ -36,13 +36,30 @@ describe('EventHeader Component', () => {
       render(
         <EventHeader
           {...defaultProps}
-          type={BjjEventType.Camp}
+          types={[BjjEventType.Camp]}
           name="Leinster Summer Camp"
         />
       )
 
       expect(
         screen.getByText(getEventTypeLabel(BjjEventType.Camp))
+      ).toBeInTheDocument()
+    })
+
+    it('should render one badge per event type', () => {
+      render(
+        <EventHeader
+          {...defaultProps}
+          types={[BjjEventType.Camp, BjjEventType.OpenMat]}
+          name="Leinster Summer Camp"
+        />
+      )
+
+      expect(
+        screen.getByText(getEventTypeLabel(BjjEventType.Camp))
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(getEventTypeLabel(BjjEventType.OpenMat))
       ).toBeInTheDocument()
     })
   })
@@ -57,6 +74,14 @@ describe('EventHeader Component', () => {
           level: 3,
         })
       ).toBeInTheDocument()
+    })
+
+    it('should render no badges when types is empty', () => {
+      render(<EventHeader {...defaultProps} types={[]} />)
+
+      expect(
+        screen.queryByText(getEventTypeLabel(BjjEventType.OpenMat))
+      ).not.toBeInTheDocument()
     })
 
     it('should display the correct county with suffix', () => {

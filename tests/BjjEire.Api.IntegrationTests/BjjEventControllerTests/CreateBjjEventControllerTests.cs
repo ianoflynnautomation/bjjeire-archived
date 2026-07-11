@@ -76,7 +76,7 @@ public class CreateBjjEventControllerTests(ApiTestFixture fixture)
         command.Data.Name = "";
         command.Data.Organiser = null!;
         command.Data.Schedule = null!;
-        command.Data.Pricing = null!;
+        command.Data.PricingOptions = [];
 
         // Act
         HttpResponseMessage response = await HttpClient.PostAsJsonAsync(ApiRoutes.BjjEvents, command, TestJsonHelper.SerializerOptions);
@@ -86,7 +86,7 @@ public class CreateBjjEventControllerTests(ApiTestFixture fixture)
             (Field: "Data.Name", ErrorCode: null, MessageContains: null),
             (Field: "Data.Organiser", ErrorCode: null, MessageContains: null),
             (Field: "Data.Schedule", ErrorCode: null, MessageContains: null),
-            (Field: "Data.Pricing", ErrorCode: null, MessageContains: null)
+            (Field: "Data.PricingOptions", ErrorCode: null, MessageContains: null)
         );
     }
 
@@ -114,10 +114,16 @@ public class CreateBjjEventControllerTests(ApiTestFixture fixture)
         // Arrange
         SetDefaultUserToken();
         CreateBjjEventCommand command = BjjEventTestDataFactory.GetValidBjjEventCommand();
-        command.Data.Pricing.Type = PricingType.Free;
-        command.Data.Pricing.Amount = 0m;
-        command.Data.Pricing.Currency = null;
-        command.Data.Pricing.DurationDays = null;
+        command.Data.PricingOptions =
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.Free,
+                Amount = 0m,
+                Currency = null,
+                DurationDays = null
+            }
+        ];
 
         // Act
         HttpResponseMessage response = await HttpClient.PostAsJsonAsync(ApiRoutes.BjjEvents, command, TestJsonHelper.SerializerOptions);

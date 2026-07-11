@@ -6,6 +6,7 @@ using BjjEire.Application.Common.Validators;
 using BjjEire.Application.Features.BjjEvents.Commands;
 using BjjEire.Application.Features.BjjEvents.DTOs;
 using BjjEire.Application.Features.BjjEvents.Validators;
+using BjjEire.Domain.Enums;
 
 using FluentValidation.Results;
 
@@ -75,7 +76,8 @@ public sealed class CreateBjjEventCommandValidatorTests
     public async Task Validate_DataWithInvalidSchedule_FailsDelegatedToDataValidator()
     {
         BjjEventDto dto = BjjEventTestData.ValidDto();
-        dto.Schedule.Hours = [];   // empty hours → validation failure
+        dto.Schedule.Kind = ScheduleKind.WeeklyRecurring;
+        dto.Schedule.Sessions = [];   // empty sessions on a weekly schedule → validation failure
 
         CreateBjjEventCommand command = new()
         { Data = dto };

@@ -6,7 +6,7 @@ import {
   UserCircleIcon,
 } from '@heroicons/react/20/solid'
 import type { BjjEventDto } from '@/types/event'
-import { calculateEventPrice } from '@/utils/price-calculator'
+import { calculateEventPrices } from '@/utils/price-calculator'
 import {
   formatPricingDisplay,
   formatOrganiserDisplay,
@@ -30,16 +30,14 @@ export const EventDetails = memo(function EventDetails({
   event,
   'data-testid': sectionDataTestId,
 }: EventDetailsProps): JSX.Element {
-  const { name, location, socialMedia, pricing, schedule, organiser } = event
+  const { name, location, socialMedia, pricingOptions, schedule, organiser } =
+    event
   const rootTestId = sectionDataTestId ?? DetailItemTestIds.ROOT
 
-  // calculateEventPrice calls date-fns parseISO/differenceInCalendarDays — worth memoising
-  const calculatedPrice = useMemo(
-    () => calculateEventPrice(schedule, pricing),
-    [schedule, pricing]
+  const calculatedPrices = useMemo(
+    () => calculateEventPrices(schedule, pricingOptions),
+    [schedule, pricingOptions]
   )
-
-  const pricingDisplay = formatPricingDisplay(calculatedPrice, pricing?.type)
   const organiserDisplay = formatOrganiserDisplay(organiser)
   const organiserUrl = ensureExternalUrlScheme(organiser?.website)
   const mapsUrl = getGoogleMapsUrl(location)
@@ -107,15 +105,19 @@ export const EventDetails = memo(function EventDetails({
         </DetailItem>
       )}
 
-      {pricingDisplay && (
-        <DetailItem
-          icon={<CurrencyDollarIcon />}
-          ariaLabel={`Event pricing: ${pricingDisplay}`}
-          data-testid={EventCardTestIds.PRICING}
-        >
-          {pricingDisplay}
-        </DetailItem>
-      )}
+      {calculatedPrices.map((price, index) => {
+        const pricingDisplay = formatPricingDisplay(price)
+        return (
+          <DetailItem
+            key={`${price.label ?? price.unit}-${index}`}
+            icon={<CurrencyDollarIcon />}
+            ariaLabel={`Event pricing: ${pricingDisplay}`}
+            data-testid={EventCardTestIds.PRICING}
+          >
+            {pricingDisplay}
+          </DetailItem>
+        )
+      })}
 
       {socialMedia && (
         <div className="pt-1">

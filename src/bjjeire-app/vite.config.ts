@@ -1,7 +1,10 @@
 /// <reference types="vite/client" />
 
-import { readFileSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
+import type { Plugin } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import { sharedPlugins } from './vite.base.config'
 
@@ -22,6 +25,37 @@ const manualChunkGroups = {
   icons: ['@heroicons/react', 'react-icons'],
   forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
 } as const
+
+function serveProcessedImages(): Plugin {
+  const imagesDir = fileURLToPath(
+    new URL('../../tools/images/processed', import.meta.url)
+  )
+
+  return {
+    name: 'serve-processed-images',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/images', (req, res, next) => {
+        const requestPath = decodeURIComponent(
+          (req.url ?? '').split('?')[0] ?? ''
+        )
+        const filePath = path.join(imagesDir, requestPath)
+
+        if (
+          !filePath.startsWith(imagesDir + path.sep) ||
+          !filePath.endsWith('.webp') ||
+          !existsSync(filePath)
+        ) {
+          next()
+          return
+        }
+
+        res.setHeader('Content-Type', 'image/webp')
+        createReadStream(filePath).pipe(res)
+      })
+    },
+  }
+}
 
 function resolveManualChunk(id: string): string | undefined {
   for (const [chunkName, packages] of Object.entries(manualChunkGroups)) {
@@ -47,7 +81,7 @@ export default defineConfig(({ mode }) => {
     define: {
       __APP_VERSION__: JSON.stringify(version),
     },
-    plugins: [...sharedPlugins(), tailwindcss()],
+    plugins: [...sharedPlugins(), tailwindcss(), serveProcessedImages()],
     resolve: {
       tsconfigPaths: true,
     },

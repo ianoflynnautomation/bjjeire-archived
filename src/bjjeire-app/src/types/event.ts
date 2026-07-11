@@ -25,6 +25,11 @@ export enum EventStatus {
   Postponed = 7,
 }
 
+export enum ScheduleKind {
+  FixedDates = 'FixedDates',
+  WeeklyRecurring = 'WeeklyRecurring',
+}
+
 export interface OrganizerDto {
   name: string
   website: string
@@ -32,27 +37,33 @@ export interface OrganizerDto {
 
 export interface BjjEventPricingModelDto {
   type: PricingType
+  label?: string | null
+  appliesToTypes?: BjjEventType[] | null
   amount: number
   durationDays?: number | null
   currency: string
 }
 
-export interface BjjEventHoursDto {
-  day: string
-  openTime: string
-  closeTime: string
+export interface BjjEventSessionDto {
+  date?: string | null
+  day?: string | null
+  startTime: string
+  endTime: string
+  title?: string | null
+  types?: BjjEventType[] | null
 }
 
 export interface BjjEventScheduleDto {
+  kind: ScheduleKind
   startDate?: string | null
   endDate?: string | null
-  hours: BjjEventHoursDto[]
+  sessions: BjjEventSessionDto[]
 }
 
 export interface BjjEventDto extends BaseApiEntityModel {
   name: string
   description?: string | null
-  type: BjjEventType
+  types: BjjEventType[]
   organiser: OrganizerDto
   status: EventStatus
   statusReason?: string | null
@@ -60,14 +71,14 @@ export interface BjjEventDto extends BaseApiEntityModel {
   county: County
   location: LocationDto
   schedule: BjjEventScheduleDto
-  pricing: BjjEventPricingModelDto
+  pricingOptions: BjjEventPricingModelDto[]
   eventUrl: string
   imageUrl: string
 }
 
 export interface GetBjjEventsPaginationQuery {
   county?: County | 'all'
-  type?: BjjEventType | 'all' | undefined
+  types?: BjjEventType[]
   page: number
   pageSize: number
 }

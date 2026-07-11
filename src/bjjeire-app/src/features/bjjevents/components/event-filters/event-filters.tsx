@@ -5,7 +5,7 @@ import { COUNTIES } from '@/constants/counties'
 import { BJJ_EVENT_TYPES } from '@/constants/eventTypes'
 import type { BjjEventType } from '@/types/event'
 import SelectFilter from '@/components/ui/filters/select-filter'
-import ButtonGroupFilter from '@/components/ui/filters/button-group-filter'
+import { MultiButtonGroupFilter } from '@/components/ui/filters/multi-button-group-filter'
 import { MapPinIcon } from '@heroicons/react/20/solid'
 import { EventsPageTestIds } from '@/constants/eventDataTestIds'
 import {
@@ -21,28 +21,25 @@ const cityOptions = [
   ...COUNTIES.map(city => ({ value: city.value, label: city.label })),
 ]
 
-const eventTypeOptions = [
-  { value: 'all' as const, label: filters.allTypesOption },
-  ...BJJ_EVENT_TYPES.map(type => ({
-    value: type.value,
-    label: type.label,
-  })),
-]
+const eventTypeOptions = BJJ_EVENT_TYPES.map(type => ({
+  value: type.value,
+  label: type.label,
+}))
 
 interface EventFiltersProps {
   selectedCity: County | 'all' | undefined
-  selectedType: BjjEventType | 'all' | undefined
+  selectedTypes: BjjEventType[]
   onCityChange: (city: County | 'all' | undefined) => void
-  onTypeChange: (type: BjjEventType | 'all' | undefined) => void
+  onTypesChange: (types: BjjEventType[]) => void
   disabled: boolean
   dataTestId?: string
 }
 
 export const EventFilters = memo(function EventFilters({
   selectedCity,
-  selectedType,
+  selectedTypes,
   onCityChange,
-  onTypeChange,
+  onTypesChange,
   disabled,
   dataTestId,
 }: EventFiltersProps): JSX.Element {
@@ -63,13 +60,14 @@ export const EventFilters = memo(function EventFilters({
         data-testid={SelectFilterTestIds.ROOT}
         className="sm:w-48 shrink-0"
       />
-      <ButtonGroupFilter<BjjEventType | 'all'>
+      <MultiButtonGroupFilter<BjjEventType>
         label={filters.eventTypeLabel}
+        allLabel={filters.allTypesOption}
         options={eventTypeOptions}
-        selectedValue={selectedType ?? 'all'}
-        onValueChange={onTypeChange}
+        selectedValues={selectedTypes}
+        onSelectionChange={onTypesChange}
         disabled={disabled}
-        data-testid={ButtonGroupFilterTestIds.ROOT}
+        dataTestId={ButtonGroupFilterTestIds.ROOT}
         className="flex-1 sm:flex-none"
       />
     </section>

@@ -89,18 +89,18 @@ describe('EventsPage Integration (API + Query + UI)', () => {
     })
   })
 
-  it('sends the type param when an event type filter is selected', async () => {
+  it('sends the types param when an event type filter is selected', async () => {
     const openMat = createEvent({
       name: 'Dublin Open Mat',
-      type: BjjEventType.OpenMat,
+      types: [BjjEventType.OpenMat],
     })
     const camp = createEvent({
       name: 'Cork Summer Camp',
-      type: BjjEventType.Camp,
+      types: [BjjEventType.Camp],
     })
 
     const { getLastUrl } = seedEventsByParam(
-      'type',
+      'types',
       { [String(BjjEventType.Camp)]: [camp] },
       [openMat, camp]
     )
@@ -116,7 +116,7 @@ describe('EventsPage Integration (API + Query + UI)', () => {
     expect(screen.queryByText('Dublin Open Mat')).not.toBeInTheDocument()
 
     await waitFor(() => {
-      expect(getLastUrl()?.searchParams.get('type')).toBe(
+      expect(getLastUrl()?.searchParams.get('types')).toBe(
         String(BjjEventType.Camp)
       )
       expect(getLastUrl()?.searchParams.get('page')).toBe('1')

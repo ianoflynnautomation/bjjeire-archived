@@ -55,18 +55,19 @@ public sealed class GetBjjEventPaginationQueryHandlerTests
             {
                 Id = ObjectIds.Valid1,
                 Name = $"Event {i}",
-                Type = BjjEventType.Seminar,
+                Types = [BjjEventType.Seminar],
                 Status = EventStatus.Upcoming,
                 County = County.Dublin,
                 Organiser = new OrganizerDto { Name = "Club", Website = "" },
                 Location = new LocationDto(),
                 Schedule = new BjjEventScheduleDto
                 {
+                    Kind = ScheduleKind.FixedDates,
                     StartDate = DateTime.UtcNow.AddDays(7),
                     EndDate = DateTime.UtcNow.AddDays(8),
-                    Hours = [new BjjEventHoursDto { Day = DayOfWeek.Saturday, OpenTime = TimeSpan.FromHours(10), CloseTime = TimeSpan.FromHours(18) }]
+                    Sessions = [new BjjEventSessionDto { Date = DateTime.UtcNow.AddDays(7), StartTime = TimeSpan.FromHours(10), EndTime = TimeSpan.FromHours(18) }]
                 },
-                Pricing = new PricingModelDto { Type = PricingType.Free },
+                PricingOptions = [new PricingModelDto { Type = PricingType.Free }],
                 EventUrl = "",
                 ImageUrl = ""
             })
@@ -169,7 +170,7 @@ public sealed class GetBjjEventPaginationQueryHandlerTests
         string? capturedKey = null;
         SetupCacheHit(BuildCachedResponse(1), key => capturedKey = key);
 
-        await BuildHandler().Handle(new GetBjjEventPaginationQuery { Type = BjjEventType.Camp }, CancellationToken.None);
+        await BuildHandler().Handle(new GetBjjEventPaginationQuery { Types = [BjjEventType.Camp] }, CancellationToken.None);
 
         capturedKey.ShouldNotBeNullOrEmpty();
         capturedKey.ShouldContain("Camp", Case.Insensitive);

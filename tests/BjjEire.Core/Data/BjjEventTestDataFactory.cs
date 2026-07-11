@@ -22,7 +22,7 @@ public static class BjjEventTestDataFactory
         .RuleFor(x => x.Id, _ => ObjectId.GenerateNewId().ToString())
         .RuleFor(x => x.Name, f => $"{f.Address.City()} BJJ {f.PickRandom("Seminar", "Open Mat", "Camp")}")
         .RuleFor(x => x.Description, f => f.Lorem.Sentence(10, 5))
-        .RuleFor(x => x.Type, f => f.PickRandom<BjjEventType>())
+        .RuleFor(x => x.Types, f => new List<BjjEventType> { f.PickRandom<BjjEventType>() })
         .RuleFor(x => x.Organiser, f => new OrganizerDto
         {
             Name = $"{f.Address.City()} Grappling Academy",
@@ -51,26 +51,30 @@ public static class BjjEventTestDataFactory
             DateTime start = DateTime.UtcNow.Date.AddDays(f.Random.Int(7, 60));
             return new BjjEventScheduleDto
             {
+                Kind = ScheduleKind.FixedDates,
                 StartDate = start,
                 EndDate = start.AddDays(f.Random.Int(0, 2)),
-                Hours =
+                Sessions =
                 [
-                    new BjjEventHoursDto
+                    new BjjEventSessionDto
                     {
-                        Day = f.PickRandom<DayOfWeek>(),
-                        OpenTime = TimeSpan.FromHours(f.Random.Int(8, 12)),
-                        CloseTime = TimeSpan.FromHours(f.Random.Int(14, 20))
+                        Date = start,
+                        StartTime = TimeSpan.FromHours(f.Random.Int(8, 12)),
+                        EndTime = TimeSpan.FromHours(f.Random.Int(14, 20))
                     }
                 ]
             };
         })
-        .RuleFor(x => x.Pricing, f => new PricingModelDto
-        {
-            Type = PricingType.Free,
-            Amount = 0m,
-            Currency = null,
-            DurationDays = null
-        })
+        .RuleFor(x => x.PricingOptions, _ =>
+        [
+            new PricingModelDto
+            {
+                Type = PricingType.Free,
+                Amount = 0m,
+                Currency = null,
+                DurationDays = null
+            }
+        ])
         .RuleFor(x => x.EventUrl, f => $"https://www.{f.Internet.DomainWord()}.ie/events")
         .RuleFor(x => x.ImageUrl, f => $"https://www.{f.Internet.DomainWord()}.ie/images/event.jpg");
 
@@ -78,7 +82,7 @@ public static class BjjEventTestDataFactory
         .RuleFor(x => x.Id, _ => ObjectId.GenerateNewId().ToString())
         .RuleFor(x => x.Name, f => $"{f.Address.City()} BJJ {f.PickRandom("Seminar", "Open Mat", "Camp")}")
         .RuleFor(x => x.Description, f => f.Lorem.Sentence(10, 5))
-        .RuleFor(x => x.Type, f => f.PickRandom<BjjEventType>())
+        .RuleFor(x => x.Types, f => new List<BjjEventType> { f.PickRandom<BjjEventType>() })
         .RuleFor(x => x.Organiser, f => new Organizer
         {
             Name = $"{f.Address.City()} Grappling Academy",
@@ -106,26 +110,30 @@ public static class BjjEventTestDataFactory
             DateTime start = DateTime.UtcNow.Date.AddDays(f.Random.Int(7, 60));
             return new BjjEventSchedule
             {
+                Kind = ScheduleKind.FixedDates,
                 StartDate = start,
                 EndDate = start.AddDays(f.Random.Int(0, 2)),
-                Hours =
+                Sessions =
                 [
-                    new BjjEventHours
+                    new BjjEventSession
                     {
-                        Day = f.PickRandom<DayOfWeek>(),
-                        OpenTime = TimeSpan.FromHours(f.Random.Int(8, 12)),
-                        CloseTime = TimeSpan.FromHours(f.Random.Int(14, 20))
+                        Date = start,
+                        StartTime = TimeSpan.FromHours(f.Random.Int(8, 12)),
+                        EndTime = TimeSpan.FromHours(f.Random.Int(14, 20))
                     }
                 ]
             };
         })
-        .RuleFor(x => x.Pricing, _ => new PricingModel
-        {
-            Type = PricingType.Free,
-            Amount = 0m,
-            Currency = null,
-            DurationDays = null
-        })
+        .RuleFor(x => x.PricingOptions, _ =>
+        [
+            new PricingModel
+            {
+                Type = PricingType.Free,
+                Amount = 0m,
+                Currency = null,
+                DurationDays = null
+            }
+        ])
         .RuleFor(x => x.EventUrl, f => $"https://www.{f.Internet.DomainWord()}.ie/events")
         .RuleFor(x => x.ImageUrl, f => $"https://www.{f.Internet.DomainWord()}.ie/images/event.jpg");
 
