@@ -1,72 +1,70 @@
 
-
 # BJJ Éire
 
 <p align="center">
   <img src="docs/bjjeire.jpg" alt="BJJ Éire" width="800" />
 </p>
 
-> A community directory of Brazilian Jiu-Jitsu events and gyms across Ireland.
+<p align="center">
+  <strong>The open-source directory of Brazilian Jiu-Jitsu gyms, events, and competitions across Ireland.</strong>
+</p>
 
-[![CI Pipeline](https://github.com/ianoflynnautomation/bjjeire/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ianoflynnautomation/bjjeire/actions/workflows/ci.yml)
-[![Release](https://github.com/ianoflynnautomation/bjjeire/actions/workflows/release.yml/badge.svg)](https://github.com/ianoflynnautomation/bjjeire/actions/workflows/release.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript)](https://www.typescriptlang.org)
+<p align="center">
+  <a href="https://github.com/ianoflynnautomation/bjjeire/actions/workflows/ci-main.yml"><img src="https://github.com/ianoflynnautomation/bjjeire/actions/workflows/ci-main.yml/badge.svg?branch=main" alt="CI Main Delivery" /></a>
+  <a href="https://github.com/ianoflynnautomation/bjjeire/actions/workflows/ci-pr.yml"><img src="https://github.com/ianoflynnautomation/bjjeire/actions/workflows/ci-pr.yml/badge.svg" alt="CI PR Validation" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" /></a>
+  <a href="https://dotnet.microsoft.com"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet" alt=".NET 10" /></a>
+  <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react" alt="React 19" /></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript" alt="TypeScript" /></a>
+  <a href="https://www.mongodb.com"><img src="https://img.shields.io/badge/MongoDB-8-47A248?logo=mongodb" alt="MongoDB" /></a>
+</p>
 
 ---
 
-## Overview
+BJJ Éire helps the Irish BJJ community find a gym, plan their competition calendar, and stay up to date with seminars and open mats. It's built as a modern full-stack application — a React SPA served by Caddy, backed by a .NET 10 REST API and MongoDB, deployed to AKS via Flux GitOps behind Cloudflare.
 
-BJJ Éire is an open-source web application that helps the Irish BJJ community discover gyms and stay up to date with upcoming events. It is built as a modern full-stack application — a React SPA served by Caddy, backed by a .NET 10 REST API and MongoDB, deployed to AKS via Flux GitOps with Cloudflare CDN.
+## Features
 
----
+- **Gyms** — browse and search BJJ gyms across all 32 counties
+- **Events** — seminars, camps, and open mats with schedules and pricing
+- **Competitions** — IBJJF, GrappleCity, and national league dates in one place
+- **Stores** — where to buy gis, rashguards, and gear in Ireland
+- **Search & filters** — filter by county, type, and date with paginated results
+- **Light & dark themes** — with a distinctly Irish emerald-and-orange look
 
 ## Tech Stack
 
-| Layer          | Technology                                                                 |
-|----------------|----------------------------------------------------------------------------|
-| Frontend       | React 19, Vite 7, TypeScript, Tailwind CSS 4, TanStack Query v5, React Router 7 |
-| Web Server     | Caddy (HTTP only — TLS terminated at Istio gateway / Cloudflare edge)      |
-| Backend        | .NET 10 Web API, MediatR, AutoMapper, MongoDB.Driver                       |
-| Auth           | Microsoft Entra ID (Azure AD), MSAL Browser                               |
-| CDN & DNS      | Cloudflare (free tier) — proxied DNS, CDN caching, DDoS protection, Web Analytics |
-| Observability  | OpenTelemetry, Prometheus, Grafana, Jaeger, Loki, Seq                      |
-| Infrastructure | AKS, Flux v2 GitOps, Istio service mesh, Helm, Docker, GHCR               |
-| Secrets        | Azure Key Vault + External Secrets Operator                                |
-| Dev Tooling    | .NET Aspire, Docker Compose, Dev Container (VS Code / GitHub Codespaces)   |
+| Layer      | Technology |
+|------------|------------|
+| Frontend   | React 19, Vite 7, TypeScript, Tailwind CSS 4, TanStack Query v5, React Router 7 |
+| Web server | Caddy (HTTP only — TLS terminated at Istio gateway / Cloudflare edge) |
+| Backend    | .NET 10 Web API (Clean Architecture), MediatR, AutoMapper, MongoDB.Driver |
+| Data       | MongoDB, idempotent JSON-file seeder |
+| Delivery   | Docker, GHCR, GitHub Actions, Flux v2 GitOps on AKS, Istio, Cloudflare CDN |
+| Dev tooling | .NET Aspire, Docker Compose, Minikube, Dev Container |
 
----
-
-## Getting Started
+## Quick Start
 
 ### Prerequisites
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop) (or Docker + Docker Compose v2)
-- A `.env` file — copy from `.env.example` (see [Configuration](#configuration))
+- [Docker Desktop](https://www.docker.com/products/docker-desktop) (or Docker + Compose v2)
+- A `.env` file copied from `.env.example`
 - A `secrets/` directory containing `cert_password.txt` and `mongodb_password.txt`
-- An Azure AD app registration for API and SPA authentication
 
-### Quick Start
-
-**Build and run locally from source:**
+### Run with Docker Compose
 
 ```bash
-docker compose --profile app \
-  -f docker-compose.yml \
-  -f docker-compose.override.local.yml \
-  up --build --wait
+# Build and run from source
+docker compose --profile app -f docker-compose.yml -f docker-compose.override.local.yml up --build --wait
+
+# Seed the database with example data
+docker compose --profile seed -f docker-compose.yml -f docker-compose.override.local.yml run --rm seeder
+
+# Tear down
+docker compose --profile app -f docker-compose.yml -f docker-compose.override.local.yml down
 ```
 
-```bash
-docker compose --profile app \
-  -f docker-compose.yml \
-  -f docker-compose.override.local.yml \
-  down
-```
-
-**Pull pre-built images from GitHub Container Registry:**
+Or pull pre-built images from GHCR instead of building:
 
 ```bash
 docker login ghcr.io
@@ -78,60 +76,21 @@ docker compose --profile app \
   up --pull always --wait
 ```
 
-```bash
-docker compose --profile app \
-  -f docker-compose.yml \
-  -f docker-compose.override.ghcr.yml \
-  down
-```
+### Run on Minikube (Kubernetes)
 
----
-
-## Configuration
-
-Copy `.env.example` to `.env` and populate the values:
-
-```env
-ASPNETCORE_ENVIRONMENT=Development
-
-# MongoDB
-MONGODB_USER=admin
-MONGODB_PASSWORD=your-password
-
-# Azure Entra ID — API
-AZURE_AD_TENANT_ID=your-tenant-id
-AZURE_AD_CLIENT_ID=your-api-client-id
-AZURE_AD_AUDIENCE=api://your-api-client-id
-
-# MSAL — SPA (baked in at Docker build time via ARG/ENV)
-VITE_APP_MSAL_CLIENT_ID=your-spa-client-id
-VITE_APP_MSAL_AUTHORITY=https://login.microsoftonline.com/your-tenant-id
-VITE_APP_MSAL_API_SCOPE=api://your-api-client-id/Events.ReadWrite
-
-# Cloudflare Web Analytics (baked in at Docker build time — get token from Cloudflare dashboard)
-VITE_APP_CF_BEACON_TOKEN=your-cf-beacon-token
-
-# GitHub Container Registry (for docker-compose.override.ghcr.yml)
-GHCR_OWNER=your-github-username-or-org
-API_IMAGE_TAG=latest
-FRONTEND_IMAGE_TAG=latest
-```
-
-> The `VITE_APP_*` variables are injected as Docker build arguments and embedded into the frontend bundle at image build time. `VITE_APP_CF_BEACON_TOKEN` is a public token — safe to commit to `.env.example` but keep your real token out of source control. The analytics beacon only loads in production builds and is silently skipped if the token is absent.
-
----
+For a production-like local cluster (Istio, Flux, the works), follow the
+[Minikube local development guide](https://github.com/ianoflynnautomation/bjjeire-deploy/blob/main/bjj-eire/artifact/LOCAL_DEVELOPMENT.md) in the deploy repo.
 
 ## Local Development
 
-The project supports .NET Aspire for an orchestrated local development experience:
+Run the whole backend with .NET Aspire (API, service discovery, dashboard at `https://localhost:17191`):
 
 ```bash
+dotnet dev-certs https --trust   # first time only
 dotnet run --project src/BjjEire.Aspire.AppHost
 ```
 
-This starts the API, wires up service discovery, and opens the Aspire dashboard at `https://localhost:17191`.
-
-For frontend development:
+Run the frontend dev server (`http://localhost:3000`):
 
 ```bash
 cd src/bjjeire-app
@@ -139,231 +98,83 @@ npm install
 npm run dev
 ```
 
-Trust the ASP.NET Core developer certificate if you haven't already:
+### Useful commands
 
 ```bash
-dotnet dev-certs https --trust
-```
-
----
-
-## Testing
-
-**Backend:**
-
-```bash
+# Backend — restore, build, format check, full test suite
 bash build-dotnet.sh
-```
+dotnet test BjjEire.sln --filter "Category=Unit"
 
-This runs restore, build, format checks, and the full test suite (unit + integration).
-
-**Frontend:**
-
-```bash
+# Frontend — typecheck, lint, prettier, vitest
 bash build-react.sh
+cd src/bjjeire-app && npm run lint && npm run typecheck && npm test
 ```
 
-Runs TypeScript type-checking, ESLint, Prettier, and Vitest.
+The project also uses OpenAPI-generated frontend types, Pact consumer tests, and Docker acceptance checks to catch API drift — see the [contract testing strategy](docs/contract-testing.md).
 
-**Unit and integration tests directly:**
+## Project Structure
 
-```bash
-dotnet test BjjEire.sln --filter "Category!=Ignore"
+```text
+BjjEire.sln
+src/
+  BjjEire.Domain/          # Entities and domain logic (no dependencies)
+  BjjEire.Application/     # Use cases — MediatR handlers, validation
+  BjjEire.Infrastructure/  # MongoDB persistence, external services
+  BjjEire.Api/             # Controllers, thin — delegates to MediatR
+  BjjEire.Seeder/          # JSON seed data + idempotent seeding tool
+  BjjEire.Aspire.AppHost/  # Local orchestration
+  bjjeire-app/             # React SPA
+tests/                     # Unit, integration, and contract tests
+docker-compose.yml
 ```
 
-**Contract testing:**
-
-The project uses OpenAPI, generated frontend types, Pact consumer tests, and Docker acceptance contract checks to catch API drift before production.
-
-See [Contract Testing Strategy](docs/contract-testing.md).
-
----
-
-## CI/CD
-
-Two GitHub Actions workflows run on every push and pull request to `main`:
-
-| Workflow | File | Purpose |
-|---|---|---|
-| CI Pipeline | [`ci.yml`](.github/workflows/ci.yml) | Lint, build, and test (.NET + React) |
-| Build & Push | [`build-push-ghcr.yml`](.github/workflows/build-push-ghcr.yml) | Build multi-platform Docker images and push to GHCR |
-| Release | [`release.yml`](.github/workflows/release.yml) | Automate versioned releases via release-please |
-
-Docker images are published to `ghcr.io/ianoflynnautomation/bjjeire-api`, `ghcr.io/ianoflynnautomation/bjjeire-frontend`, and `ghcr.io/ianoflynnautomation/bjjeire-seeder`. Images are tagged with the git SHA, semver version (on tags), and `latest` on `main`.
-
-After a frontend release, the workflow automatically purges the Cloudflare CDN cache for `index.html` so users see the new version immediately.
-
----
-
-## Deployment Architecture
-
-```
-User → Cloudflare CDN (DNS + proxy) → Azure LB → Istio Gateway → HTTPRoute → Pod
-```
-
-The app is deployed to **Azure Kubernetes Service (AKS)** via **Flux v2 GitOps**:
-
-- **Flux ImageUpdateAutomation** watches GHCR for new semver tags and opens PRs to update image tags in the GitOps repo
-- **Istio** service mesh handles mTLS between pods, Gateway API for ingress, and HTTP→HTTPS redirect
-- **cert-manager** provisions wildcard Let's Encrypt TLS certs via Cloudflare DNS-01 challenge
-- **ExternalDNS** manages Cloudflare DNS records (proxied orange-cloud) from Gateway annotations
-- **External Secrets Operator** syncs secrets from Azure Key Vault into Kubernetes
-
-### Repos
-
-| Repo | Purpose |
-|---|---|
-| `bjjeire` (this repo) | App source — API, frontend, seeder, CI/CD |
-| `bjjeire-deploy` | Helm charts — umbrella + sub-charts (api, frontend, mongodb) |
-| `bjjeire-gitops` | Flux GitOps — HelmRelease, ExternalSecrets, NetworkPolicy, image automation |
-| `bjjeire-terraform-azurerm-aks` | Terraform — AKS cluster, storage, identity |
-
----
-
-## GitHub Secrets
-
-### Required for CI/CD (`release.yml`)
-
-| Secret | Purpose |
-|---|---|
-| `VITE_APP_MSAL_CLIENT_ID` | Azure AD SPA client ID (baked into frontend bundle) |
-| `VITE_APP_MSAL_AUTHORITY` | Azure AD authority URL |
-| `VITE_APP_MSAL_API_SCOPE` | API scope for MSAL token requests |
-| `VITE_APP_URL` | Production app URL (e.g. `https://bjjeire.com`) |
-| `VITE_APP_CF_BEACON_TOKEN` | Cloudflare Web Analytics beacon token |
-| `VITE_APP_CONTACT_EMAIL` | Contact email shown in footer |
-| `VITE_APP_SOCIAL_INSTAGRAM_URL` | Instagram profile URL |
-| `VITE_APP_SOCIAL_FACEBOOK_URL` | Facebook page URL |
-| `VITE_APP_GITHUB_URL` | GitHub repo URL |
-| `CLOUDFLARE_ZONE_ID` | Cloudflare zone ID for CDN cache purge |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare API token with `Zone.Cache Purge` permission |
-
-### Azure Key Vault secrets (synced via ESO)
-
-| KV Secret Name | Maps to | Purpose |
-|---|---|---|
-| `bjj-mongodb-root-password` | `ConnectionStrings__Mongodb` | MongoDB root password |
-| `bjj-api-kestrel-cert-password` | Kestrel cert password | HTTPS cert for API pod |
-| `bjj-api-kestrel-pfx` | PFX cert file | Kestrel TLS certificate |
-| `bjj-azure-ad-tenant-id` | `AzureAd__TenantId` | Azure AD tenant |
-| `bjj-azure-ad-client-id` | `AzureAd__ClientId` | Azure AD API client |
-| `bjj-azure-ad-audience` | `AzureAd__Audience` | Azure AD API audience |
-| `bjj-donation-bitcoin-address` | `Donation__BitcoinAddress` | BTC donation address |
-| `ghcr-pat` | GHCR pull secret | Image pull authentication |
-| `cloudflare-api-token` | ExternalDNS + cert-manager | DNS management + TLS provisioning |
-
----
-
----
-
-## Versioning & Releases
-
-This project follows [Semantic Versioning 2.0](https://semver.org) and [Conventional Commits](https://www.conventionalcommits.org).
-
-### How it works
-
-- **API** is versioned independently with the tag prefix `api-v` (e.g. `api-v1.2.3`). Version is resolved at build time by [MinVer](https://github.com/adamralph/minver) — no manual `.csproj` edits needed.
-- **Frontend** is versioned independently with the tag prefix `frontend-v` (e.g. `frontend-v1.2.3`). Version is tracked in `package.json` and exposed at runtime as `__APP_VERSION__`.
-- [release-please](https://github.com/googleapis/release-please) opens a PR automatically when conventional commits land on `main`. Merging the PR creates the git tag, GitHub Release, and CHANGELOG.
-
-### Commit message format
-
-```
-<type>(<optional scope>): <description>
-
-[optional body]
-
-[optional footer — BREAKING CHANGE: ...]
-```
-
-| Type | Effect |
-|---|---|
-| `feat:` | bumps MINOR |
-| `fix:` | bumps PATCH |
-| `feat!:` / `BREAKING CHANGE:` | bumps MAJOR |
-| `chore:`, `docs:`, `refactor:`, `ci:` | no version bump |
-
-### Creating a prerelease
-
-Tag manually with the appropriate suffix:
-
-```bash
-git tag api-v1.2.0-beta.1
-git push origin api-v1.2.0-beta.1
-```
-
-The Docker image will be tagged `1.2.0-beta.1` and the GitHub Release will be marked as a prerelease automatically.
-
----
-
-## Seed Data
-
-The project ships with example gyms and events in `src/BjjEire.Seeder/data/` so the app is useful out of the box. The seeder is idempotent — running it multiple times is safe.
-
-### Run locally (Docker Compose)
-
-Start the app stack first, then seed on demand:
-
-```bash
-docker compose --profile app \
-  -f docker-compose.yml \
-  -f docker-compose.override.local.yml \
-  up --build --wait
-```
-
-```bash
-docker compose --profile seed \
-  -f docker-compose.yml \
-  -f docker-compose.override.local.yml \
-  run --rm seeder
-```
-
-### Run locally (dotnet)
-
-```bash
-# Preview what would change — no writes
-dotnet run --project src/BjjEire.Seeder -- --dry-run
-
-# Seed all collections
-dotnet run --project src/BjjEire.Seeder
-
-# Seed a single collection
-dotnet run --project src/BjjEire.Seeder -- --collection Gym
-
-# Override environment gate (e.g. pointing at a staging DB)
-ConnectionStrings__Mongodb="mongodb://user:pass@host:27017/bjjeire" \
-  dotnet run --project src/BjjEire.Seeder -- --force
-```
-
-### Adding new data
-
-1. Edit `src/BjjEire.Seeder/data/gyms.json` or `data/bjj-events.json`
-2. Each document must have a stable `id` field (24-character hex ObjectId) — generate one with `python3 -c "from bson import ObjectId; print(ObjectId())"`
-3. Open a pull request — CI validates JSON schema on every PR
-4. After merge, a maintainer applies the seed to production
-
-### Seed a new collection type
-
-1. Add a JSON file to `src/BjjEire.Seeder/data/`
-2. Register it in `src/BjjEire.Seeder/CollectionRunner.cs`:
-
-```csharp
-("Instructor", s => s.SeedAsync<Instructor>("Instructor", "data/instructors.json")),
-```
-
----
+Dependencies flow inward only: `Domain ← Application ← Infrastructure ← Api`.
 
 ## Contributing
 
-Contributions are welcome. Please open an issue to discuss any significant changes before submitting a pull request.
+Contributions are very welcome — especially **adding gyms, events, and competitions**. You don't need to write any code:
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feat/your-feature`
-3. Commit your changes following [Conventional Commits](https://www.conventionalcommits.org) — enforced by commitlint
-4. Open a pull request against `main`
+1. Add a JSON file under `src/BjjEire.Seeder/data/gyms/`, `data/bjj-events/`, `data/competitions/`, or `data/stores/` — copy the `_template.json` in that folder as a starting point
+2. Give the document a stable 24-character hex `id` (generate one with `python3 -c "from bson import ObjectId; print(ObjectId())"`)
+3. Validate locally: `dotnet run --project src/BjjEire.Seeder -- --validate` (no database needed)
+4. Open a pull request — CI validates the JSON schema automatically, and a maintainer applies the seed to production after merge
 
----
+> Heads-up: coordinates are GeoJSON, so the order is `[longitude, latitude]`.
+
+For code changes, please open an issue first to discuss significant work, use [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `chore:` — enforced by commitlint), and follow TDD. Releases are automated with [release-please](https://github.com/googleapis/release-please) and semantic versioning. See [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
+
+## Deployment & GitOps
+
+The app runs on **Azure Kubernetes Service** and is delivered entirely via **Flux v2 GitOps**:
+
+```text
+User → Cloudflare CDN → Azure LB → Istio Gateway → HTTPRoute → Pod
+```
+
+- CI builds multi-platform images and pushes them to GHCR
+- Flux ImageUpdateAutomation watches GHCR for new semver tags and opens PRs against the GitOps repo
+- Istio handles ingress and pod-to-pod mTLS; cert-manager + ExternalDNS manage TLS and Cloudflare DNS
+- External Secrets Operator syncs secrets from Azure Key Vault
+
+### Related repositories
+
+| Repo | Purpose |
+|------|---------|
+| [`bjjeire`](https://github.com/ianoflynnautomation/bjjeire) (this repo) | App source — API, frontend, seeder, CI/CD |
+| [`bjjeire-deploy`](https://github.com/ianoflynnautomation/bjjeire-deploy) | Helm charts + Minikube local setup |
+| [`bjjeire-gitops`](https://github.com/ianoflynnautomation/bjjeire-gitops) | Flux GitOps — HelmReleases, secrets, image automation |
+| [`bjjeire-terraform-azurerm-aks`](https://github.com/ianoflynnautomation/bjjeire-terraform-azurerm-aks) | Terraform — AKS cluster and Azure infrastructure |
+| [`bjjeire-tests`](https://github.com/ianoflynnautomation/bjjeire-tests) | Acceptance and end-to-end tests |
+
+## Troubleshooting
+
+- **API won't start / TLS errors** — trust the dev certificate: `dotnet dev-certs https --trust`, and check `secrets/cert_password.txt` matches your `.env`
+- **Empty gym/event lists** — run the seeder (see [Quick Start](#quick-start)); it's idempotent, so re-running is safe
+- **MongoDB only** — `docker compose --profile app up -d mongodb` starts just the database for use with `dotnet run`
+- **Seeder can't connect** — set `ConnectionStrings__Mongodb` in your shell or `.env`; use `--dry-run` to preview changes without writing
+- **Ports** — API on `https://localhost:5001`, frontend dev server on `http://localhost:3000`, Aspire dashboard on `https://localhost:17191`
 
 ## License
 
 MIT — Copyright (c) BJJ Éire contributors. See [LICENSE](LICENSE) for details.
+
