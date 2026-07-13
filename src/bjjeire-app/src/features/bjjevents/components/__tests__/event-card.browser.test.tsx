@@ -12,108 +12,93 @@ import {
   EventCardTestIds,
 } from '@/constants/eventDataTestIds'
 
-// These tests verify browser-native behaviors that jsdom cannot reliably model:
-// 1. :focus-within pseudo-class — the browser computes this from the real focus state
-// 2. disabled attribute removes element from the Tab sequence natively
-//
-// Each test clicks document.body first to activate the page in Playwright headless —
-// keyboard events (Tab) are only routed after at least one interaction.
-
 describe('EventCard (browser)', () => {
-  describe(':focus-within pseudo-class', () => {
-    it('given a rendered card, when a child link receives keyboard focus, then the card matches :focus-within', async () => {
-      const screen = await render(
-        <EventCard
-          event={MOCK_EVENT_FULL}
-          data-testid={EventsPageTestIds.LIST_ITEM}
-        />
-      )
-      const card = screen.getByTestId(EventsPageTestIds.LIST_ITEM).element()
+  it('given a card, when a child link gains focus, then :focus-within matches', async () => {
+    const screen = await render(
+      <EventCard
+        event={MOCK_EVENT_FULL}
+        data-testid={EventsPageTestIds.LIST_ITEM}
+      />
+    )
+    const card = screen.getByTestId(EventsPageTestIds.LIST_ITEM).element()
 
-      await page.elementLocator(document.body).click()
-      expect(card.matches(':focus-within')).toBe(false)
+    await page.elementLocator(document.body).click()
+    expect(card.matches(':focus-within')).toBe(false)
 
-      await userEvent.tab()
-      expect(card.matches(':focus-within')).toBe(true)
-    })
-
-    it('given a card with a focused child, when focus leaves, then the card no longer matches :focus-within', async () => {
-      const screen = await render(
-        <EventCard
-          event={MOCK_EVENT_FULL}
-          data-testid={EventsPageTestIds.LIST_ITEM}
-        />
-      )
-      const card = screen.getByTestId(EventsPageTestIds.LIST_ITEM).element()
-
-      await page.elementLocator(document.body).click()
-      await userEvent.tab()
-      expect(card.matches(':focus-within')).toBe(true)
-      ;(document.activeElement as HTMLElement | null)?.blur()
-      expect(card.matches(':focus-within')).toBe(false)
-    })
+    await userEvent.tab()
+    expect(card.matches(':focus-within')).toBe(true)
   })
 
-  describe('Tab sequence', () => {
-    it('given an event without a URL, when tabbing through the card, then the disabled info button is skipped', async () => {
-      const screen = await render(
-        <EventCard
-          event={MOCK_EVENT_NO_URL}
-          data-testid={EventsPageTestIds.LIST_ITEM}
-        />
-      )
+  it('given a focused card, when focus leaves, then :focus-within clears', async () => {
+    const screen = await render(
+      <EventCard
+        event={MOCK_EVENT_FULL}
+        data-testid={EventsPageTestIds.LIST_ITEM}
+      />
+    )
+    const card = screen.getByTestId(EventsPageTestIds.LIST_ITEM).element()
 
-      const disabledButton = screen
-        .getByTestId(EventCardTestIds.BUTTON)
-        .element()
-      expect(disabledButton.tagName).toBe('BUTTON')
-      await expect
-        .element(screen.getByTestId(EventCardTestIds.BUTTON))
-        .toBeDisabled()
+    await page.elementLocator(document.body).click()
+    await userEvent.tab()
+    expect(card.matches(':focus-within')).toBe(true)
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    expect(card.matches(':focus-within')).toBe(false)
+  })
 
-      await page.elementLocator(document.body).click()
-      let tabCount = 0
-      while (tabCount < 10) {
-        await userEvent.tab()
-        expect(document.activeElement).not.toBe(disabledButton)
-        if (document.activeElement === document.body) {
-          break
-        }
-        tabCount++
+  it('given no event URL, when tabbing, then the disabled button is skipped', async () => {
+    const screen = await render(
+      <EventCard
+        event={MOCK_EVENT_NO_URL}
+        data-testid={EventsPageTestIds.LIST_ITEM}
+      />
+    )
+
+    const disabledButton = screen.getByTestId(EventCardTestIds.BUTTON).element()
+    expect(disabledButton.tagName).toBe('BUTTON')
+    await expect
+      .element(screen.getByTestId(EventCardTestIds.BUTTON))
+      .toBeDisabled()
+
+    await page.elementLocator(document.body).click()
+    let tabCount = 0
+    while (tabCount < 10) {
+      await userEvent.tab()
+      expect(document.activeElement).not.toBe(disabledButton)
+      if (document.activeElement === document.body) {
+        break
       }
-    })
-
-    it('given an event without a URL, when tabbing into the card, then the map link still receives focus', async () => {
-      const screen = await render(
-        <EventCard
-          event={MOCK_EVENT_MINIMAL}
-          data-testid={EventsPageTestIds.LIST_ITEM}
-        />
-      )
-
-      await page.elementLocator(document.body).click()
-      await userEvent.tab()
-      expect(document.activeElement).toBe(
-        screen.getByTestId(EventCardTestIds.ADDRESS_LINK).element()
-      )
-    })
+      tabCount++
+    }
   })
 
-  describe('Keyboard focus indicator', () => {
-    it('given a rendered card, when a link is focused via keyboard Tab, then it matches :focus-visible', async () => {
-      await render(
-        <EventCard
-          event={MOCK_EVENT_FULL}
-          data-testid={EventsPageTestIds.LIST_ITEM}
-        />
-      )
+  it('given no event URL, when tabbing in, then the map link gains focus', async () => {
+    const screen = await render(
+      <EventCard
+        event={MOCK_EVENT_MINIMAL}
+        data-testid={EventsPageTestIds.LIST_ITEM}
+      />
+    )
 
-      await page.elementLocator(document.body).click()
-      await userEvent.tab()
-      const focused = document.activeElement as HTMLElement
+    await page.elementLocator(document.body).click()
+    await userEvent.tab()
+    expect(document.activeElement).toBe(
+      screen.getByTestId(EventCardTestIds.ADDRESS_LINK).element()
+    )
+  })
 
-      expect(focused.tagName).toBe('A')
-      expect(focused.matches(':focus-visible')).toBe(true)
-    })
+  it('given a card, when a link is focused via Tab, then :focus-visible matches', async () => {
+    await render(
+      <EventCard
+        event={MOCK_EVENT_FULL}
+        data-testid={EventsPageTestIds.LIST_ITEM}
+      />
+    )
+
+    await page.elementLocator(document.body).click()
+    await userEvent.tab()
+    const focused = document.activeElement as HTMLElement
+
+    expect(focused.tagName).toBe('A')
+    expect(focused.matches(':focus-visible')).toBe(true)
   })
 })

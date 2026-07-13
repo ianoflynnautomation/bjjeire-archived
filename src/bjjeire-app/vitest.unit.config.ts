@@ -10,6 +10,7 @@ export default mergeConfig(
       name: 'unit',
       environment: 'jsdom',
       setupFiles: './src/testing/setup-tests.ts',
+      sequence: { groupOrder: 1 },
       maxWorkers: process.env.CI ? 4 : undefined,
       maxConcurrency: process.env.CI ? 5 : 10,
       slowTestThreshold: 500,
