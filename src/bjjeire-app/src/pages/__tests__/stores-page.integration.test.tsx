@@ -1,6 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
-import { server } from '@/testing/msw/server'
+import { describe, it, expect } from 'vitest'
 import {
   createStore,
   createPaginatedStores,
@@ -13,19 +12,15 @@ import {
   seedStoresPaged,
 } from '@/features/stores/testing/stores-test-helpers'
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
-
 describe('StoresPage Integration (API + Query + UI)', () => {
-  it('shows loading state while data is being fetched', () => {
+  it('given a pending API request, when the page renders, then a loading indicator is shown', () => {
     seedStoresPending()
     renderStoresPage()
 
     expect(screen.getByRole('status')).toBeInTheDocument()
   })
 
-  it('shows error state and retry button when the API fails', async () => {
+  it('given a failing API, when the page renders, then a retry button is shown', async () => {
     seedStoresError()
     renderStoresPage()
 
@@ -34,14 +29,14 @@ describe('StoresPage Integration (API + Query + UI)', () => {
     )
   })
 
-  it('shows empty state when no stores are returned', async () => {
+  it('given the API returns no stores, when the page renders, then the empty state is shown', async () => {
     seedStores([])
     renderStoresPage()
 
     expect(await screen.findByText('No Stores Found')).toBeInTheDocument()
   })
 
-  it('renders store cards when data loads successfully', async () => {
+  it('given the API returns stores, when the page renders, then a card is shown for each store', async () => {
     seedStores([
       createStore({ name: 'Tatami Fightwear' }),
       createStore({ name: 'Scramble Brand' }),
@@ -52,7 +47,7 @@ describe('StoresPage Integration (API + Query + UI)', () => {
     expect(screen.getByText('Scramble Brand')).toBeInTheDocument()
   })
 
-  it('filters stores by search term', async () => {
+  it('given loaded stores, when the user types a search term, then only matching stores remain visible', async () => {
     seedStores([
       createStore({ name: 'Tatami Fightwear', description: 'Premium gis' }),
       createStore({ name: 'Scramble Brand', description: 'Casual apparel' }),
@@ -70,7 +65,7 @@ describe('StoresPage Integration (API + Query + UI)', () => {
     expect(screen.getByText('Scramble Brand')).toBeInTheDocument()
   })
 
-  it('fetches the next page when the user uses pagination controls', async () => {
+  it('given multiple result pages, when the user clicks next page, then the next page is fetched and shown', async () => {
     const storePage1 = createStore({ name: 'Tatami Fightwear' })
     const storePage2 = createStore({ name: 'Scramble Brand' })
 

@@ -13,23 +13,14 @@
         "format": "date-time"
       },
       "createdBy": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "updatedOnUtc": {
-        "type": [
-          "null",
-          "string"
-        ],
+        "type": ["null", "string"],
         "format": "date-time"
       },
       "updatedBy": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "id": {
         "type": "string"
@@ -38,10 +29,7 @@
         "type": "string"
       },
       "description": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "type": {
         "$ref": "#/items/definitions/BjjEventType"
@@ -53,10 +41,7 @@
         "$ref": "#/items/definitions/EventStatus"
       },
       "statusReason": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "socialMedia": {
         "$ref": "#/items/definitions/SocialMedia"
@@ -94,18 +79,8 @@
       "BjjEventType": {
         "type": "integer",
         "description": "",
-        "x-enumNames": [
-          "OpenMat",
-          "Seminar",
-          "Camp",
-          "Other"
-        ],
-        "enum": [
-          0,
-          1,
-          3,
-          4
-        ]
+        "x-enumNames": ["OpenMat", "Seminar", "Camp", "Other"],
+        "enum": [0, 1, 3, 4]
       },
       "Organizer": {
         "type": "object",
@@ -131,43 +106,23 @@
           "Completed",
           "Canceled"
         ],
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ]
+        "enum": [0, 1, 2, 3, 4, 5, 6]
       },
       "SocialMedia": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "instagram": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "facebook": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "x": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "youTube": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           }
         }
       },
@@ -210,39 +165,8 @@
           "Tyrone"
         ],
         "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          19,
-          20,
-          21,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          28,
-          29,
-          30,
-          31,
-          32
+          0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+          20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32
         ]
       },
       "Location": {
@@ -275,16 +199,10 @@
             }
           },
           "placeName": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "placeId": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           }
         }
       },
@@ -293,24 +211,15 @@
         "additionalProperties": false,
         "properties": {
           "startDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date-time"
           },
           "endDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date-time"
           },
           "hours": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "items": {
               "$ref": "#/items/definitions/BjjEventHours"
             }
@@ -346,15 +255,7 @@
           "Friday",
           "Saturday"
         ],
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ]
+        "enum": [0, 1, 2, 3, 4, 5, 6]
       },
       "PricingModel": {
         "type": "object",
@@ -368,35 +269,19 @@
             "format": "decimal"
           },
           "durationDays": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32"
           },
           "currency": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           }
         }
       },
       "PricingType": {
         "type": "integer",
         "description": "",
-        "x-enumNames": [
-          "Free",
-          "FlatRate",
-          "PerSession",
-          "PerDay"
-        ],
-        "enum": [
-          0,
-          1,
-          2,
-          3
-        ]
+        "x-enumNames": ["Free", "FlatRate", "PerSession", "PerDay"],
+        "enum": [0, 1, 2, 3]
       }
     }
   }

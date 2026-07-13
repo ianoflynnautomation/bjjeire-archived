@@ -10,9 +10,6 @@ export function baseTestConfig(): UserConfig {
     test: {
       globals: true,
       restoreMocks: true,
-      reporters: process.env.GITHUB_ACTIONS
-        ? ['default', 'github-actions']
-        : ['default'],
     },
   }
 }

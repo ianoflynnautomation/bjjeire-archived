@@ -17,10 +17,7 @@
       "venue": "Oceanic Jiu-Jitsu",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.4397842,
-          51.8691348
-        ],
+        "coordinates": [-8.4397842, 51.8691348],
         "placeName": "Donnybrook Commercial Centre, Ardarrig, Cork",
         "placeId": "ChIJXfpot4aFREgRMXfmS74F6BU"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://oceanic-jiu-jitsu.gymdesk.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c801b95035ccdc53d84736/69c801b95035ccdc53d84736-lg.webp",

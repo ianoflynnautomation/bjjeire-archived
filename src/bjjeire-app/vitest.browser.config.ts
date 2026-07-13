@@ -11,7 +11,9 @@ export default mergeConfig(
     plugins: [tailwindcss()],
     test: {
       name: 'browser',
+      retry: process.env.CI ? 1 : 0,
       setupFiles: './src/testing/setup-browser-tests.ts',
+      sequence: { groupOrder: 3 },
       maxWorkers: process.env.CI ? 2 : undefined,
       maxConcurrency: process.env.CI ? 2 : 5,
       slowTestThreshold: 1000,

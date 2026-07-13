@@ -165,5 +165,7 @@ CLAUDE.local.md
 .claude/projects/
 .claude/todos/
 
-
-/tools/
+/tools/*
+!/tools/images/
+/tools/images/*
+!/tools/images/processed/

@@ -17,10 +17,7 @@
       "venue": "East Coast Jiu Jitsu Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.1340873,
-          53.2929593
-        ],
+        "coordinates": [-6.1340873, 53.2929593],
         "placeName": "Marine Rd, Dún Laoghaire, Co. Dublin",
         "placeId": "ChIJqbrv05wIZ0gRe9oUg8OxS74"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://ecjja.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c7dcd34ff411a23776b110/69c7dcd34ff411a23776b110-lg.webp",

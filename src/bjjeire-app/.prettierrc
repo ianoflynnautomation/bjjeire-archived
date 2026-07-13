@@ -1,11 +1,11 @@
 {
-    "trailingComma": "es5",
-    "tabWidth": 2,
-    "singleQuote": true,
-    "semi": false,
-    "printWidth": 80,
-    "useTabs": false,
-    "bracketSpacing": true,
-    "arrowParens": "avoid",
-    "endOfLine": "lf"
-  }
+  "trailingComma": "es5",
+  "tabWidth": 2,
+  "singleQuote": true,
+  "semi": false,
+  "printWidth": 80,
+  "useTabs": false,
+  "bracketSpacing": true,
+  "arrowParens": "avoid",
+  "endOfLine": "lf"
+}

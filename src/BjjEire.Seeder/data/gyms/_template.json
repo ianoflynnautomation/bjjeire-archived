@@ -31,10 +31,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://example.com",
     "timetableUrl": null,
     "imageUrl": null,

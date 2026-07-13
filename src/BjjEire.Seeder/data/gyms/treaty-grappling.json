@@ -17,10 +17,7 @@
       "venue": "Treaty Grappling",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.6477739,
-          52.6533924
-        ],
+        "coordinates": [-8.6477739, 52.6533924],
         "placeName": "Ashdown Centre, S Circular Rd, Limerick",
         "placeId": "ChIJQyk5AcNdW0gREVJrvpxWzqQ"
       }

@@ -6,18 +6,28 @@
     "status": "Active",
     "county": "Dublin",
     "affiliation": null,
-    "trialOffer": { "isAvailable": false, "freeClasses": null, "freeDays": null, "notes": null },
+    "trialOffer": {
+      "isAvailable": false,
+      "freeClasses": null,
+      "freeDays": null,
+      "notes": null
+    },
     "location": {
       "address": "8 Swords Road, Santry, Dublin 9, Ireland",
       "venue": "Northside Mat Room",
       "coordinates": {
         "type": "Point",
-        "coordinates": [-6.2540, 53.3980],
+        "coordinates": [-6.254, 53.398],
         "placeName": "Santry, Co. Dublin",
         "placeId": null
       }
     },
-    "socialMedia": { "instagram": null, "facebook": null, "x": null, "youTube": null },
+    "socialMedia": {
+      "instagram": null,
+      "facebook": null,
+      "x": null,
+      "youTube": null
+    },
     "offeredClasses": ["BJJNoGiAllLevels", "Wrestling"],
     "website": "https://northside-mat-room.example.ie/",
     "timetableUrl": null,

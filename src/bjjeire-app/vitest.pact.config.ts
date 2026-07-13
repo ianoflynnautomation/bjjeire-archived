@@ -7,9 +7,11 @@ export default mergeConfig(
   baseTestConfig(),
   defineConfig({
     test: {
+      name: 'pact',
       environment: 'node',
       include: ['src/**/*.pact.test.ts'],
       exclude: sharedExclude,
+      sequence: { groupOrder: 4 },
       fileParallelism: false,
       maxWorkers: 1,
       maxConcurrency: 1,

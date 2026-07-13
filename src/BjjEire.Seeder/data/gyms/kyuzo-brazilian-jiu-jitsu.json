@@ -17,10 +17,7 @@
       "venue": "Kyuzo Brazilian Jiu Jitsu",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.3268512,
-          53.3781139
-        ],
+        "coordinates": [-6.3268512, 53.3781139],
         "placeName": "The Village Centre, Rathborne Dr, Dublin 15",
         "placeId": "ChIJPxe1gZUNZ0gRDNqARmV1PcA"
       }

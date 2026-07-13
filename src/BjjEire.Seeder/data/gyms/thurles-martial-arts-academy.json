@@ -17,10 +17,7 @@
       "venue": "Thurles Martial Arts Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -7.8215364,
-          52.6734212
-        ],
+        "coordinates": [-7.8215364, 52.6734212],
         "placeName": "Garryvicleheen, Thurles, Co. Tipperary",
         "placeId": "ChIJvehHQenEXEgR2gVgeqKdeH4"
       }
@@ -31,11 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels",
-      "MuayThai"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels", "MuayThai"],
     "website": null,
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c81c032eeb5e6ae9cde95b/69c81c032eeb5e6ae9cde95b-lg.webp",

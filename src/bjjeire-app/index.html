@@ -23,7 +23,10 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="BJJ Éire" />
-    <meta property="og:title" content="BJJ Éire — Find BJJ Events &amp; Gyms Across Ireland" />
+    <meta
+      property="og:title"
+      content="BJJ Éire — Find BJJ Events &amp; Gyms Across Ireland"
+    />
     <meta
       property="og:description"
       content="Discover Brazilian Jiu-Jitsu tournaments, seminars, open mats, and gyms across Ireland. The community-first directory for BJJ in Ireland."
@@ -32,17 +35,26 @@
     <meta property="og:image" content="%VITE_APP_URL%/og-image.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="BJJ Éire — Ireland's BJJ directory" />
+    <meta
+      property="og:image:alt"
+      content="BJJ Éire — Ireland's BJJ directory"
+    />
 
     <!-- Twitter card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BJJ Éire — Find BJJ Events &amp; Gyms Across Ireland" />
+    <meta
+      name="twitter:title"
+      content="BJJ Éire — Find BJJ Events &amp; Gyms Across Ireland"
+    />
     <meta
       name="twitter:description"
       content="Discover Brazilian Jiu-Jitsu tournaments, seminars, open mats, and gyms across Ireland."
     />
     <meta name="twitter:image" content="%VITE_APP_URL%/og-image.png" />
-    <meta name="twitter:image:alt" content="BJJ Éire — Ireland's BJJ directory" />
+    <meta
+      name="twitter:image:alt"
+      content="BJJ Éire — Ireland's BJJ directory"
+    />
 
     <link rel="icon" type="image/svg+xml" href="/bjjeire.svg" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -56,7 +68,9 @@
     <script>
       ;(function () {
         var s = localStorage.getItem('bjjeire-theme')
-        var dark = s === 'dark' || (!s && globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
+        var dark =
+          s === 'dark' ||
+          (!s && globalThis.matchMedia('(prefers-color-scheme: dark)').matches)
         if (dark) document.documentElement.classList.add('dark')
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
       })()

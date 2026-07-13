@@ -19,10 +19,7 @@
         "type": "Point",
         "placeName": "Galway City Centre",
         "placeId": null,
-        "coordinates": [
-          -9.0568,
-          53.2707
-        ]
+        "coordinates": [-9.0568, 53.2707]
       }
     },
     "socialMedia": {

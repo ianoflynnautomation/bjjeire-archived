@@ -23,18 +23,24 @@ describe('parseRepoPath', () => {
     ['https://github.com/owner/repo#readme', 'owner/repo'],
     ['http://github.com/owner/repo', 'owner/repo'],
     ['github.com/owner/repo', 'owner/repo'],
-  ])('extracts repo path from "%s"', (url, expected) => {
-    expect(parseRepoPath(url)).toBe(expected)
-  })
+  ])(
+    'given the URL "%s", when it is parsed, then the repo path is extracted',
+    (url, expected) => {
+      expect(parseRepoPath(url)).toBe(expected)
+    }
+  )
 
   it.each([
     [''],
     ['https://gitlab.com/owner/repo'],
     ['not-a-url'],
     ['https://github.com/owner'],
-  ])('returns undefined for "%s"', url => {
-    expect(parseRepoPath(url)).toBeUndefined()
-  })
+  ])(
+    'given the non-repo URL "%s", when it is parsed, then undefined is returned',
+    url => {
+      expect(parseRepoPath(url)).toBeUndefined()
+    }
+  )
 })
 
 describe('useGitHubRepo', () => {
@@ -42,14 +48,14 @@ describe('useGitHubRepo', () => {
     vi.restoreAllMocks()
   })
 
-  it('returns undefined stars when no URL is provided', () => {
+  it('given no URL, when the hook renders, then stars are undefined', () => {
     const { result } = renderHook(() => useGitHubRepo(undefined), {
       wrapper: makeHookWrapper(),
     })
     expect(result.current.stars).toBeUndefined()
   })
 
-  it('returns undefined stars when the URL has no recognizable repo path', () => {
+  it('given a non-GitHub URL, when the hook renders, then stars are undefined', () => {
     const { result } = renderHook(
       () => useGitHubRepo('https://gitlab.com/owner/repo'),
       { wrapper: makeHookWrapper() }
@@ -57,13 +63,13 @@ describe('useGitHubRepo', () => {
     expect(result.current.stars).toBeUndefined()
   })
 
-  it('does not call fetch when disabled', () => {
+  it('given no URL, when the hook renders, then no network request is made', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     renderHook(() => useGitHubRepo(undefined), { wrapper: makeHookWrapper() })
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('fetches the correct GitHub API URL', async () => {
+  it('given a GitHub repo URL, when the hook fetches, then the GitHub API is called for that repo', async () => {
     mockFetchSuccess({ stargazers_count: 42, forks_count: 5 })
 
     const { result } = renderHook(
@@ -79,7 +85,7 @@ describe('useGitHubRepo', () => {
     )
   })
 
-  it('returns star count on success', async () => {
+  it('given the API returns repo data, when the fetch resolves, then the star count is returned', async () => {
     mockFetchSuccess({ stargazers_count: 42, forks_count: 5 })
 
     const { result } = renderHook(
@@ -90,27 +96,20 @@ describe('useGitHubRepo', () => {
     await waitFor(() => expect(result.current.stars).toBe(42))
   })
 
-  it('returns undefined stars when the API responds with an error status', async () => {
-    mockFetchError(500)
+  it.each([[500], [404]])(
+    'given the API responds with status %i, when the fetch resolves, then stars are undefined',
+    async status => {
+      mockFetchError(status)
 
-    const { result } = renderHook(
-      () => useGitHubRepo('https://github.com/owner/repo'),
-      { wrapper: makeHookWrapper() }
-    )
+      const { result } = renderHook(
+        () => useGitHubRepo('https://github.com/owner/repo'),
+        { wrapper: makeHookWrapper() }
+      )
 
-    await waitFor(() => expect(vi.mocked(globalThis.fetch)).toHaveBeenCalled())
-    expect(result.current.stars).toBeUndefined()
-  })
-
-  it('returns undefined stars on a 404 response', async () => {
-    mockFetchError(404)
-
-    const { result } = renderHook(
-      () => useGitHubRepo('https://github.com/owner/repo'),
-      { wrapper: makeHookWrapper() }
-    )
-
-    await waitFor(() => expect(vi.mocked(globalThis.fetch)).toHaveBeenCalled())
-    expect(result.current.stars).toBeUndefined()
-  })
+      await waitFor(() =>
+        expect(vi.mocked(globalThis.fetch)).toHaveBeenCalled()
+      )
+      expect(result.current.stars).toBeUndefined()
+    }
+  )
 })

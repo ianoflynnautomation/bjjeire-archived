@@ -25,7 +25,7 @@ function TrapHarness({ isActive, onClose }: HarnessProps): JSX.Element {
 }
 
 describe('useFocusTrap', () => {
-  it('calls onClose when Escape is pressed while active', () => {
+  it('given an active trap, when Escape is pressed, then the close handler fires', () => {
     const onClose = vi.fn()
     render(<TrapHarness isActive onClose={onClose} />)
 
@@ -34,7 +34,7 @@ describe('useFocusTrap', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('does not listen for Escape when inactive', () => {
+  it('given an inactive trap, when Escape is pressed, then nothing happens', () => {
     const onClose = vi.fn()
     render(<TrapHarness isActive={false} onClose={onClose} />)
 
@@ -43,7 +43,7 @@ describe('useFocusTrap', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it('locks body scroll while active and restores it on deactivation', () => {
+  it('given an active trap, when it unmounts, then body scroll is locked while active and restored after', () => {
     const { unmount } = render(<TrapHarness isActive onClose={vi.fn()} />)
 
     expect(document.body.style.overflow).toBe('hidden')
@@ -53,7 +53,7 @@ describe('useFocusTrap', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('wraps focus from the last to the first element on Tab', () => {
+  it('given focus on the last element, when Tab is pressed, then focus wraps to the first element', () => {
     render(<TrapHarness isActive onClose={vi.fn()} />)
 
     screen.getByTestId('last').focus()
@@ -62,7 +62,7 @@ describe('useFocusTrap', () => {
     expect(screen.getByTestId('first')).toHaveFocus()
   })
 
-  it('wraps focus from the first to the last element on Shift+Tab', () => {
+  it('given focus on the first element, when Shift+Tab is pressed, then focus wraps to the last element', () => {
     render(<TrapHarness isActive onClose={vi.fn()} />)
 
     screen.getByTestId('first').focus()
@@ -71,7 +71,7 @@ describe('useFocusTrap', () => {
     expect(screen.getByTestId('last')).toHaveFocus()
   })
 
-  it('restores focus to the previously focused element on deactivation', () => {
+  it('given a trap that was activated, when it deactivates, then focus returns to the previously focused element', () => {
     const { rerender } = render(
       <TrapHarness isActive={false} onClose={vi.fn()} />
     )

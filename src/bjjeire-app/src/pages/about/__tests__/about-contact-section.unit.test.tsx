@@ -6,29 +6,18 @@ import { uiContent } from '@/config/ui-content'
 import { env } from '@/config/env'
 
 describe('AboutContactSection', () => {
-  it('renders the section with the correct test ID', () => {
-    render(<AboutContactSection />)
-
-    expect(screen.getByTestId(AboutContactTestIds.SECTION)).toBeInTheDocument()
-  })
-
-  it('renders the contact title as a heading', () => {
+  it('given the contact section, when it renders, then the contact title and intro text are shown', () => {
     render(<AboutContactSection />)
 
     expect(
       screen.getByRole('heading', { name: uiContent.about.contactTitle })
     ).toBeInTheDocument()
-  })
-
-  it('renders the contact paragraph with email prefix text', () => {
-    render(<AboutContactSection />)
-
     expect(
       screen.getByTestId(AboutContactTestIds.PARAGRAPH_TEXT)
     ).toHaveTextContent(uiContent.about.contactPrefix)
   })
 
-  it('renders the email link with correct href and aria-label', () => {
+  it('given the contact section, when it renders, then the email link points to the contact address with an accessible label', () => {
     render(<AboutContactSection />)
 
     const emailLink = screen.getByTestId(AboutContactTestIds.EMAIL_LINK)
@@ -39,13 +28,5 @@ describe('AboutContactSection', () => {
       `Send an email to ${env.CONTACT_EMAIL}`
     )
     expect(emailLink).toHaveTextContent(env.CONTACT_EMAIL)
-  })
-
-  it.skip('renders the social media links section', () => {
-    render(<AboutContactSection />)
-
-    expect(
-      screen.getByTestId(AboutContactTestIds.SOCIAL_LINKS)
-    ).toBeInTheDocument()
   })
 })

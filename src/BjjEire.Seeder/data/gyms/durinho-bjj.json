@@ -17,10 +17,7 @@
       "venue": "Durinho BJJ",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -9.0594704,
-          53.268991
-        ],
+        "coordinates": [-9.0594704, 53.268991],
         "placeName": "6 Munster Ave, Galway",
         "placeId": "ChIJYf0T0diXW0gRJQKZCtSl46k"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://durinhobjj.team/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c80ce393f12d1e2aa82b78/69c80ce393f12d1e2aa82b78-lg.webp",

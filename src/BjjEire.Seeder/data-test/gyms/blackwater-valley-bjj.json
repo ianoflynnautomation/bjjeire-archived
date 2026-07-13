@@ -6,7 +6,12 @@
     "status": "Active",
     "county": "Cork",
     "affiliation": null,
-    "trialOffer": { "isAvailable": true, "freeClasses": 1, "freeDays": null, "notes": "One free trial class." },
+    "trialOffer": {
+      "isAvailable": true,
+      "freeClasses": 1,
+      "freeDays": null,
+      "notes": "One free trial class."
+    },
     "location": {
       "address": "1 Riverside Walk, Fermoy, Co. Cork, Ireland",
       "venue": "Blackwater Valley BJJ",
@@ -17,7 +22,12 @@
         "placeId": null
       }
     },
-    "socialMedia": { "instagram": null, "facebook": null, "x": null, "youTube": null },
+    "socialMedia": {
+      "instagram": null,
+      "facebook": null,
+      "x": null,
+      "youTube": null
+    },
     "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://blackwater-valley-bjj.example.ie/",
     "timetableUrl": null,

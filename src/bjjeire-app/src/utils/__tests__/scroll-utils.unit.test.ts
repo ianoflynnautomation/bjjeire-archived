@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { scrollToTop } from '@/utils/scroll-utils'
 
 describe('scrollToTop', () => {
-  it('scrolls the window to the top with smooth behaviour', () => {
+  it('given a scrolled page, when scrollToTop is called, then the window scrolls smoothly to the top', () => {
     const spy = vi.spyOn(globalThis, 'scrollTo').mockImplementation(() => {})
 
     scrollToTop()

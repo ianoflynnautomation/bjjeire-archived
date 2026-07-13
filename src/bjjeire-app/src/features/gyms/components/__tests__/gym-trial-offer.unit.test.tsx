@@ -3,70 +3,61 @@ import { describe, it, expect } from 'vitest'
 import { GymTrialOffer } from './../gym-card/gym-trial-offer'
 import type { TrialOfferDto } from '@/types/gyms'
 
-describe('GymTrialOffer Component', () => {
-  describe('Rendering Logic', () => {
-    it('should render nothing if the trialOffer prop is undefined', () => {
-      // Arrange
-      const { container } = render(<GymTrialOffer trialOffer={undefined} />)
-      // Assert
-      expect(container).toBeEmptyDOMElement()
-    })
-
-    it('should render nothing if the trial is not available', () => {
-      // Arrange
-      const trialUnavailable: TrialOfferDto = { isAvailable: false }
-      // Act
-      const { container } = render(
-        <GymTrialOffer trialOffer={trialUnavailable} />
-      )
-      // Assert
-      expect(container).toBeEmptyDOMElement()
-    })
+describe('GymTrialOffer', () => {
+  it('given no trial offer, when the component renders, then nothing is shown', () => {
+    const { container } = render(<GymTrialOffer trialOffer={undefined} />)
+    expect(container).toBeEmptyDOMElement()
   })
 
-  describe('Content and Accessibility', () => {
-    it('should display the correct text and aria-label for multiple free classes', () => {
-      const trial: TrialOfferDto = { isAvailable: true, freeClasses: 2 }
-      render(<GymTrialOffer trialOffer={trial} />)
-      const expectedText = '2 free classes'
-      const expectedAriaLabel = `Trial Offer: ${expectedText}`
+  it('given a trial that is not available, when the component renders, then nothing is shown', () => {
+    const trialUnavailable: TrialOfferDto = { isAvailable: false }
+    const { container } = render(
+      <GymTrialOffer trialOffer={trialUnavailable} />
+    )
+    expect(container).toBeEmptyDOMElement()
+  })
 
-      const labeledElement = screen.getByLabelText(expectedAriaLabel)
-      expect(labeledElement).toHaveTextContent(expectedText)
-    })
+  it('given multiple free classes, when the offer renders, then the plural text and aria-label are shown', () => {
+    const trial: TrialOfferDto = { isAvailable: true, freeClasses: 2 }
+    render(<GymTrialOffer trialOffer={trial} />)
+    const expectedText = '2 free classes'
+    const expectedAriaLabel = `Trial Offer: ${expectedText}`
 
-    it('should handle singular text for one free class', () => {
-      const trial: TrialOfferDto = { isAvailable: true, freeClasses: 1 }
-      render(<GymTrialOffer trialOffer={trial} />)
-      const expectedText = '1 free class'
-      const expectedAriaLabel = `Trial Offer: ${expectedText}`
+    const labeledElement = screen.getByLabelText(expectedAriaLabel)
+    expect(labeledElement).toHaveTextContent(expectedText)
+  })
 
-      const labeledElement = screen.getByLabelText(expectedAriaLabel)
-      expect(labeledElement).toHaveTextContent(expectedText)
-    })
+  it('given a single free class, when the offer renders, then the singular text is shown', () => {
+    const trial: TrialOfferDto = { isAvailable: true, freeClasses: 1 }
+    render(<GymTrialOffer trialOffer={trial} />)
+    const expectedText = '1 free class'
+    const expectedAriaLabel = `Trial Offer: ${expectedText}`
 
-    it('should display combined text and aria-label for free days and notes', () => {
-      const trial: TrialOfferDto = {
-        isAvailable: true,
-        freeDays: 7,
-        notes: 'Come and try us out!',
-      }
-      render(<GymTrialOffer trialOffer={trial} />)
-      const expectedText = '7 free days. Come and try us out!'
-      const expectedAriaLabel = `Trial Offer: ${expectedText}`
+    const labeledElement = screen.getByLabelText(expectedAriaLabel)
+    expect(labeledElement).toHaveTextContent(expectedText)
+  })
 
-      const labeledElement = screen.getByLabelText(expectedAriaLabel)
-      expect(labeledElement).toHaveTextContent(expectedText)
-    })
+  it('given free days with notes, when the offer renders, then the combined text is shown', () => {
+    const trial: TrialOfferDto = {
+      isAvailable: true,
+      freeDays: 7,
+      notes: 'Come and try us out!',
+    }
+    render(<GymTrialOffer trialOffer={trial} />)
+    const expectedText = '7 free days. Come and try us out!'
+    const expectedAriaLabel = `Trial Offer: ${expectedText}`
 
-    it('should display a fallback message and aria-label if trial has no details', () => {
-      const trial: TrialOfferDto = { isAvailable: true }
-      render(<GymTrialOffer trialOffer={trial} />)
-      const fallbackText = 'Trial offer available (details not specified)'
-      const expectedAriaLabel = `Trial Offer: ${fallbackText}`
+    const labeledElement = screen.getByLabelText(expectedAriaLabel)
+    expect(labeledElement).toHaveTextContent(expectedText)
+  })
 
-      const labeledElement = screen.getByLabelText(expectedAriaLabel)
-      expect(labeledElement).toHaveTextContent(fallbackText)
-    })
+  it('given an available trial without details, when the offer renders, then a fallback message is shown', () => {
+    const trial: TrialOfferDto = { isAvailable: true }
+    render(<GymTrialOffer trialOffer={trial} />)
+    const fallbackText = 'Trial offer available (details not specified)'
+    const expectedAriaLabel = `Trial Offer: ${fallbackText}`
+
+    const labeledElement = screen.getByLabelText(expectedAriaLabel)
+    expect(labeledElement).toHaveTextContent(fallbackText)
   })
 })

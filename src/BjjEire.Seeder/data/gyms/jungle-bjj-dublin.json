@@ -17,10 +17,7 @@
       "venue": "Jungle BJJ Dublin",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2782467,
-          53.3410374
-        ],
+        "coordinates": [-6.2782467, 53.3410374],
         "placeName": "67-70 Meath St, The Liberties, Dublin",
         "placeId": "ChIJZyXc_i4MZ0gRyJ95e61X-EM"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://www.junglebjjdublin.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/8e6d31d1c3145b36cd10863d/8e6d31d1c3145b36cd10863d-lg.webp",

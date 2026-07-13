@@ -20,10 +20,7 @@
       "venue": "Ralph Gracie Ireland",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.1480391,
-          53.3967612
-        ],
+        "coordinates": [-6.1480391, 53.3967612],
         "placeName": "Baldoyle Badminton Centre, Baldoyle Industrial Estate, Dublin",
         "placeId": "ChIJwxDU94cFZ0gR3ehSG_SYFXI"
       }

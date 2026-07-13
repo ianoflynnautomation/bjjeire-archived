@@ -1,6 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
-import { server } from '@/testing/msw/server'
+import { describe, it, expect } from 'vitest'
 import { createCompetition } from '@/testing/factories/competition.factory'
 import {
   renderCompetitionsPage,
@@ -9,19 +8,15 @@ import {
   seedCompetitionsPending,
 } from '@/features/competitions/testing/competitions-test-helpers'
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
-
 describe('CompetitionsPage Integration (API + Query + UI)', () => {
-  it('shows loading state while data is being fetched', () => {
+  it('given a pending API request, when the page renders, then a loading indicator is shown', () => {
     seedCompetitionsPending()
     renderCompetitionsPage()
 
     expect(screen.getByRole('status')).toBeInTheDocument()
   })
 
-  it('shows error state and retry button when the API fails', async () => {
+  it('given a failing API, when the page renders, then a retry button is shown', async () => {
     seedCompetitionsError()
     renderCompetitionsPage()
 
@@ -30,7 +25,7 @@ describe('CompetitionsPage Integration (API + Query + UI)', () => {
     )
   })
 
-  it('renders competition cards when data is returned', async () => {
+  it('given the API returns competitions, when the page renders, then a card is shown for each competition', async () => {
     seedCompetitions([
       createCompetition({ name: 'Dublin International Open IBJJF' }),
       createCompetition({ name: 'NAGA Ireland' }),
@@ -43,7 +38,7 @@ describe('CompetitionsPage Integration (API + Query + UI)', () => {
     expect(screen.getByText('NAGA Ireland')).toBeInTheDocument()
   })
 
-  it('filters competitions by search term', async () => {
+  it('given loaded competitions, when the user types a search term, then only matching competitions remain visible', async () => {
     seedCompetitions([
       createCompetition({
         name: 'Dublin International Open IBJJF',
@@ -66,7 +61,7 @@ describe('CompetitionsPage Integration (API + Query + UI)', () => {
     expect(screen.getByText('NAGA Ireland')).toBeInTheDocument()
   })
 
-  it('shows empty state when no competitions are returned', async () => {
+  it('given the API returns no competitions, when the page renders, then the empty state is shown', async () => {
     seedCompetitions([])
     renderCompetitionsPage()
 

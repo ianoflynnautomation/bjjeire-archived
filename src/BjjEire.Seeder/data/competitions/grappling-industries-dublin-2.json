@@ -9,12 +9,7 @@
     "websiteUrl": "https://grapplingindustries.smoothcomp.com/en/event/28953",
     "registrationUrl": "https://grapplingindustries.smoothcomp.com/en/event/28953",
     "logoUrl": null,
-    "tags": [
-      "grappling-industries",
-      "gi",
-      "no-gi",
-      "round-robin"
-    ],
+    "tags": ["grappling-industries", "gi", "no-gi", "round-robin"],
     "startDate": "2026-11-15T00:00:00Z",
     "endDate": "2026-11-15T00:00:00Z",
     "isActive": true,

@@ -17,10 +17,7 @@
       "venue": "Monarch Brazilian Jiu Jitsu Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.5698926,
-          53.1984712
-        ],
+        "coordinates": [-8.5698926, 53.1984712],
         "placeName": "Main St, Loughrea, Co. Galway",
         "placeId": "ChIJQReQ-f95XEgRQgepIMTW4Yo"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://www.monarchjiujitsu.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c80ce311ee495b7a46b847/69c80ce311ee495b7a46b847-lg.webp",

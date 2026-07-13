@@ -17,10 +17,7 @@
       "venue": "Republic of Jiu Jitsu",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2634825,
-          53.3417736
-        ],
+        "coordinates": [-6.2634825, 53.3417736],
         "placeName": "Drury Court, 56-58 Drury St, Dublin 2",
         "placeId": "ChIJNUiKceIPZ0gRPZE9wJhwlqk"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://www.republicofjiujitsu.ie/",
     "timetableUrl": null,
     "imageUrl": null,

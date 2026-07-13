@@ -17,10 +17,7 @@
       "venue": "Shark Bait MMA",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.6264001,
-          52.6620675
-        ],
+        "coordinates": [-8.6264001, 52.6620675],
         "placeName": "11-12 Catherine St, Limerick City",
         "placeId": "ChIJM-bO1WVcW0gRqfsciAnRuP0"
       }

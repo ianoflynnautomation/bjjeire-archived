@@ -17,10 +17,7 @@
       "venue": "T45 Jiu-Jitsu",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.1653657,
-          51.8921209
-        ],
+        "coordinates": [-8.1653657, 51.8921209],
         "placeName": "Ballinacurra Business Park, Midleton, Co. Cork",
         "placeId": "ChIJiYhsNZqdREgR6_0RhNifM8U"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://t45jiujitsu.ie/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c801b9750f0190c371dc2a/69c801b9750f0190c371dc2a-lg.webp",

@@ -7,8 +7,10 @@ export default mergeConfig(
   baseTestConfig(),
   defineConfig({
     test: {
+      name: 'integration',
       environment: 'jsdom',
       setupFiles: './src/testing/setup-integration-tests.ts',
+      sequence: { groupOrder: 2 },
       maxWorkers: process.env.CI ? 2 : undefined,
       maxConcurrency: process.env.CI ? 3 : 5,
       slowTestThreshold: 2000,

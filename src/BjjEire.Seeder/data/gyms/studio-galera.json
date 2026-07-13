@@ -17,10 +17,7 @@
       "venue": "Studio Galera",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.7283028,
-          51.7407466
-        ],
+        "coordinates": [-8.7283028, 51.7407466],
         "placeName": "Bypass Business Park, Bandon, Co. Cork",
         "placeId": "ChIJ8RwWACz0REgRiLiZcAopNKE"
       }
@@ -31,11 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels",
-      "YogaOrPilates"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels", "YogaOrPilates"],
     "website": "http://www.studiogalera.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c801b94a870996cd1924be/69c801b94a870996cd1924be-lg.webp",

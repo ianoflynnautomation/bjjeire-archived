@@ -17,10 +17,7 @@
       "venue": "IMAS Riders BJJ",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.4740136,
-          51.9079385
-        ],
+        "coordinates": [-8.4740136, 51.9079385],
         "placeName": "7-11 Watercourse Rd, Blackpool, Cork",
         "placeId": "ChIJeQX2Vm2QREgRcULYI5qfkqg"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": null,
     "timetableUrl": null,
     "imageUrl": null,

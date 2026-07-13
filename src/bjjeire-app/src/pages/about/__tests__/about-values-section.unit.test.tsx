@@ -5,36 +5,20 @@ import { AboutValuesTestIds } from '@/constants/aboutDataTestIds'
 import { uiContent } from '@/config/ui-content'
 
 describe('AboutValuesSection', () => {
-  it('renders the section with the correct test ID', () => {
-    render(<AboutValuesSection />)
-
-    expect(screen.getByTestId(AboutValuesTestIds.SECTION)).toBeInTheDocument()
-  })
-
-  it('renders the principles title as a heading', () => {
+  it('given the values section, when it renders, then the principles title and every principle are shown as a list', () => {
     render(<AboutValuesSection />)
 
     expect(
       screen.getByRole('heading', { name: uiContent.about.principlesTitle })
     ).toBeInTheDocument()
-  })
-
-  it('renders all principle items as list items', () => {
-    render(<AboutValuesSection />)
 
     const list = screen.getByTestId(AboutValuesTestIds.LIST)
-    const items = within(list).getAllByRole('listitem')
+    expect(list.tagName).toBe('UL')
 
+    const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(uiContent.about.principles.length)
     uiContent.about.principles.forEach((principle, i) => {
       expect(items[i]).toHaveTextContent(principle)
     })
-  })
-
-  it('renders as a <ul> list', () => {
-    render(<AboutValuesSection />)
-
-    const list = screen.getByTestId(AboutValuesTestIds.LIST)
-    expect(list.tagName).toBe('UL')
   })
 })

@@ -3,9 +3,7 @@
     "id": "acce77e00000000000000002",
     "name": "Rebel County Submission Seminar",
     "description": "Acceptance-test fixture event in Cork (upcoming).",
-    "types": [
-      "Seminar"
-    ],
+    "types": ["Seminar"],
     "organiser": {
       "name": "Rebel County BJJ",
       "website": "https://rebel-county-bjj.example.ie/"
@@ -24,10 +22,7 @@
       "venue": "Rebel County BJJ Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.468,
-          51.8998
-        ],
+        "coordinates": [-8.468, 51.8998],
         "placeName": "Cork City, Co. Cork",
         "placeId": null
       }

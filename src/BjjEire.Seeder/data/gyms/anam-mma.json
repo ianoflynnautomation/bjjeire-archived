@@ -17,10 +17,7 @@
       "venue": "Anam MMA",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.1971579,
-          52.8649704
-        ],
+        "coordinates": [-8.1971579, 52.8649704],
         "placeName": "Church View, Summerhill, Nenagh, Co. Tipperary",
         "placeId": "ChIJEctEg2CRXEgRdbeArW94Aok"
       }

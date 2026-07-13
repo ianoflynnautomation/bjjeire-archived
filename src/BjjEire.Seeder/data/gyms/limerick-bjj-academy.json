@@ -17,10 +17,7 @@
       "venue": "Limerick BJJ Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.6523649,
-          52.6564731
-        ],
+        "coordinates": [-8.6523649, 52.6564731],
         "placeName": "Ashbourne Business Park, Dock Rd, Limerick",
         "placeId": "ChIJa9HTkWNcW0gRxwEzdIfn8rk"
       }

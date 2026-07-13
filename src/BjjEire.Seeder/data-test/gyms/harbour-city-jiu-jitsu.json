@@ -6,7 +6,12 @@
     "status": "Active",
     "county": "Cork",
     "affiliation": null,
-    "trialOffer": { "isAvailable": false, "freeClasses": null, "freeDays": null, "notes": null },
+    "trialOffer": {
+      "isAvailable": false,
+      "freeClasses": null,
+      "freeDays": null,
+      "notes": null
+    },
     "location": {
       "address": "12 Quay Street, Cork, Co. Cork, Ireland",
       "venue": "Harbour City Jiu-Jitsu",
@@ -17,7 +22,12 @@
         "placeId": null
       }
     },
-    "socialMedia": { "instagram": null, "facebook": null, "x": null, "youTube": null },
+    "socialMedia": {
+      "instagram": null,
+      "facebook": null,
+      "x": null,
+      "youTube": null
+    },
     "offeredClasses": ["BJJGiAllLevels", "KidsBJJ"],
     "website": "https://harbour-city-jiu-jitsu.example.ie/",
     "timetableUrl": null,

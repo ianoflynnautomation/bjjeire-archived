@@ -13,23 +13,14 @@
         "format": "date-time"
       },
       "createdBy": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "updatedOnUtc": {
-        "type": [
-          "null",
-          "string"
-        ],
+        "type": ["null", "string"],
         "format": "date-time"
       },
       "updatedBy": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "id": {
         "type": "string"
@@ -41,10 +32,7 @@
         "type": "string"
       },
       "description": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "organisation": {
         "type": "string"
@@ -56,16 +44,10 @@
         "type": "string"
       },
       "registrationUrl": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "logoUrl": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "tags": {
         "type": "array",
@@ -74,17 +56,11 @@
         }
       },
       "startDate": {
-        "type": [
-          "null",
-          "string"
-        ],
+        "type": ["null", "string"],
         "format": "date-time"
       },
       "endDate": {
-        "type": [
-          "null",
-          "string"
-        ],
+        "type": ["null", "string"],
         "format": "date-time"
       },
       "isActive": {

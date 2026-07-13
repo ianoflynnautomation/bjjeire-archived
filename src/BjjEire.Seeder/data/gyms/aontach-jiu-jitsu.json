@@ -17,10 +17,7 @@
       "venue": "Aontach Jiu-Jitsu",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.4596709,
-          51.9155909
-        ],
+        "coordinates": [-8.4596709, 51.9155909],
         "placeName": "Ballyvolane Commercial Park, Cork",
         "placeId": "ChIJQZL1U1ubREgRZGTW0qAD4yw"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://aontach.ie/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c801b9a1d93047d8049ca9/69c801b9a1d93047d8049ca9-lg.webp",

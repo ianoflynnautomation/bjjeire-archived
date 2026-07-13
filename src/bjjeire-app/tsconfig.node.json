@@ -20,5 +20,14 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "vite.base.config.ts", "vitest.unit.config.ts", "vitest.integration.config.ts", "vitest.browser.config.ts"]
+  "include": [
+    "vite.config.ts",
+    "vite.base.config.ts",
+    "vitest.config.ts",
+    "vitest.base.ts",
+    "vitest.unit.config.ts",
+    "vitest.integration.config.ts",
+    "vitest.browser.config.ts",
+    "vitest.pact.config.ts"
+  ]
 }

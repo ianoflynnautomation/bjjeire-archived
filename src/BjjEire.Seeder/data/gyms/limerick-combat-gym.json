@@ -17,10 +17,7 @@
       "venue": "Limerick Combat Gym",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.6142825,
-          52.6503304
-        ],
+        "coordinates": [-8.6142825, 52.6503304],
         "placeName": "Roxboro Roundabout, Rathbane North, Limerick",
         "placeId": "ChIJfcPSiiNdW0gR3mnPDHnRPs0"
       }

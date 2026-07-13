@@ -1,14 +1,8 @@
-import { setupServer } from 'msw/node'
 import { http, HttpResponse } from 'msw'
-import {
-  describe,
-  it,
-  expect,
-  vi,
-  beforeAll,
-  afterAll,
-  afterEach,
-} from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { API_BASE_PATH } from '@/config/api-routes'
+import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 
 const { mockMsalInstance } = vi.hoisted(() => ({
   mockMsalInstance: {
@@ -28,19 +22,14 @@ vi.mock('@/lib/msal-config', () => ({
 
 const { api } = await import('@/lib/api-client')
 
-const BASE = 'http://localhost/api/v1'
+const BASE = testApiUrl(API_BASE_PATH)
 
-const server = setupServer()
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => {
-  server.resetHandlers()
   vi.clearAllMocks()
 })
-afterAll(() => server.close())
 
 describe('api.get', () => {
-  it('returns the response data', async () => {
+  it('given a successful GET, when the request resolves, then the response data is returned', async () => {
     server.use(
       http.get(`${BASE}/items`, () =>
         HttpResponse.json({ id: 1, name: 'Test' })
@@ -50,7 +39,7 @@ describe('api.get', () => {
     expect(result).toEqual({ id: 1, name: 'Test' })
   })
 
-  it('passes query params to the request', async () => {
+  it('given query params, when a GET is made, then the params appear in the request URL', async () => {
     let receivedUrl = ''
     server.use(
       http.get(`${BASE}/items`, ({ request }) => {
@@ -63,14 +52,14 @@ describe('api.get', () => {
     expect(receivedUrl).toContain('size=10')
   })
 
-  it('rejects on a 404 response', async () => {
+  it('given a 404 response, when a GET is made, then the request rejects', async () => {
     server.use(
       http.get(`${BASE}/items`, () => HttpResponse.json(null, { status: 404 }))
     )
     await expect(api.get('items')).rejects.toThrow()
   })
 
-  it('rejects on a 500 response', async () => {
+  it('given a 500 response, when a GET is made, then the request rejects', async () => {
     server.use(
       http.get(`${BASE}/items`, () => HttpResponse.json(null, { status: 500 }))
     )
@@ -79,7 +68,7 @@ describe('api.get', () => {
 })
 
 describe('api.post', () => {
-  it('sends the request body and returns response data', async () => {
+  it('given a POST body, when the request resolves, then the body is sent and response data returned', async () => {
     let receivedBody: unknown
     server.use(
       http.post(`${BASE}/items`, async ({ request }) => {
@@ -94,7 +83,7 @@ describe('api.post', () => {
 })
 
 describe('api.put', () => {
-  it('sends the request body and returns response data', async () => {
+  it('given a PUT body, when the request resolves, then the body is sent and response data returned', async () => {
     let receivedBody: unknown
     server.use(
       http.put(`${BASE}/items/1`, async ({ request }) => {
@@ -111,7 +100,7 @@ describe('api.put', () => {
 })
 
 describe('api.delete', () => {
-  it('returns the response data', async () => {
+  it('given a successful DELETE, when the request resolves, then the response data is returned', async () => {
     server.use(
       http.delete(`${BASE}/items/1`, () => HttpResponse.json({ deleted: true }))
     )
@@ -121,7 +110,7 @@ describe('api.delete', () => {
 })
 
 describe('request interceptor — auth', () => {
-  it('adds Authorization header when an MSAL account is present', async () => {
+  it('given a signed-in MSAL account, when a request is sent, then the Bearer token is attached', async () => {
     mockMsalInstance.getAllAccounts.mockReturnValue([
       { username: 'user@test.com' },
     ])
@@ -141,7 +130,7 @@ describe('request interceptor — auth', () => {
     expect(authHeader).toBe('Bearer test-token')
   })
 
-  it('does not add Authorization header when no account is present', async () => {
+  it('given no MSAL account, when a request is sent, then no Authorization header is attached', async () => {
     mockMsalInstance.getAllAccounts.mockReturnValue([])
 
     let authHeader: string | null = null
@@ -156,7 +145,7 @@ describe('request interceptor — auth', () => {
     expect(authHeader).toBeNull()
   })
 
-  it('rejects a POST when token acquisition fails instead of sending it unauthenticated', async () => {
+  it('given token acquisition fails, when a POST is attempted, then it rejects instead of sending unauthenticated', async () => {
     mockMsalInstance.getAllAccounts.mockReturnValue([
       { username: 'user@test.com' },
     ])
@@ -179,7 +168,7 @@ describe('request interceptor — auth', () => {
     expect(requestReachedServer).not.toHaveBeenCalled()
   })
 
-  it('proceeds without Authorization header when acquireTokenSilent throws on a GET', async () => {
+  it('given token acquisition fails, when a GET is sent, then it proceeds without auth and logs a warning', async () => {
     mockMsalInstance.getAllAccounts.mockReturnValue([
       { username: 'user@test.com' },
     ])
@@ -206,7 +195,7 @@ describe('request interceptor — auth', () => {
 })
 
 describe('response interceptor — error logging', () => {
-  it('logs API error details when the server returns a non-2xx status', async () => {
+  it('given a non-2xx response, when the request fails, then the API error details are logged', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     server.use(
       http.get(`${BASE}/fail`, () =>

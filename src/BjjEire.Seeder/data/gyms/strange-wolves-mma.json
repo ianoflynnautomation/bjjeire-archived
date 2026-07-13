@@ -17,10 +17,7 @@
       "venue": "Strange Wolves MMA",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -9.056255,
-          53.2690316
-        ],
+        "coordinates": [-9.056255, 53.2690316],
         "placeName": "Claddagh Quay, The Claddagh, Galway",
         "placeId": "ChIJ9TydrryXW0gRvXi3lf-D7TQ"
       }

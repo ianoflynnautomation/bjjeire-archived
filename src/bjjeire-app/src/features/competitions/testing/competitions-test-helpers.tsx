@@ -1,6 +1,6 @@
-import { http, HttpResponse } from 'msw'
-import { server } from '@/testing/msw/server'
+import { API_ROUTES } from '@/config/api-routes'
 import { renderWithProviders } from '@/testing/render-utils'
+import { createListSeeds, testApiUrl } from '@/testing/seed-helpers'
 import {
   createCompetition,
   createPaginatedCompetitions,
@@ -8,27 +8,17 @@ import {
 import type { CompetitionDto } from '@/types/competitions'
 import CompetitionsPage from '@/pages/CompetitionsPage'
 
-export const COMPETITIONS_API = 'http://localhost/api/v1/competition'
+export const COMPETITIONS_API = testApiUrl(API_ROUTES.competitions)
 
-export function seedCompetitions(
-  competitions: CompetitionDto[] = [createCompetition()]
-): void {
-  server.use(
-    http.get(COMPETITIONS_API, () =>
-      HttpResponse.json(createPaginatedCompetitions(competitions, 1, 1))
-    )
-  )
-}
+const seeds = createListSeeds<CompetitionDto>(
+  COMPETITIONS_API,
+  createPaginatedCompetitions,
+  () => [createCompetition()]
+)
 
-export function seedCompetitionsError(status = 500): void {
-  server.use(
-    http.get(COMPETITIONS_API, () => HttpResponse.json(null, { status }))
-  )
-}
-
-export function seedCompetitionsPending(): void {
-  server.use(http.get(COMPETITIONS_API, () => new Promise(() => {})))
-}
+export const seedCompetitions = seeds.seed
+export const seedCompetitionsError = seeds.seedError
+export const seedCompetitionsPending = seeds.seedPending
 
 export function renderCompetitionsPage(): ReturnType<
   typeof renderWithProviders

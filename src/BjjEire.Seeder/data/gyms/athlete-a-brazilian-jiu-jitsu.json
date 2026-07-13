@@ -17,10 +17,7 @@
       "venue": "Athlete A Brazilian Jiu Jitsu",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2408259,
-          53.3571316
-        ],
+        "coordinates": [-6.2408259, 53.3571316],
         "placeName": "45b Strandville Ave, N Strand Rd, North Wall, Dublin",
         "placeId": "ChIJe6sLjVUPZ0gRuR47ne56gZY"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://www.athleteabjj.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c7dcd3ee74536fd9bf80d9/69c7dcd3ee74536fd9bf80d9-lg.webp",

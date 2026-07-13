@@ -38,40 +38,40 @@ beforeEach(() => {
 })
 
 describe('useTheme — initial theme', () => {
-  it('defaults to light when no preference is stored and system is light', () => {
+  it('given no stored preference and a light system, when the hook mounts, then the theme is light', () => {
     stubStorage(null)
     setMatchMedia(false)
     const { result } = renderHook(() => useTheme())
     expect(result.current.theme).toBe('light')
   })
 
-  it('defaults to dark when no preference is stored and system prefers dark', () => {
+  it('given no stored preference and a dark system, when the hook mounts, then the theme is dark', () => {
     stubStorage(null)
     setMatchMedia(true)
     const { result } = renderHook(() => useTheme())
     expect(result.current.theme).toBe('dark')
   })
 
-  it('restores light theme from localStorage', () => {
+  it('given a stored light preference, when the hook mounts, then the theme is light', () => {
     stubStorage('light')
     const { result } = renderHook(() => useTheme())
     expect(result.current.theme).toBe('light')
   })
 
-  it('restores dark theme from localStorage', () => {
+  it('given a stored dark preference, when the hook mounts, then the theme is dark', () => {
     stubStorage('dark')
     const { result } = renderHook(() => useTheme())
     expect(result.current.theme).toBe('dark')
   })
 
-  it('ignores invalid values in localStorage and falls back to system preference', () => {
+  it('given an invalid stored value, when the hook mounts, then the system preference is used', () => {
     stubStorage('blue')
     setMatchMedia(true)
     const { result } = renderHook(() => useTheme())
     expect(result.current.theme).toBe('dark')
   })
 
-  it('localStorage takes precedence over system preference', () => {
+  it('given a stored preference that differs from the system, when the hook mounts, then the stored preference wins', () => {
     stubStorage('light')
     setMatchMedia(true) // system says dark
     const { result } = renderHook(() => useTheme())
@@ -80,32 +80,32 @@ describe('useTheme — initial theme', () => {
 })
 
 describe('useTheme — DOM side effects', () => {
-  it('adds the dark class to <html> when theme is dark', () => {
+  it('given a dark theme, when the hook mounts, then the dark class is added to <html>', () => {
     stubStorage('dark')
     renderHook(() => useTheme())
     expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 
-  it('removes the dark class from <html> when theme is light', () => {
+  it('given a light theme, when the hook mounts, then the dark class is removed from <html>', () => {
     document.documentElement.classList.add('dark')
     stubStorage('light')
     renderHook(() => useTheme())
     expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
 
-  it('sets colorScheme on <html> to dark', () => {
+  it('given a dark theme, when the hook mounts, then colorScheme on <html> is dark', () => {
     stubStorage('dark')
     renderHook(() => useTheme())
     expect(document.documentElement.style.colorScheme).toBe('dark')
   })
 
-  it('sets colorScheme on <html> to light', () => {
+  it('given a light theme, when the hook mounts, then colorScheme on <html> is light', () => {
     stubStorage('light')
     renderHook(() => useTheme())
     expect(document.documentElement.style.colorScheme).toBe('light')
   })
 
-  it('persists theme to localStorage on mount', () => {
+  it('given a resolved theme, when the hook mounts, then the theme is persisted to localStorage', () => {
     stubStorage(null)
     setMatchMedia(true)
     renderHook(() => useTheme())
@@ -114,7 +114,7 @@ describe('useTheme — DOM side effects', () => {
 })
 
 describe('useTheme — toggleTheme', () => {
-  it('toggles from light to dark', () => {
+  it('given a light theme, when the user toggles, then the theme becomes dark', () => {
     stubStorage('light')
     const { result } = renderHook(() => useTheme())
 
@@ -125,7 +125,7 @@ describe('useTheme — toggleTheme', () => {
     expect(result.current.theme).toBe('dark')
   })
 
-  it('toggles from dark to light', () => {
+  it('given a dark theme, when the user toggles, then the theme becomes light', () => {
     stubStorage('dark')
     const { result } = renderHook(() => useTheme())
 
@@ -136,7 +136,7 @@ describe('useTheme — toggleTheme', () => {
     expect(result.current.theme).toBe('light')
   })
 
-  it('adds dark class after toggling to dark', () => {
+  it('given a light theme, when the user toggles, then the dark class is added to <html>', () => {
     stubStorage('light')
     const { result } = renderHook(() => useTheme())
 
@@ -147,7 +147,7 @@ describe('useTheme — toggleTheme', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 
-  it('removes dark class after toggling to light', () => {
+  it('given a dark theme, when the user toggles, then the dark class is removed from <html>', () => {
     stubStorage('dark')
     const { result } = renderHook(() => useTheme())
 
@@ -158,7 +158,7 @@ describe('useTheme — toggleTheme', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
 
-  it('persists toggled theme to localStorage', () => {
+  it('given a light theme, when the user toggles, then the new theme is persisted to localStorage', () => {
     stubStorage('light')
     const { result } = renderHook(() => useTheme())
 
@@ -169,7 +169,7 @@ describe('useTheme — toggleTheme', () => {
     expect(localStorageMock.setItem).toHaveBeenCalledWith(STORAGE_KEY, 'dark')
   })
 
-  it('toggles back to original theme on second toggle', () => {
+  it('given a toggled theme, when the user toggles again, then the original theme is restored', () => {
     stubStorage('light')
     const { result } = renderHook(() => useTheme())
 

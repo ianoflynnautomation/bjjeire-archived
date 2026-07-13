@@ -17,10 +17,7 @@
       "venue": "Ganbaru Jiu Jitsu Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -7.1433801,
-          52.2344169
-        ],
+        "coordinates": [-7.1433801, 52.2344169],
         "placeName": "Six Cross Roads Business Park, Waterford",
         "placeId": "ChIJpdNAnmDEQkgR61EQihrRpAA"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": null,
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c81b7d37dc6330866f2e9d/69c81b7d37dc6330866f2e9d-lg.webp",

@@ -3,13 +3,13 @@ import { describe, it, expect } from 'vitest'
 import { useImageLoadState } from '@/hooks/useImageLoadState'
 
 describe('useImageLoadState', () => {
-  it('starts with no error and not loaded', () => {
+  it('given a fresh hook, when it first renders, then the image is neither loaded nor errored', () => {
     const { result } = renderHook(() => useImageLoadState())
     expect(result.current.hasError).toBe(false)
     expect(result.current.isLoaded).toBe(false)
   })
 
-  it('marks the image as loaded when handleLoad fires', () => {
+  it('given a loading image, when the load handler fires, then the image is marked loaded', () => {
     const { result } = renderHook(() => useImageLoadState())
 
     act(() => {
@@ -20,7 +20,7 @@ describe('useImageLoadState', () => {
     expect(result.current.hasError).toBe(false)
   })
 
-  it('marks the image as errored when handleError fires', () => {
+  it('given a loading image, when the error handler fires, then the image is marked errored', () => {
     const { result } = renderHook(() => useImageLoadState())
 
     act(() => {
@@ -31,7 +31,7 @@ describe('useImageLoadState', () => {
     expect(result.current.isLoaded).toBe(false)
   })
 
-  it('keeps stable handler references across re-renders', () => {
+  it('given re-renders, when the handlers are read again, then their references are unchanged', () => {
     const { result, rerender } = renderHook(() => useImageLoadState())
     const { handleLoad, handleError } = result.current
 

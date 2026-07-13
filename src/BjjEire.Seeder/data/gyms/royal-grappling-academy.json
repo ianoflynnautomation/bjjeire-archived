@@ -17,10 +17,7 @@
       "venue": "Royal Grappling Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.3639526,
-          53.3839874
-        ],
+        "coordinates": [-6.3639526, 53.3839874],
         "placeName": "Castleknock Dr, Blanchardstown, Dublin 15",
         "placeId": "ChIJ9djj8IQSZ0gR9F2bSP1Wbk4"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://rga.ie/",
     "timetableUrl": null,
     "imageUrl": null,

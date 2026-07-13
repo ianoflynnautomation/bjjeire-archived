@@ -9,12 +9,7 @@
     "websiteUrl": "https://ibjjf.com/events/european-kids-ibjjf-jiu-jitsu-championship-2026",
     "registrationUrl": "https://ibjjf.com/events/european-kids-ibjjf-jiu-jitsu-championship-2026",
     "logoUrl": "/images/competitions/507f1f77bcf86cd799439106/507f1f77bcf86cd799439106-lg.webp",
-    "tags": [
-      "ibjjf",
-      "gi",
-      "kids",
-      "european-championship"
-    ],
+    "tags": ["ibjjf", "gi", "kids", "european-championship"],
     "startDate": "2026-04-18T00:00:00Z",
     "endDate": "2026-04-19T00:00:00Z",
     "isActive": true,

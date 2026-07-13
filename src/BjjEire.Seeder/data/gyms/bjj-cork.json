@@ -17,10 +17,7 @@
       "venue": "BJJ Cork",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.509854,
-          51.8729896
-        ],
+        "coordinates": [-8.509854, 51.8729896],
         "placeName": "Sarsfield Rd, Garranedarragh, Cork",
         "placeId": "ChIJr-kQjA6QREgR4AikMRswZng"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": "https://www.youtube.com/user/beechy"
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://www.bjjcork.com/",
     "timetableUrl": "https://www.bjjcork.com/services/",
     "imageUrl": "/images/gyms/69c801b92286948d312fff32/69c801b92286948d312fff32-lg.webp",

@@ -59,7 +59,9 @@ function serveProcessedImages(): Plugin {
 
 function resolveManualChunk(id: string): string | undefined {
   for (const [chunkName, packages] of Object.entries(manualChunkGroups)) {
-    if (packages.some(packageName => id.includes(`/node_modules/${packageName}/`))) {
+    if (
+      packages.some(packageName => id.includes(`/node_modules/${packageName}/`))
+    ) {
       return chunkName
     }
   }
@@ -70,7 +72,11 @@ function resolveManualChunk(id: string): string | undefined {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
-  if (mode === 'development' && !env.SERVICES_API_HTTPS_0 && !env.SERVICES_API_HTTP_0) {
+  if (
+    mode === 'development' &&
+    !env.SERVICES_API_HTTPS_0 &&
+    !env.SERVICES_API_HTTP_0
+  ) {
     throw new Error(
       'Missing SERVICES_API_HTTPS_0 or SERVICES_API_HTTP_0 environment variable'
     )

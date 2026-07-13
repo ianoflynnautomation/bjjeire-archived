@@ -17,10 +17,7 @@
       "venue": "Clare BJJ Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.972535,
-          52.8353318
-        ],
+        "coordinates": [-8.972535, 52.8353318],
         "placeName": "Quin Rd Business Park, Ennis, Co. Clare",
         "placeId": "ChIJm0m8S74SW0gRtx23fjh6rdU"
       }

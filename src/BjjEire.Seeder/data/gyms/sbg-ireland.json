@@ -22,10 +22,7 @@
         "type": "Point",
         "placeName": "Concorde Industrial Estate, Naas Road, Dublin 22",
         "placeId": null,
-        "coordinates": [
-          -6.3731,
-          53.3178
-        ]
+        "coordinates": [-6.3731, 53.3178]
       }
     },
     "socialMedia": {

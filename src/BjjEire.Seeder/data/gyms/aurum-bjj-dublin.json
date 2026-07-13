@@ -17,10 +17,7 @@
       "venue": "Aurum BJJ Dublin",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2392931,
-          53.3992003
-        ],
+        "coordinates": [-6.2392931, 53.3992003],
         "placeName": "Lilmar House, Santry, Dublin",
         "placeId": "ChIJcyMqmk8PZ0gRGjL8TPbM9n4"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://www.aurumbjjdublin.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c7dcd3430ed47b8c5693e0/69c7dcd3430ed47b8c5693e0-lg.webp",

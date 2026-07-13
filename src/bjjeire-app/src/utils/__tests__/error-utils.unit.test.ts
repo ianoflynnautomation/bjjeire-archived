@@ -6,36 +6,36 @@ const NETWORK_MSG =
   'Could not connect to the server. Please check your internet connection and try again.'
 
 describe('formatFetchError', () => {
-  it('returns default message for null', () => {
+  it('given a null error, when it is formatted, then the default message is returned', () => {
     expect(formatFetchError(null)).toBe(DEFAULT_MSG)
   })
 
-  it('returns default message for undefined', () => {
+  it('given an undefined error, when it is formatted, then the default message is returned', () => {
     expect(formatFetchError(undefined)).toBe(DEFAULT_MSG)
   })
 
-  it('returns the Error message for a generic Error', () => {
+  it('given a generic Error, when it is formatted, then its message is returned', () => {
     expect(formatFetchError(new Error('Something broke'))).toBe(
       'Something broke'
     )
   })
 
-  it('returns network message for "failed to fetch" errors', () => {
+  it('given a "failed to fetch" error, when it is formatted, then the network message is returned', () => {
     expect(formatFetchError(new Error('Failed to fetch'))).toBe(NETWORK_MSG)
   })
 
-  it('returns network message for NetworkError in message', () => {
+  it('given a NetworkError, when it is formatted, then the network message is returned', () => {
     expect(
       formatFetchError(new Error('NetworkError when attempting to fetch'))
     ).toBe(NETWORK_MSG)
   })
 
-  it('returns network message for Safari "Load failed" fetch errors', () => {
+  it('given a Safari "Load failed" error, when it is formatted, then the network message is returned', () => {
     const err = new TypeError('Load failed')
     expect(formatFetchError(err)).toBe(NETWORK_MSG)
   })
 
-  it('returns the message for a TypeError unrelated to fetch failures', () => {
+  it('given a TypeError unrelated to fetch, when it is formatted, then its own message is returned', () => {
     const err = new TypeError(
       "Cannot read properties of undefined (reading 'name')"
     )
@@ -44,7 +44,7 @@ describe('formatFetchError', () => {
     )
   })
 
-  it('returns network message for axios network errors (ERR_NETWORK)', () => {
+  it('given an axios ERR_NETWORK error, when it is formatted, then the network message is returned', () => {
     const err = Object.assign(new Error('Network Error'), {
       name: 'AxiosError',
       code: 'ERR_NETWORK',
@@ -52,7 +52,7 @@ describe('formatFetchError', () => {
     expect(formatFetchError(err)).toBe(NETWORK_MSG)
   })
 
-  it('returns the status message for axios HTTP errors (not the network message)', () => {
+  it('given an axios HTTP error, when it is formatted, then the status message is returned instead of the network message', () => {
     const err = Object.assign(
       new Error('Request failed with status code 500'),
       { name: 'AxiosError', code: 'ERR_BAD_RESPONSE' }
@@ -60,15 +60,15 @@ describe('formatFetchError', () => {
     expect(formatFetchError(err)).toBe('Request failed with status code 500')
   })
 
-  it('returns the string directly for string errors', () => {
+  it('given a string error, when it is formatted, then the string itself is returned', () => {
     expect(formatFetchError('custom error string')).toBe('custom error string')
   })
 
-  it('returns default message for unknown object types', () => {
+  it('given an unknown object, when it is formatted, then the default message is returned', () => {
     expect(formatFetchError({ code: 500 })).toBe(DEFAULT_MSG)
   })
 
-  it('returns default message for a number', () => {
+  it('given a number, when it is formatted, then the default message is returned', () => {
     expect(formatFetchError(404)).toBe(DEFAULT_MSG)
   })
 })

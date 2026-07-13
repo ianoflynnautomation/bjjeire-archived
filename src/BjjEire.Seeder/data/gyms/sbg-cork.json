@@ -20,10 +20,7 @@
       "venue": "SBG Cork",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.4873557,
-          51.9229859
-        ],
+        "coordinates": [-8.4873557, 51.9229859],
         "placeName": "Unit 31 New Mallow Rd, Cork",
         "placeId": "ChIJpVK2GGGQREgRuBK_Wc99Ge4"
       }

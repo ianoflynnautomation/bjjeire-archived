@@ -17,10 +17,7 @@
       "venue": "Pankration MMA Kickboxing Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.5835599,
-          52.6489028
-        ],
+        "coordinates": [-8.5835599, 52.6489028],
         "placeName": "Eastway Business Park, Ballysimon, Limerick",
         "placeId": "ChIJ1yfzrfhbW0gRV4-pu1jiNAM"
       }
@@ -31,12 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJNoGiAllLevels",
-      "Wrestling",
-      "MuayThai",
-      "Boxing"
-    ],
+    "offeredClasses": ["BJJNoGiAllLevels", "Wrestling", "MuayThai", "Boxing"],
     "website": "http://www.kickboxingmma.ie/",
     "timetableUrl": null,
     "imageUrl": null,

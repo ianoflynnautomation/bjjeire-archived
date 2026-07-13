@@ -6,7 +6,12 @@
     "status": "Active",
     "county": "Dublin",
     "affiliation": null,
-    "trialOffer": { "isAvailable": true, "freeClasses": null, "freeDays": 7, "notes": "One free trial week." },
+    "trialOffer": {
+      "isAvailable": true,
+      "freeClasses": null,
+      "freeDays": 7,
+      "notes": "One free trial week."
+    },
     "location": {
       "address": "34 Ormond Quay, Dublin 1, Ireland",
       "venue": "Liffey Grappling Club",
@@ -17,7 +22,12 @@
         "placeId": null
       }
     },
-    "socialMedia": { "instagram": null, "facebook": null, "x": null, "youTube": null },
+    "socialMedia": {
+      "instagram": null,
+      "facebook": null,
+      "x": null,
+      "youTube": null
+    },
     "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels", "WomensOnly"],
     "website": "https://liffey-grappling-club.example.ie/",
     "timetableUrl": null,

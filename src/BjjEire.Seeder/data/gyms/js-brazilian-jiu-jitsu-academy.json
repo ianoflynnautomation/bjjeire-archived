@@ -17,10 +17,7 @@
       "venue": "JS Brazilian Jiu Jitsu Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2655398,
-          53.3508407
-        ],
+        "coordinates": [-6.2655398, 53.3508407],
         "placeName": "192 Parnell St, Rotunda, Dublin 1",
         "placeId": "ChIJyeT_foEOZ0gRfHaycrXvVus"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://www.jsbjj.ie/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/5abf370df922b81d473bcb4d/5abf370df922b81d473bcb4d-lg.webp",

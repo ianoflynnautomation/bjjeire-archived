@@ -17,10 +17,7 @@
       "venue": "Black Eagle Dojo",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -7.1575866,
-          52.2460003
-        ],
+        "coordinates": [-7.1575866, 52.2460003],
         "placeName": "Waterford Business Park, Cork Rd, Waterford",
         "placeId": "ChIJO8h4MmTEQkgR9iGAYAdjtUE"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": null,
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c81b7dae4b6147bc0ae3fb/69c81b7dae4b6147bc0ae3fb-lg.webp",

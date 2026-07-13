@@ -1,20 +1,19 @@
 import { http, HttpResponse } from 'msw'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
+
+import { describe, it, expect } from 'vitest'
 import { BjjEventType } from '@/types/event'
 import { County } from '@/constants/counties'
+import { API_ROUTES } from '@/config/api-routes'
 import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 import {
   createEvent,
   createPaginatedEvents,
 } from '@/testing/factories/event.factory'
 import { getBjjEvents } from '../get-bjj-events'
 
-const API = 'http://localhost/api/v1/bjjevent'
+const API = testApiUrl(API_ROUTES.bjjEvents)
 const defaults = { page: 1, pageSize: 20 }
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 
 function captureQuery(status = 200): { getUrl: () => URL } {
   let capturedUrl!: URL
@@ -28,7 +27,7 @@ function captureQuery(status = 200): { getUrl: () => URL } {
 }
 
 describe('getBjjEvents', () => {
-  it('sends page and pageSize with no other params when no filters are set', async () => {
+  it('given no filters, when events are requested, then only page and pageSize are sent', async () => {
     const { getUrl } = captureQuery()
 
     await getBjjEvents(defaults)
@@ -40,7 +39,7 @@ describe('getBjjEvents', () => {
     expect(params.has('types')).toBe(false)
   })
 
-  it('includes county param when a county is specified', async () => {
+  it('given a county filter, when events are requested, then the county param is sent', async () => {
     const { getUrl } = captureQuery()
 
     await getBjjEvents({ ...defaults, county: County.Dublin })
@@ -48,7 +47,7 @@ describe('getBjjEvents', () => {
     expect(getUrl().searchParams.get('county')).toBe(County.Dublin)
   })
 
-  it('omits county param when county is "all"', async () => {
+  it('given the county filter is "all", when events are requested, then the county param is omitted', async () => {
     const { getUrl } = captureQuery()
 
     await getBjjEvents({ ...defaults, county: 'all' })
@@ -56,7 +55,7 @@ describe('getBjjEvents', () => {
     expect(getUrl().searchParams.has('county')).toBe(false)
   })
 
-  it('includes a types param when a single event type is specified', async () => {
+  it('given a single event type filter, when events are requested, then one types param is sent', async () => {
     const { getUrl } = captureQuery()
 
     await getBjjEvents({ ...defaults, types: [BjjEventType.Camp] })
@@ -66,7 +65,7 @@ describe('getBjjEvents', () => {
     ])
   })
 
-  it('repeats the types param for multiple event types', async () => {
+  it('given multiple event type filters, when events are requested, then the types param is repeated per type', async () => {
     const { getUrl } = captureQuery()
 
     await getBjjEvents({
@@ -80,7 +79,7 @@ describe('getBjjEvents', () => {
     ])
   })
 
-  it('omits the types param when types is empty', async () => {
+  it('given an empty types filter, when events are requested, then the types param is omitted', async () => {
     const { getUrl } = captureQuery()
 
     await getBjjEvents({ ...defaults, types: [] })
@@ -88,7 +87,7 @@ describe('getBjjEvents', () => {
     expect(getUrl().searchParams.has('types')).toBe(false)
   })
 
-  it('sends the requested page number', async () => {
+  it('given a specific page, when events are requested, then that page number is sent', async () => {
     const { getUrl } = captureQuery()
 
     await getBjjEvents({ ...defaults, page: 3 })
@@ -96,7 +95,7 @@ describe('getBjjEvents', () => {
     expect(getUrl().searchParams.get('page')).toBe('3')
   })
 
-  it('returns the paginated response from the API', async () => {
+  it('given the API responds with events, when events are requested, then the paginated response is returned', async () => {
     const event = createEvent({ name: 'Dublin Open Mat' })
     server.use(
       http.get(API, () =>
@@ -112,7 +111,7 @@ describe('getBjjEvents', () => {
     expect(result.pagination.totalPages).toBe(1)
   })
 
-  it('rejects when the API returns a non-2xx status', async () => {
+  it('given the API responds with an error status, when events are requested, then the request rejects', async () => {
     server.use(http.get(API, () => HttpResponse.json(null, { status: 500 })))
 
     await expect(getBjjEvents(defaults)).rejects.toThrow()

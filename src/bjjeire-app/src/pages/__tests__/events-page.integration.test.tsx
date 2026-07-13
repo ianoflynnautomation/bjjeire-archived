@@ -1,6 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
-import { server } from '@/testing/msw/server'
+import { describe, it, expect } from 'vitest'
 import { BjjEventType } from '@/types/event'
 import { County } from '@/constants/counties'
 import {
@@ -16,19 +15,15 @@ import {
   seedEventsPending,
 } from '@/features/bjjevents/testing/bjj-events-test-helpers'
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
-
 describe('EventsPage Integration (API + Query + UI)', () => {
-  it('shows loading state while data is being fetched', () => {
+  it('given a pending API request, when the page renders, then a loading indicator is shown', () => {
     seedEventsPending()
     renderEventsPage()
 
     expect(screen.getByRole('status')).toBeInTheDocument()
   })
 
-  it('shows error state and retry button when the API fails', async () => {
+  it('given a failing API, when the page renders, then an error alert with a retry button is shown', async () => {
     seedEventsError()
     renderEventsPage()
 
@@ -36,14 +31,14 @@ describe('EventsPage Integration (API + Query + UI)', () => {
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
   })
 
-  it('shows empty state when no events are returned', async () => {
+  it('given the API returns no events, when the page renders, then the empty state is shown', async () => {
     seedEvents([])
     renderEventsPage()
 
     expect(await screen.findByText('No Events Found')).toBeInTheDocument()
   })
 
-  it('renders event cards when data loads successfully', async () => {
+  it('given the API returns events, when the page renders, then a card is shown for each event', async () => {
     seedEvents([
       createEvent({ name: 'Dublin Open Mat 2026', county: County.Dublin }),
       createEvent({ name: 'Cork Seminar', county: County.Cork }),
@@ -54,7 +49,7 @@ describe('EventsPage Integration (API + Query + UI)', () => {
     expect(screen.getByText('Cork Seminar')).toBeInTheDocument()
   })
 
-  it('sends the county param when a county filter is selected', async () => {
+  it('given a loaded page, when the user selects a county filter, then only that county is fetched and shown', async () => {
     const dublinEvent = createEvent({
       name: 'Dublin Open Mat 2026',
       county: County.Dublin,
@@ -89,7 +84,7 @@ describe('EventsPage Integration (API + Query + UI)', () => {
     })
   })
 
-  it('sends the types param when an event type filter is selected', async () => {
+  it('given a loaded page, when the user selects an event type filter, then only that type is fetched and shown', async () => {
     const openMat = createEvent({
       name: 'Dublin Open Mat',
       types: [BjjEventType.OpenMat],
@@ -123,7 +118,7 @@ describe('EventsPage Integration (API + Query + UI)', () => {
     })
   })
 
-  it('fetches the next page when the user uses pagination controls', async () => {
+  it('given multiple result pages, when the user clicks next page, then the next page is fetched and shown', async () => {
     const eventPage1 = createEvent({ name: 'Dublin Open Mat 2026' })
     const eventPage2 = createEvent({ name: 'Cork Seminar' })
 
