@@ -20,10 +20,7 @@
       "venue": "Checkmat Jiu Jitsu Waterford",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -7.1096293,
-          52.2559134
-        ],
+        "coordinates": [-7.1096293, 52.2559134],
         "placeName": "Johnstown Business Park, Waterford",
         "placeId": "ChIJ4TwLLp_GQkgRMBswlIhjHAE"
       }

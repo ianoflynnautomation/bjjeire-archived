@@ -4,10 +4,18 @@
     "name": "GROUND GAME CAMP #525-27.07.2025 IRELAND",
     "description": "Coach: PAULO MIYAO",
     "types": ["Camp", "OpenMat"],
-    "organiser": { "name": "Ground Game Camp Ireland", "website": "https://groundgame.camp/" },
+    "organiser": {
+      "name": "Ground Game Camp Ireland",
+      "website": "https://groundgame.camp/"
+    },
     "status": "Upcoming",
     "statusReason": null,
-    "socialMedia": { "instagram": "https://www.instagram.com/ground_game.ie", "facebook": "https://www.facebook.com/groundgamesports", "x": null, "youTube": "https://www.youtube.com/c/GroundGameSports" },
+    "socialMedia": {
+      "instagram": "https://www.instagram.com/ground_game.ie",
+      "facebook": "https://www.facebook.com/groundgamesports",
+      "x": null,
+      "youTube": "https://www.youtube.com/c/GroundGameSports"
+    },
     "county": "Clare",
     "location": {
       "address": "A1A, Smithstown Industrial Estate, Shannon, Co. Clare, V14 Y563, Ireland",
@@ -24,14 +32,44 @@
       "startDate": "2026-07-25T00:00:00Z",
       "endDate": "2026-07-27T00:00:00Z",
       "sessions": [
-        { "date": "2026-07-25T00:00:00Z", "startTime": "10:00:00", "endTime": "16:00:00", "title": "Day 1 — Gi with Paulo Miyao", "types": ["Camp"] },
-        { "date": "2026-07-26T00:00:00Z", "startTime": "10:00:00", "endTime": "16:00:00", "title": "Day 2 — No-Gi with Paulo Miyao", "types": ["Camp"] },
-        { "date": "2026-07-27T00:00:00Z", "startTime": "10:00:00", "endTime": "14:00:00", "title": "Day 3 — Open Mat", "types": ["OpenMat"] }
+        {
+          "date": "2026-07-25T00:00:00Z",
+          "startTime": "10:00:00",
+          "endTime": "16:00:00",
+          "title": "Day 1 — Gi with Paulo Miyao",
+          "types": ["Camp"]
+        },
+        {
+          "date": "2026-07-26T00:00:00Z",
+          "startTime": "10:00:00",
+          "endTime": "16:00:00",
+          "title": "Day 2 — No-Gi with Paulo Miyao",
+          "types": ["Camp"]
+        },
+        {
+          "date": "2026-07-27T00:00:00Z",
+          "startTime": "10:00:00",
+          "endTime": "14:00:00",
+          "title": "Day 3 — Open Mat",
+          "types": ["OpenMat"]
+        }
       ]
     },
     "pricingOptions": [
-      { "type": "FlatRate", "label": "Full camp", "amount": 275, "durationDays": 3, "currency": "EUR" },
-      { "type": "PerDay", "label": "Day pass", "appliesToTypes": ["OpenMat"], "amount": 110, "currency": "EUR" }
+      {
+        "type": "FlatRate",
+        "label": "Full camp",
+        "amount": 275,
+        "durationDays": 3,
+        "currency": "EUR"
+      },
+      {
+        "type": "PerDay",
+        "label": "Day pass",
+        "appliesToTypes": ["OpenMat"],
+        "amount": 110,
+        "currency": "EUR"
+      }
     ],
     "eventUrl": "https://groundgame.camp/",
     "imageUrl": "",

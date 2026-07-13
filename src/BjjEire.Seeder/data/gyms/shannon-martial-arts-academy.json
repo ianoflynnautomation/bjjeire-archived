@@ -28,11 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels",
-      "KidsBJJ"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels", "KidsBJJ"],
     "website": "https://www.shannonmartialarts.com/",
     "timetableUrl": null,
     "imageUrl": "",

@@ -17,10 +17,7 @@
       "venue": "Point Blank Gym",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -9.0347749,
-          53.2868794
-        ],
+        "coordinates": [-9.0347749, 53.2868794],
         "placeName": "Liosban Business Park, Galway",
         "placeId": "ChIJUa5qZEuRW0gR8q9FBbh7YsI"
       }

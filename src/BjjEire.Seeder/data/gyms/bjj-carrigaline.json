@@ -17,10 +17,7 @@
       "venue": "BJJ Carrigaline",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.3689233,
-          51.8092434
-        ],
+        "coordinates": [-8.3689233, 51.8092434],
         "placeName": "Innovation Business Park, Carrigaline, Co. Cork",
         "placeId": "ChIJhcVhBcyFREgRHUYwZG5JxTY"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://www.bjjcarrigaline.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c801b9eb21daf8bdb3fd80/69c801b9eb21daf8bdb3fd80-lg.webp",

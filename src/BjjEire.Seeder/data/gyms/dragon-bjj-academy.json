@@ -17,10 +17,7 @@
       "venue": "Dragon BJJ Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.6108703,
-          51.8892825
-        ],
+        "coordinates": [-8.6108703, 51.8892825],
         "placeName": "Inishmore Industrial Estate, Ballincollig, Cork",
         "placeId": "ChIJ53o_AWWSREgRsbzBhGXp8C4"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": null,
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c801b923abdd6967e17877/69c801b923abdd6967e17877-lg.webp",

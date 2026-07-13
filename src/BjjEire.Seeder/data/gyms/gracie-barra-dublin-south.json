@@ -20,10 +20,7 @@
       "venue": "Gracie Barra Dublin South",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2131905,
-          53.2773802
-        ],
+        "coordinates": [-6.2131905, 53.2773802],
         "placeName": "28 Corrig Rd, Sandyford, Dublin",
         "placeId": "ChIJZ_spSmYJZ0gRJV4iR7ZbQrY"
       }

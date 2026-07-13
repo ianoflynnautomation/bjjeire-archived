@@ -17,10 +17,7 @@
       "venue": "Satori BJJ",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.3511951,
-          53.4177804
-        ],
+        "coordinates": [-6.3511951, 53.4177804],
         "placeName": "Northwest Business Park, Ballycoolin, Dublin 15",
         "placeId": "ChIJUzjJ4q5yZ0gRp0AyPNFpfqY"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://satoribjj.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c7dcd37b1562ac62f81b85/69c7dcd37b1562ac62f81b85-lg.webp",

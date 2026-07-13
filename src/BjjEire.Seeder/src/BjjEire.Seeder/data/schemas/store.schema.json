@@ -13,23 +13,14 @@
         "format": "date-time"
       },
       "createdBy": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "updatedOnUtc": {
-        "type": [
-          "null",
-          "string"
-        ],
+        "type": ["null", "string"],
         "format": "date-time"
       },
       "updatedBy": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "id": {
         "type": "string"
@@ -38,19 +29,13 @@
         "type": "string"
       },
       "description": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "websiteUrl": {
         "type": "string"
       },
       "logoUrl": {
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": ["null", "string"]
       },
       "isActive": {
         "type": "boolean"

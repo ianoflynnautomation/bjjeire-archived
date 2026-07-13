@@ -9,7 +9,13 @@ const globals = require('globals')
 
 module.exports = tseslint.config(
   {
-    ignores: ['node_modules/**', 'dist/**', 'build/**', 'coverage/**', 'src/types/generated/**'],
+    ignores: [
+      'node_modules/**',
+      'dist/**',
+      'build/**',
+      'coverage/**',
+      'src/types/generated/**',
+    ],
   },
   {
     files: ['**/*.{ts,tsx}'],

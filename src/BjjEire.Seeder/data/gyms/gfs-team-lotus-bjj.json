@@ -17,10 +17,7 @@
       "venue": "GFS Team Lótus BJJ",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -9.1084882,
-          53.2808553
-        ],
+        "coordinates": [-9.1084882, 53.2808553],
         "placeName": "Clybaun Rd, Galway",
         "placeId": "ChIJIY2TxqyXW0gRS4klWSKPbgI"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": null,
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c80ce3430921e7aca6187d/69c80ce3430921e7aca6187d-lg.webp",

@@ -17,10 +17,7 @@
       "venue": "MMA Cork",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.4904505,
-          51.9135764
-        ],
+        "coordinates": [-8.4904505, 51.9135764],
         "placeName": "Árd Álainn Business Park, Churchfield, Cork",
         "placeId": "ChIJcWIvTBSQREgRYqr6FRgy5CU"
       }

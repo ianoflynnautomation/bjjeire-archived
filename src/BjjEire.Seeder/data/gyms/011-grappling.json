@@ -17,10 +17,7 @@
       "venue": "011 Grappling",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2081893,
-          53.3810878
-        ],
+        "coordinates": [-6.2081893, 53.3810878],
         "placeName": "Castleview, Clontarf East, Dublin",
         "placeId": "ChIJE7tjs1kPZ0gR5KP8gscg0R4"
       }
@@ -31,11 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels",
-      "Wrestling"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels", "Wrestling"],
     "website": "http://www.011grpl.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c7dcd358e9a6b69c88fae3/69c7dcd358e9a6b69c88fae3-lg.webp",

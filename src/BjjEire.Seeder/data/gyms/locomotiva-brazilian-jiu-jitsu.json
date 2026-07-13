@@ -17,10 +17,7 @@
       "venue": "Locomotiva Brazilian Jiu Jitsu",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2852284,
-          53.3000788
-        ],
+        "coordinates": [-6.2852284, 53.3000788],
         "placeName": "Church Buildings, Church Ln, Rathfarnham, Dublin 14",
         "placeId": "ChIJY17ZAAYPZ0gRcH0LUYQtEb8"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://locomotiva.ie/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c7dcd37e8147c7bb51ff4d/69c7dcd37e8147c7bb51ff4d-lg.webp",

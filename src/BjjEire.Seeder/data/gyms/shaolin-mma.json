@@ -17,10 +17,7 @@
       "venue": "Shaolin MMA",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -9.0365264,
-          53.2835431
-        ],
+        "coordinates": [-9.0365264, 53.2835431],
         "placeName": "Park Tuam Rd, Galway",
         "placeId": "ChIJrUZjTb-WW0gRb0f1I_q8Yps"
       }

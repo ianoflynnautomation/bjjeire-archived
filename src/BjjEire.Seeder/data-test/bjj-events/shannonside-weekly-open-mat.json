@@ -4,10 +4,18 @@
     "name": "Shannonside Weekly Open Mat",
     "description": "Acceptance-test fixture: weekly recurring schedule with per-session pricing.",
     "types": ["OpenMat"],
-    "organiser": { "name": "Shannonside Grappling Club", "website": "https://shannonside-grappling.example.ie/" },
+    "organiser": {
+      "name": "Shannonside Grappling Club",
+      "website": "https://shannonside-grappling.example.ie/"
+    },
     "status": "Upcoming",
     "statusReason": null,
-    "socialMedia": { "instagram": null, "facebook": null, "x": null, "youTube": null },
+    "socialMedia": {
+      "instagram": null,
+      "facebook": null,
+      "x": null,
+      "youTube": null
+    },
     "county": "Limerick",
     "location": {
       "address": "18 Dock Road, Limerick, Co. Limerick, Ireland",
@@ -29,7 +37,12 @@
       ]
     },
     "pricingOptions": [
-      { "type": "PerSession", "label": "Mat fee", "amount": 10, "currency": "EUR" }
+      {
+        "type": "PerSession",
+        "label": "Mat fee",
+        "amount": 10,
+        "currency": "EUR"
+      }
     ],
     "eventUrl": "https://shannonside-grappling.example.ie/open-mat",
     "imageUrl": "/images/events/acce77e00000000000000006/lg.webp",

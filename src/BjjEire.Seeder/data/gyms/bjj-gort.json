@@ -17,10 +17,7 @@
       "venue": "BJJ Gort",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.8128073,
-          53.0621541
-        ],
+        "coordinates": [-8.8128073, 53.0621541],
         "placeName": "Ennis Rd, Gort, Co. Galway",
         "placeId": "ChIJlUiFWgB5W0gRfh-nUGvWdlA"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "http://www.bjjgort.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c80ce34981d6984af25153/69c80ce34981d6984af25153-lg.webp",

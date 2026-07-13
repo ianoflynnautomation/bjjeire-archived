@@ -3,9 +3,7 @@
     "id": "acce77e00000000000000001",
     "name": "Leinster Community Open Mat",
     "description": "Acceptance-test fixture event in Dublin (upcoming).",
-    "types": [
-      "OpenMat"
-    ],
+    "types": ["OpenMat"],
     "organiser": {
       "name": "Leinster Grappling Collective",
       "website": "https://leinster-grappling.example.ie/"
@@ -24,10 +22,7 @@
       "venue": "Leinster Grappling HQ",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2889,
-          53.3382
-        ],
+        "coordinates": [-6.2889, 53.3382],
         "placeName": "Dublin 8, Co. Dublin",
         "placeId": null
       }

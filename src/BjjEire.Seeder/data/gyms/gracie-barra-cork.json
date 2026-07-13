@@ -22,10 +22,7 @@
         "type": "Point",
         "placeName": "Kinsale Road Business Park, Cork",
         "placeId": null,
-        "coordinates": [
-          -8.4756,
-          51.8862
-        ]
+        "coordinates": [-8.4756, 51.8862]
       }
     },
     "socialMedia": {

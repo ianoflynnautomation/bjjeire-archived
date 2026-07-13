@@ -17,10 +17,7 @@
       "venue": "Conriocht MMA",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.7497235,
-          53.2932406
-        ],
+        "coordinates": [-8.7497235, 53.2932406],
         "placeName": "Athenry Shopping Centre, Athenry, Co. Galway",
         "placeId": "ChIJ44cd7OyJW0gR1FgIvdOsBD4"
       }

@@ -17,10 +17,7 @@
       "venue": "Pedigo Submission Fighting Limerick",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -8.6226197,
-          52.6658246
-        ],
+        "coordinates": [-8.6226197, 52.6658246],
         "placeName": "3 Michael St, Limerick City",
         "placeId": "ChIJk9IkQMhdW0gRZB0dcb8gw3Q"
       }
@@ -31,11 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJNoGiAllLevels",
-      "Wrestling",
-      "CompetitionTraining"
-    ],
+    "offeredClasses": ["BJJNoGiAllLevels", "Wrestling", "CompetitionTraining"],
     "website": null,
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c80fb2871b35ffa685b46a/69c80fb2871b35ffa685b46a-lg.webp",

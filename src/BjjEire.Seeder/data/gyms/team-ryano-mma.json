@@ -17,10 +17,7 @@
       "venue": "Team Ryano MMA",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.2952514,
-          53.3986816
-        ],
+        "coordinates": [-6.2952514, 53.3986816],
         "placeName": "Finglas Business Centre, Jamestown Rd, Finglas, Dublin",
         "placeId": "ChIJrd3RokUFZ0gRBJ7SnJpmW7E"
       }

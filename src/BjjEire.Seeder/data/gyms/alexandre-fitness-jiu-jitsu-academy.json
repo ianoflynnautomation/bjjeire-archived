@@ -17,10 +17,7 @@
       "venue": "Alexandre Fitness Jiu Jitsu Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.3480532,
-          53.3337722
-        ],
+        "coordinates": [-6.3480532, 53.3337722],
         "placeName": "Kylemore Park S, Kylemore, Dublin 10",
         "placeId": "ChIJMbhC7_UMZ0gRHVT1ngbmGSI"
       }

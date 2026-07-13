@@ -17,10 +17,7 @@
       "venue": "Brazier Jiu Jitsu Academy",
       "coordinates": {
         "type": "Point",
-        "coordinates": [
-          -6.3459895,
-          53.3305424
-        ],
+        "coordinates": [-6.3459895, 53.3305424],
         "placeName": "Motorcity, Kylemore Rd, Dublin 12",
         "placeId": "ChIJqUTWroAOZ0gRlebx8pKk5ag"
       }
@@ -31,10 +28,7 @@
       "x": null,
       "youTube": null
     },
-    "offeredClasses": [
-      "BJJGiAllLevels",
-      "BJJNoGiAllLevels"
-    ],
+    "offeredClasses": ["BJJGiAllLevels", "BJJNoGiAllLevels"],
     "website": "https://www.brazierjiujitsu.com/",
     "timetableUrl": null,
     "imageUrl": "/images/gyms/69c7dcd3cd0aeb3836a6f718/69c7dcd3cd0aeb3836a6f718-lg.webp",

@@ -4,10 +4,18 @@
     "name": "Example Camp Weekend",
     "description": "Example multi-type event: a camp with open mat day passes.",
     "types": ["Camp", "OpenMat"],
-    "organiser": { "name": "Example Grappling Academy", "website": "https://example.ie" },
+    "organiser": {
+      "name": "Example Grappling Academy",
+      "website": "https://example.ie"
+    },
     "status": "Upcoming",
     "statusReason": null,
-    "socialMedia": { "instagram": null, "facebook": null, "x": null, "youTube": null },
+    "socialMedia": {
+      "instagram": null,
+      "facebook": null,
+      "x": null,
+      "youTube": null
+    },
     "county": "Dublin",
     "location": {
       "address": "1 Example Street, Dublin 1, Ireland",

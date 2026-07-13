@@ -1,4 +1,3 @@
-
 import type { GymDto } from '@/types/gyms'
 import { GymStatus, ClassCategory } from '@/types/gyms'
 import { createGym } from '@/testing/factories/gym.factory'
