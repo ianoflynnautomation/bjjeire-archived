@@ -25,7 +25,12 @@ export default defineConfig({
         'src/config/**',
         'src/constants/**',
       ],
-      exclude: ['src/**/*.d.ts', 'src/testing/**'],
+      exclude: [
+        'src/**/*.d.ts',
+        'src/testing/**',
+        'src/features/*/testing/**',
+        'src/**/__tests__/**',
+      ],
       reporter: ['text', 'json', 'html', 'cobertura'],
       thresholds: {
         lines: 70,
