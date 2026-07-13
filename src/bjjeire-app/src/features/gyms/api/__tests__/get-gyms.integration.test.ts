@@ -1,15 +1,13 @@
 import { http, HttpResponse } from 'msw'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
+import { API_ROUTES } from '@/config/api-routes'
 import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 import { createGym, createPaginatedGyms } from '@/testing/factories/gym.factory'
 import { getGyms } from '../get-gyms'
 
-const API = 'http://localhost/api/v1/gym'
+const API = testApiUrl(API_ROUTES.gyms)
 const defaults = { page: 1, pageSize: 20 }
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 
 function captureQuery(): { getUrl: () => URL } {
   let capturedUrl!: URL

@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { API_ROUTES } from '@/config/api-routes'
 import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 import { DEFAULT_FLAGS } from '../definitions'
 import {
   loadFeatureFlags,
@@ -9,12 +10,9 @@ import {
   TEST_OVERRIDES_GLOBAL,
 } from '../resolve'
 
-const API = `http://localhost${API_ROUTES.featureFlags}`
+const API = testApiUrl(API_ROUTES.featureFlags)
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
 afterEach(() => {
-  server.resetHandlers()
   delete (globalThis as Record<string, unknown>)[TEST_OVERRIDES_GLOBAL]
 })
 

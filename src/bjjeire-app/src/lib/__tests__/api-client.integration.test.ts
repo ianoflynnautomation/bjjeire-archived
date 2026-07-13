@@ -1,14 +1,8 @@
-import { setupServer } from 'msw/node'
 import { http, HttpResponse } from 'msw'
-import {
-  describe,
-  it,
-  expect,
-  vi,
-  beforeAll,
-  afterAll,
-  afterEach,
-} from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { API_BASE_PATH } from '@/config/api-routes'
+import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 
 const { mockMsalInstance } = vi.hoisted(() => ({
   mockMsalInstance: {
@@ -28,16 +22,11 @@ vi.mock('@/lib/msal-config', () => ({
 
 const { api } = await import('@/lib/api-client')
 
-const BASE = 'http://localhost/api/v1'
+const BASE = testApiUrl(API_BASE_PATH)
 
-const server = setupServer()
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => {
-  server.resetHandlers()
   vi.clearAllMocks()
 })
-afterAll(() => server.close())
 
 describe('api.get', () => {
   it('returns the response data', async () => {

@@ -1,6 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
-import { server } from '@/testing/msw/server'
+import { describe, it, expect } from 'vitest'
 import {
   createStore,
   createPaginatedStores,
@@ -12,10 +11,6 @@ import {
   seedStoresPending,
   seedStoresPaged,
 } from '@/features/stores/testing/stores-test-helpers'
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 
 describe('StoresPage Integration (API + Query + UI)', () => {
   it('shows loading state while data is being fetched', () => {

@@ -7,6 +7,7 @@ export default mergeConfig(
   baseTestConfig(),
   defineConfig({
     test: {
+      name: 'pact',
       environment: 'node',
       include: ['src/**/*.pact.test.ts'],
       exclude: sharedExclude,

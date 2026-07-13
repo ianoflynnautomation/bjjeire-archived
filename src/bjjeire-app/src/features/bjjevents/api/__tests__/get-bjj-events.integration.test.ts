@@ -1,20 +1,19 @@
 import { http, HttpResponse } from 'msw'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
+
+import { describe, it, expect } from 'vitest'
 import { BjjEventType } from '@/types/event'
 import { County } from '@/constants/counties'
+import { API_ROUTES } from '@/config/api-routes'
 import { server } from '@/testing/msw/server'
+import { testApiUrl } from '@/testing/seed-helpers'
 import {
   createEvent,
   createPaginatedEvents,
 } from '@/testing/factories/event.factory'
 import { getBjjEvents } from '../get-bjj-events'
 
-const API = 'http://localhost/api/v1/bjjevent'
+const API = testApiUrl(API_ROUTES.bjjEvents)
 const defaults = { page: 1, pageSize: 20 }
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 
 function captureQuery(status = 200): { getUrl: () => URL } {
   let capturedUrl!: URL

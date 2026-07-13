@@ -1,6 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
-import { server } from '@/testing/msw/server'
+import { describe, it, expect } from 'vitest'
 import { createGym, createPaginatedGyms } from '@/testing/factories/gym.factory'
 import {
   renderGymsPage,
@@ -10,10 +9,6 @@ import {
   seedGymsPaged,
   seedGymsPending,
 } from '@/features/gyms/testing/gyms-test-helpers'
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 
 describe('GymsPage Integration (API + Query + UI)', () => {
   it('shows loading state while data is being fetched', () => {

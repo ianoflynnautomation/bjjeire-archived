@@ -1,6 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
-import { server } from '@/testing/msw/server'
+import { describe, it, expect } from 'vitest'
 import { createCompetition } from '@/testing/factories/competition.factory'
 import {
   renderCompetitionsPage,
@@ -8,10 +7,6 @@ import {
   seedCompetitionsError,
   seedCompetitionsPending,
 } from '@/features/competitions/testing/competitions-test-helpers'
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 
 describe('CompetitionsPage Integration (API + Query + UI)', () => {
   it('shows loading state while data is being fetched', () => {

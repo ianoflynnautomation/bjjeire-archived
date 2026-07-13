@@ -499,7 +499,7 @@ jobs:
           retention-days: 30
 
   test_frontend_integration:
-    name: Test Frontend Integration
+    name: Test Frontend Integration + Coverage Gate
     runs-on: ubuntu-latest
     container:
       image: node:26-bookworm-slim
@@ -519,11 +519,19 @@ jobs:
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
-      - name: Run integration tests
+      - name: Run integration tests with coverage gate
         run: |
-          echo "::group::npm run test:integration"
-          npm run test:integration
+          echo "::group::npm run test:coverage"
+          npm run test:coverage
           echo "::endgroup::"
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: frontend-coverage
+          path: ${{ env.REACT_APP_PATH }}/coverage
+          if-no-files-found: error
+          retention-days: 7
 
   test_frontend_browser:
     name: Test Frontend Browser

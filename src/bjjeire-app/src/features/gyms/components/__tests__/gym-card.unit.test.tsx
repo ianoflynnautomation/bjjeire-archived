@@ -6,24 +6,23 @@ import {
   MOCK_GYM_MINIMAL,
   MOCK_GYM_NO_WEBSITE,
 } from './mocks/gym.mock'
-import { GymsPageTestIds, GymCardTestIds } from '@/constants/gymDataTestIds'
+import { GymCardTestIds } from '@/constants/gymDataTestIds'
+
+function renderCard(gym = MOCK_GYM_FULL): HTMLElement {
+  render(<GymCard gym={gym} />)
+  return screen.getByRole('article', { name: new RegExp(gym.name, 'i') })
+}
 
 describe('GymCard Component', () => {
   describe('Positive Scenarios', () => {
     it('should render all sections with correct content for a full gym object', () => {
-      render(
-        <GymCard gym={MOCK_GYM_FULL} data-testid={GymsPageTestIds.LIST_ITEM} />
-      )
+      const card = renderCard(MOCK_GYM_FULL)
       const expectedAddress = `${MOCK_GYM_FULL.location.address} (${MOCK_GYM_FULL.location.venue})`
-
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
 
       const name = within(card).getByRole('heading', {
         name: new RegExp(MOCK_GYM_FULL.name, 'i'),
         level: 3,
       })
-      const status = within(card).getByTestId(GymCardTestIds.STATUS_BADGE)
-      const county = within(card).getByTestId(GymCardTestIds.COUNTY)
       const addressLink = within(card).getByRole('link', {
         name: new RegExp(MOCK_GYM_FULL.location.address, 'i'),
       })
@@ -32,8 +31,10 @@ describe('GymCard Component', () => {
       })
 
       expect(name).toHaveTextContent(MOCK_GYM_FULL.name)
-      expect(status).toHaveTextContent(MOCK_GYM_FULL.status)
-      expect(county).toHaveTextContent(`${MOCK_GYM_FULL.county} County`)
+      expect(within(card).getByText(MOCK_GYM_FULL.status)).toBeInTheDocument()
+      expect(
+        within(card).getByText(`${MOCK_GYM_FULL.county} County`)
+      ).toBeInTheDocument()
       expect(addressLink).toHaveTextContent(expectedAddress)
       expect(websiteLink).toBeInTheDocument()
       expect(websiteLink).toHaveAttribute('href', MOCK_GYM_FULL.website)
@@ -42,88 +43,73 @@ describe('GymCard Component', () => {
 
   describe('Negative Scenarios', () => {
     it('should render correctly with minimal gym data and hide optional sections', () => {
-      render(
-        <GymCard
-          gym={MOCK_GYM_MINIMAL}
-          data-testid={GymsPageTestIds.LIST_ITEM}
-        />
-      )
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
+      const card = renderCard(MOCK_GYM_MINIMAL)
 
-      const websiteLink = within(card).getByRole('button', {
+      const websiteButton = within(card).getByRole('button', {
         name: /no website available for community bjj club/i,
       })
-      expect(within(card).getByTestId(GymCardTestIds.NAME)).toHaveTextContent(
-        MOCK_GYM_MINIMAL.name
-      )
       expect(
-        within(card).getByTestId(GymCardTestIds.STATUS_BADGE)
-      ).toHaveTextContent('Pending Approval')
-      expect(websiteLink).toBeDisabled()
-      expect(websiteLink).toHaveTextContent('Website Unavailable')
+        within(card).getByRole('heading', {
+          name: MOCK_GYM_MINIMAL.name,
+          level: 3,
+        })
+      ).toBeInTheDocument()
+      expect(within(card).getByText('Pending Approval')).toBeInTheDocument()
+      expect(websiteButton).toBeDisabled()
+      expect(websiteButton).toHaveTextContent('Website Unavailable')
     })
   })
 
   describe('Edge Cases', () => {
     it('should disable the website link if the website URL is missing', () => {
-      render(
-        <GymCard
-          gym={MOCK_GYM_NO_WEBSITE}
-          data-testid={GymsPageTestIds.LIST_ITEM}
-        />
-      )
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
-      const websiteLink = within(card).getByRole('button', {
+      const card = renderCard(MOCK_GYM_NO_WEBSITE)
+      const websiteButton = within(card).getByRole('button', {
         name: /no website available for elite fighters academy/i,
       })
-      expect(within(card).getByTestId(GymCardTestIds.NAME)).toHaveTextContent(
-        MOCK_GYM_NO_WEBSITE.name
-      )
 
-      expect(websiteLink.tagName).toBe('BUTTON')
-      expect(websiteLink).toBeDisabled()
+      expect(
+        within(card).getByRole('heading', {
+          name: new RegExp(MOCK_GYM_NO_WEBSITE.name, 'i'),
+          level: 3,
+        })
+      ).toBeInTheDocument()
+      expect(websiteButton.tagName).toBe('BUTTON')
+      expect(websiteButton).toBeDisabled()
     })
 
     it('should correctly display a non-active status like "Pending Approval"', () => {
-      render(
-        <GymCard
-          gym={MOCK_GYM_MINIMAL}
-          data-testid={GymsPageTestIds.LIST_ITEM}
-        />
-      )
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
-      const statusBadge = within(card).getByTestId(GymCardTestIds.STATUS_BADGE)
+      const card = renderCard(MOCK_GYM_MINIMAL)
 
-      expect(statusBadge).toHaveTextContent('Pending Approval')
-      expect(statusBadge).not.toHaveTextContent('Active')
+      expect(within(card).getByText('Pending Approval')).toBeInTheDocument()
+      expect(within(card).queryByText('Active')).not.toBeInTheDocument()
     })
 
     it('should render without an affiliation section if affiliation data is missing', () => {
-      // Arrange
       const gymWithoutAffiliation = {
         ...MOCK_GYM_FULL,
         id: 'gym-no-affiliation',
         affiliation: undefined,
       }
-      render(
-        <GymCard
-          gym={gymWithoutAffiliation}
-          data-testid={GymsPageTestIds.LIST_ITEM}
-        />
-      )
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
+      const card = renderCard(gymWithoutAffiliation)
 
-      expect(within(card).getByTestId(GymCardTestIds.NAME)).toBeInTheDocument()
+      expect(
+        within(card).getByRole('heading', {
+          name: new RegExp(MOCK_GYM_FULL.name, 'i'),
+          level: 3,
+        })
+      ).toBeInTheDocument()
     })
   })
 
   describe('Image', () => {
+    const imageName = new RegExp(
+      `exterior or interior of ${MOCK_GYM_FULL.name}`,
+      'i'
+    )
+
     it('should render the gym image with descriptive alt text when imageUrl is present', () => {
-      render(
-        <GymCard gym={MOCK_GYM_FULL} data-testid={GymsPageTestIds.LIST_ITEM} />
-      )
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
-      const img = within(card).getByTestId(GymCardTestIds.IMAGE)
+      const card = renderCard(MOCK_GYM_FULL)
+      const img = within(card).getByRole('img', { name: imageName })
 
       expect(img).toBeInTheDocument()
       expect(img).toHaveAttribute(
@@ -136,27 +122,17 @@ describe('GymCard Component', () => {
     })
 
     it('should show the fallback when imageUrl is absent', () => {
-      render(
-        <GymCard
-          gym={MOCK_GYM_MINIMAL}
-          data-testid={GymsPageTestIds.LIST_ITEM}
-        />
-      )
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
+      const card = renderCard(MOCK_GYM_MINIMAL)
 
-      expect(
-        within(card).queryByTestId(GymCardTestIds.IMAGE)
-      ).not.toBeInTheDocument()
+      expect(within(card).queryByRole('img')).not.toBeInTheDocument()
       expect(
         within(card).getByTestId(GymCardTestIds.IMAGE_FALLBACK)
       ).toBeInTheDocument()
     })
 
     it('should render the image with a srcSet pointing to thumbnail and full-size URLs', () => {
-      render(
-        <GymCard gym={MOCK_GYM_FULL} data-testid={GymsPageTestIds.LIST_ITEM} />
-      )
-      const img = screen.getByTestId(GymCardTestIds.IMAGE)
+      const card = renderCard(MOCK_GYM_FULL)
+      const img = within(card).getByRole('img', { name: imageName })
 
       expect(img).toHaveAttribute('srcset')
       expect(img.getAttribute('srcset')).toContain(MOCK_GYM_FULL.thumbnailUrl)
@@ -164,10 +140,7 @@ describe('GymCard Component', () => {
     })
 
     it('should show a skeleton while the image has not yet loaded', () => {
-      render(
-        <GymCard gym={MOCK_GYM_FULL} data-testid={GymsPageTestIds.LIST_ITEM} />
-      )
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
+      const card = renderCard(MOCK_GYM_FULL)
 
       expect(
         within(card).getByTestId(GymCardTestIds.IMAGE_SKELETON)
@@ -175,11 +148,8 @@ describe('GymCard Component', () => {
     })
 
     it('should hide the skeleton once the image has loaded', () => {
-      render(
-        <GymCard gym={MOCK_GYM_FULL} data-testid={GymsPageTestIds.LIST_ITEM} />
-      )
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
-      const img = within(card).getByTestId(GymCardTestIds.IMAGE)
+      const card = renderCard(MOCK_GYM_FULL)
+      const img = within(card).getByRole('img', { name: imageName })
 
       fireEvent.load(img)
 
@@ -189,17 +159,12 @@ describe('GymCard Component', () => {
     })
 
     it('should show the fallback and hide the image when the image fails to load', () => {
-      render(
-        <GymCard gym={MOCK_GYM_FULL} data-testid={GymsPageTestIds.LIST_ITEM} />
-      )
-      const card = screen.getByTestId(GymsPageTestIds.LIST_ITEM)
-      const img = within(card).getByTestId(GymCardTestIds.IMAGE)
+      const card = renderCard(MOCK_GYM_FULL)
+      const img = within(card).getByRole('img', { name: imageName })
 
       fireEvent.error(img)
 
-      expect(
-        within(card).queryByTestId(GymCardTestIds.IMAGE)
-      ).not.toBeInTheDocument()
+      expect(within(card).queryByRole('img')).not.toBeInTheDocument()
       expect(
         within(card).getByTestId(GymCardTestIds.IMAGE_FALLBACK)
       ).toBeInTheDocument()

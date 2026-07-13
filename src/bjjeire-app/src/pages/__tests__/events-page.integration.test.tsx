@@ -1,6 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
-import { server } from '@/testing/msw/server'
+import { describe, it, expect } from 'vitest'
 import { BjjEventType } from '@/types/event'
 import { County } from '@/constants/counties'
 import {
@@ -15,10 +14,6 @@ import {
   seedEventsPaged,
   seedEventsPending,
 } from '@/features/bjjevents/testing/bjj-events-test-helpers'
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
-afterEach(() => server.resetHandlers())
 
 describe('EventsPage Integration (API + Query + UI)', () => {
   it('shows loading state while data is being fetched', () => {

@@ -7,6 +7,7 @@ export default mergeConfig(
   baseTestConfig(),
   defineConfig({
     test: {
+      name: 'integration',
       environment: 'jsdom',
       setupFiles: './src/testing/setup-integration-tests.ts',
       maxWorkers: process.env.CI ? 2 : undefined,

@@ -1,4 +1,5 @@
-import { afterEach, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, vi } from 'vitest'
+import { server } from './msw/server'
 import { resetGymIdCounter } from './factories/gym.factory'
 import { resetEventIdCounter } from './factories/event.factory'
 import { resetCompetitionIdCounter } from './factories/competition.factory'
@@ -16,7 +17,11 @@ vi.mock('@/lib/msal-config', () => ({
   loginRequest: { scopes: [] },
 }))
 
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+afterAll(() => server.close())
+
 afterEach(() => {
+  server.resetHandlers()
   resetGymIdCounter()
   resetEventIdCounter()
   resetCompetitionIdCounter()
