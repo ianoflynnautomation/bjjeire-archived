@@ -23,13 +23,13 @@ function mockFetchErrorWithMessage(status: number, message: string): void {
 }
 
 describe('fetchJson', () => {
-  it('returns parsed JSON on a 200 response', async () => {
+  it('given a 200 response, when JSON is fetched, then the parsed body is returned', async () => {
     mockFetchSuccess({ value: 42 })
     const result = await fetchJson<{ value: number }>('https://example.com/api')
     expect(result).toEqual({ value: 42 })
   })
 
-  it('passes the URL to fetch', async () => {
+  it('given a URL, when JSON is fetched, then fetch is called with that URL', async () => {
     mockFetchSuccess({})
     await fetchJson('https://example.com/api/items')
     expect(vi.mocked(globalThis.fetch)).toHaveBeenCalledWith(
@@ -38,7 +38,7 @@ describe('fetchJson', () => {
     )
   })
 
-  it('forwards options to fetch', async () => {
+  it('given request options, when JSON is fetched, then the options are forwarded to fetch', async () => {
     mockFetchSuccess({})
     const options: RequestInit = { headers: { Authorization: 'Bearer token' } }
     await fetchJson('https://example.com/api', options)
@@ -49,7 +49,7 @@ describe('fetchJson', () => {
   })
 
   it.each([400, 401, 403, 404, 500, 503])(
-    'throws FetchError for status %i',
+    'given a %i response, when JSON is fetched, then a FetchError is thrown',
     async status => {
       mockFetchError(status)
       await expect(fetchJson('https://example.com/api')).rejects.toThrow(
@@ -58,7 +58,7 @@ describe('fetchJson', () => {
     }
   )
 
-  it('includes the status code in the thrown FetchError', async () => {
+  it('given an error response, when the FetchError is thrown, then it carries the status code', async () => {
     mockFetchError(404)
     const error = await fetchJson('https://example.com/api').catch(
       (e: unknown) => e
@@ -67,7 +67,7 @@ describe('fetchJson', () => {
     expect((error as FetchError).status).toBe(404)
   })
 
-  it('includes the URL in the thrown FetchError', async () => {
+  it('given an error response, when the FetchError is thrown, then it carries the request URL', async () => {
     mockFetchError(500)
     const error = await fetchJson('https://example.com/api').catch(
       (e: unknown) => e
@@ -75,7 +75,7 @@ describe('fetchJson', () => {
     expect((error as FetchError).url).toBe('https://example.com/api')
   })
 
-  it('sets the error name to FetchError', async () => {
+  it('given an error response, when the FetchError is thrown, then its name is FetchError', async () => {
     mockFetchError(503)
     const error = await fetchJson('https://example.com/api').catch(
       (e: unknown) => e
@@ -83,7 +83,7 @@ describe('fetchJson', () => {
     expect((error as FetchError).name).toBe('FetchError')
   })
 
-  it('uses the message field from a JSON error body', async () => {
+  it('given a JSON error body with a message, when the FetchError is thrown, then that message is used', async () => {
     mockFetchErrorWithMessage(404, 'Not Found')
     const error = await fetchJson('https://example.com/api').catch(
       (e: unknown) => e
@@ -91,7 +91,7 @@ describe('fetchJson', () => {
     expect((error as FetchError).message).toBe('Not Found')
   })
 
-  it('falls back to the default message when the error body has no message field', async () => {
+  it('given a JSON error body without a message, when the FetchError is thrown, then the default message is used', async () => {
     mockFetchErrorWithMessage(422, '')
     const error = await fetchJson('https://example.com/api').catch(
       (e: unknown) => e
@@ -99,7 +99,7 @@ describe('fetchJson', () => {
     expect((error as FetchError).message).toBe('Request failed with status 422')
   })
 
-  it('falls back to the default message when the error body is not JSON', async () => {
+  it('given a non-JSON error body, when the FetchError is thrown, then the default message is used', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response('Internal Server Error', { status: 500 })
     )
@@ -109,7 +109,7 @@ describe('fetchJson', () => {
     expect((error as FetchError).message).toBe('Request failed with status 500')
   })
 
-  it('logs a console.error when a FetchError is thrown', async () => {
+  it('given an error response, when the FetchError is thrown, then the failure is logged with URL and status', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     mockFetchError(404)
     await fetchJson('https://example.com/api').catch(() => {})
@@ -119,7 +119,7 @@ describe('fetchJson', () => {
     )
   })
 
-  it('re-throws and logs a console.error on a network-level failure', async () => {
+  it('given a network-level failure, when the fetch rejects, then the error is logged and re-thrown', async () => {
     const networkError = new TypeError('Failed to fetch')
     vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(networkError)
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})

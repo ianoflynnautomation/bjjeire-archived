@@ -5,23 +5,12 @@ import { AboutMissionTestIds } from '@/constants/aboutDataTestIds'
 import { uiContent } from '@/config/ui-content'
 
 describe('AboutMissionSection', () => {
-  it('renders the section with the correct test ID', () => {
-    render(<AboutMissionSection />)
-
-    expect(screen.getByTestId(AboutMissionTestIds.SECTION)).toBeInTheDocument()
-  })
-
-  it('renders the mission title as a heading', () => {
+  it('given the mission section, when it renders, then the mission title and both paragraphs are shown', () => {
     render(<AboutMissionSection />)
 
     expect(
       screen.getByRole('heading', { name: uiContent.about.missionTitle })
     ).toBeInTheDocument()
-  })
-
-  it('renders both mission paragraphs', () => {
-    render(<AboutMissionSection />)
-
     expect(
       screen.getByTestId(AboutMissionTestIds.PARAGRAPH_TEXT_1)
     ).toHaveTextContent(uiContent.about.missionParagraph1)
@@ -30,7 +19,7 @@ describe('AboutMissionSection', () => {
     ).toHaveTextContent(uiContent.about.missionParagraph2)
   })
 
-  it('uses aria-labelledby to associate heading with section', () => {
+  it('given the mission section, when assistive technology reads it, then the section is labelled by its heading', () => {
     render(<AboutMissionSection />)
 
     const section = screen.getByTestId(AboutMissionTestIds.SECTION)

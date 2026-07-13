@@ -14,9 +14,9 @@ const baseEvent = {
   status: EventStatus.Upcoming,
 } as BjjEventDto
 
-describe('EventDetails Component', () => {
+describe('EventDetails', () => {
   describe('Organiser', () => {
-    it('renders organiser as a link when a website is present', () => {
+    it('given an organiser with a website, when details render, then the organiser is a safe external link', () => {
       render(<EventDetails event={MOCK_EVENT_FULL} />)
       const link = screen.getByRole('link', {
         name: /visit organiser website for dublin open mat/i,
@@ -26,7 +26,7 @@ describe('EventDetails Component', () => {
       expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     })
 
-    it('renders organiser as plain text when no website is present', () => {
+    it('given an organiser without a website, when details render, then the organiser is plain text', () => {
       render(<EventDetails event={MOCK_EVENT_MINIMAL} />)
       expect(
         screen.queryByRole('link', { name: /visit organiser website/i })
@@ -34,14 +34,14 @@ describe('EventDetails Component', () => {
       expect(screen.getByText(/Organised by: Cork BJJ/)).toBeInTheDocument()
     })
 
-    it('hides organiser section when organiser is absent', () => {
+    it('given no organiser, when details render, then the organiser section is hidden', () => {
       render(<EventDetails event={{ ...baseEvent }} />)
       expect(screen.queryByText(/Organised by/i)).not.toBeInTheDocument()
     })
   })
 
   describe('Location', () => {
-    it('renders a map link when location is present', () => {
+    it('given a location, when details render, then a Google Maps link is shown', () => {
       render(<EventDetails event={MOCK_EVENT_FULL} />)
       const link = screen.getByRole('link', {
         name: /view dublin open mat location on google maps/i,
@@ -49,7 +49,7 @@ describe('EventDetails Component', () => {
       expect(link).toBeInTheDocument()
     })
 
-    it('hides location section when location is absent', () => {
+    it('given no location, when details render, then the map link is hidden', () => {
       render(<EventDetails event={{ ...baseEvent }} />)
       expect(
         screen.queryByRole('link', { name: /location on google maps/i })
@@ -58,18 +58,18 @@ describe('EventDetails Component', () => {
   })
 
   describe('Pricing', () => {
-    it('shows "Free" for a free event', () => {
+    it('given a free event, when details render, then "Free" is shown', () => {
       render(<EventDetails event={MOCK_EVENT_FULL} />)
       expect(screen.getByText('Free')).toBeInTheDocument()
     })
 
-    it('shows pricing amount for a flat-rate event', () => {
+    it('given a flat-rate event, when details render, then the price amount is shown', () => {
       render(<EventDetails event={MOCK_EVENT_MINIMAL} />)
       // MOCK_EVENT_MINIMAL has amount: 40 EUR FlatRate
       expect(screen.getByText(/EUR 40\.00/)).toBeInTheDocument()
     })
 
-    it('renders one pricing row per option, with labels', () => {
+    it('given multiple pricing options, when details render, then one labelled row is shown per option', () => {
       render(
         <EventDetails
           event={{
@@ -100,7 +100,7 @@ describe('EventDetails Component', () => {
       ).toBeInTheDocument()
     })
 
-    it('hides the pricing section when there are no pricing options', () => {
+    it('given no pricing options, when details render, then the pricing section is hidden', () => {
       render(<EventDetails event={{ ...baseEvent, pricingOptions: [] }} />)
       expect(screen.queryByText(/EUR/)).not.toBeInTheDocument()
       expect(screen.queryByText('Free')).not.toBeInTheDocument()

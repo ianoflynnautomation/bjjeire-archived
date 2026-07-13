@@ -69,17 +69,17 @@ const weeklySchedule = (sessionCount: number): BjjEventScheduleDto => ({
 
 describe('calculateEventPrices', () => {
   describe('no pricing options', () => {
-    it('returns an empty list when options are undefined', () => {
+    it('given undefined pricing options, when prices are calculated, then an empty list is returned', () => {
       expect(calculateEventPrices()).toEqual([])
     })
 
-    it('returns an empty list when options are empty', () => {
+    it('given empty pricing options, when prices are calculated, then an empty list is returned', () => {
       expect(calculateEventPrices(undefined, [])).toEqual([])
     })
   })
 
   describe('Free pricing', () => {
-    it('returns zero price with free unit', () => {
+    it('given a free option, when prices are calculated, then a zero price with the free unit is returned', () => {
       expect(
         calculateEventPrices(undefined, [
           { type: PricingType.Free, amount: 0, currency: EUR },
@@ -87,7 +87,7 @@ describe('calculateEventPrices', () => {
       ).toEqual([{ label: undefined, total: 0, unit: 'free', currency: EUR }])
     })
 
-    it('uses currency from the pricing model', () => {
+    it('given a currency on the option, when prices are calculated, then that currency is used', () => {
       expect(
         calculateEventPrices(undefined, [
           { type: PricingType.Free, amount: 0, currency: 'USD' },
@@ -97,19 +97,19 @@ describe('calculateEventPrices', () => {
   })
 
   describe('FlatRate pricing', () => {
-    it('returns the flat amount regardless of schedule', () => {
+    it('given a flat-rate option, when prices are calculated, then the flat amount is returned regardless of schedule', () => {
       expect(calculateEventPrices(weeklySchedule(3), [flatRate(100)])).toEqual([
         { label: undefined, total: 100, unit: 'event', currency: EUR },
       ])
     })
 
-    it('works without a schedule', () => {
+    it('given a flat-rate option with no schedule, when prices are calculated, then the flat amount is returned', () => {
       expect(calculateEventPrices(undefined, [flatRate(50)])).toEqual([
         { label: undefined, total: 50, unit: 'event', currency: EUR },
       ])
     })
 
-    it('accepts the API string representation of the pricing type', () => {
+    it('given the API string form of the pricing type, when prices are calculated, then it is treated like the enum', () => {
       expect(
         calculateEventPrices(undefined, [
           {
@@ -123,13 +123,13 @@ describe('calculateEventPrices', () => {
   })
 
   describe('PerSession pricing', () => {
-    it('returns weekly unit and multiplies by session count on recurring schedules', () => {
+    it('given a per-session option on a recurring schedule, when prices are calculated, then the weekly total per session count is returned', () => {
       expect(calculateEventPrices(weeklySchedule(3), [perSession(20)])).toEqual(
         [{ label: undefined, total: 60, unit: 'weekly', currency: EUR }]
       )
     })
 
-    it('multiplies by session count on fixed-date schedules', () => {
+    it('given a per-session option on fixed dates, when prices are calculated, then the amount is multiplied by session count', () => {
       const schedule = fixedSchedule(
         [fixedSession('2026-06-01'), fixedSession('2026-06-02')],
         '2026-06-01',
@@ -140,7 +140,7 @@ describe('calculateEventPrices', () => {
       ])
     })
 
-    it('counts only sessions matching appliesToTypes', () => {
+    it('given a per-session option scoped by type, when prices are calculated, then only matching sessions are counted', () => {
       const schedule = fixedSchedule(
         [
           fixedSession('2026-06-01', [BjjEventType.Camp]),
@@ -157,7 +157,7 @@ describe('calculateEventPrices', () => {
       ])
     })
 
-    it('counts untagged sessions for any scope', () => {
+    it('given untagged sessions, when prices are calculated, then they count toward any scope', () => {
       const schedule = fixedSchedule(
         [
           fixedSession('2026-06-01'),
@@ -175,7 +175,7 @@ describe('calculateEventPrices', () => {
   })
 
   describe('PerDay pricing', () => {
-    it('uses explicit durationDays when provided', () => {
+    it('given an explicit durationDays, when prices are calculated, then that duration is used', () => {
       const schedule = fixedSchedule(
         [fixedSession('2026-06-01')],
         '2026-06-01',
@@ -186,7 +186,7 @@ describe('calculateEventPrices', () => {
       ])
     })
 
-    it('derives days from startDate/endDate when durationDays is absent', () => {
+    it('given no durationDays, when prices are calculated, then the days are derived from the start and end dates', () => {
       // 2026-06-01 to 2026-06-03 = 3 days
       const schedule = fixedSchedule([], '2026-06-01', '2026-06-03')
       expect(calculateEventPrices(schedule, [perDay(40)])).toEqual([
@@ -194,14 +194,14 @@ describe('calculateEventPrices', () => {
       ])
     })
 
-    it('defaults to 1 day when dates are invalid', () => {
+    it('given invalid dates, when prices are calculated, then a single day is assumed', () => {
       const schedule = fixedSchedule([], 'bad-date', 'bad-date')
       expect(calculateEventPrices(schedule, [perDay(40)])).toEqual([
         { label: undefined, total: 40, unit: 'perDay', currency: EUR },
       ])
     })
 
-    it('returns weekly unit on recurring schedules', () => {
+    it('given a per-day option on a recurring schedule, when prices are calculated, then the weekly unit is returned', () => {
       expect(calculateEventPrices(weeklySchedule(2), [perDay(25)])).toEqual([
         { label: undefined, total: 50, unit: 'weekly', currency: EUR },
       ])
@@ -209,7 +209,7 @@ describe('calculateEventPrices', () => {
   })
 
   describe('multiple pricing options', () => {
-    it('returns one calculated price per option, preserving labels', () => {
+    it('given multiple pricing options, when prices are calculated, then one price per option is returned with labels preserved', () => {
       const schedule = fixedSchedule(
         [
           fixedSession('2026-07-25', [BjjEventType.Camp]),

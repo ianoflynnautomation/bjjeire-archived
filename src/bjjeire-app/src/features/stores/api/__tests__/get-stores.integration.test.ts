@@ -24,7 +24,7 @@ function captureQuery(): { getUrl: () => URL } {
 }
 
 describe('getStores', () => {
-  it('sends page and pageSize params', async () => {
+  it('given default paging, when stores are requested, then page and pageSize are sent', async () => {
     const { getUrl } = captureQuery()
 
     await getStores(defaults)
@@ -34,7 +34,7 @@ describe('getStores', () => {
     expect(params.get('pageSize')).toBe('20')
   })
 
-  it('sends the requested page number', async () => {
+  it('given a specific page, when stores are requested, then that page number is sent', async () => {
     const { getUrl } = captureQuery()
 
     await getStores({ ...defaults, page: 3 })
@@ -42,7 +42,7 @@ describe('getStores', () => {
     expect(getUrl().searchParams.get('page')).toBe('3')
   })
 
-  it('returns the paginated response from the API', async () => {
+  it('given the API responds with stores, when stores are requested, then the paginated response is returned', async () => {
     const store = createStore({ name: 'Tatami Fightwear' })
     server.use(
       http.get(API, () =>
@@ -58,7 +58,7 @@ describe('getStores', () => {
     expect(result.pagination.totalPages).toBe(1)
   })
 
-  it('rejects when the API returns a non-2xx status', async () => {
+  it('given the API responds with an error status, when stores are requested, then the request rejects', async () => {
     server.use(http.get(API, () => HttpResponse.json(null, { status: 500 })))
 
     await expect(getStores(defaults)).rejects.toThrow()

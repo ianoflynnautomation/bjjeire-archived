@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { buildTrialOfferText } from '../format-gym-details'
 
 describe('buildTrialOfferText', () => {
-  it('formats singular free class', () => {
+  it('given one free class, when the trial text is built, then the singular form is used', () => {
     const { primaryPart, ariaLabel } = buildTrialOfferText({
       isAvailable: true,
       freeClasses: 1,
@@ -11,7 +11,7 @@ describe('buildTrialOfferText', () => {
     expect(ariaLabel).toBe('Trial Offer: 1 free class')
   })
 
-  it('formats plural free classes', () => {
+  it('given multiple free classes, when the trial text is built, then the plural form is used', () => {
     const { primaryPart } = buildTrialOfferText({
       isAvailable: true,
       freeClasses: 3,
@@ -19,7 +19,7 @@ describe('buildTrialOfferText', () => {
     expect(primaryPart).toBe('3 free classes')
   })
 
-  it('formats singular free day', () => {
+  it('given one free day, when the trial text is built, then the singular form is used', () => {
     const { primaryPart, ariaLabel } = buildTrialOfferText({
       isAvailable: true,
       freeDays: 1,
@@ -28,7 +28,7 @@ describe('buildTrialOfferText', () => {
     expect(ariaLabel).toBe('Trial Offer: 1 free day')
   })
 
-  it('formats plural free days', () => {
+  it('given multiple free days, when the trial text is built, then the plural form is used', () => {
     const { primaryPart } = buildTrialOfferText({
       isAvailable: true,
       freeDays: 7,
@@ -36,7 +36,7 @@ describe('buildTrialOfferText', () => {
     expect(primaryPart).toBe('7 free days')
   })
 
-  it('prefers freeClasses over freeDays when both are set', () => {
+  it('given both free classes and free days, when the trial text is built, then free classes win', () => {
     const { primaryPart } = buildTrialOfferText({
       isAvailable: true,
       freeClasses: 2,
@@ -45,7 +45,7 @@ describe('buildTrialOfferText', () => {
     expect(primaryPart).toBe('2 free classes')
   })
 
-  it('appends notes to ariaLabel when present', () => {
+  it('given notes, when the trial text is built, then the notes are appended to the aria-label', () => {
     const { ariaLabel } = buildTrialOfferText({
       isAvailable: true,
       freeClasses: 1,
@@ -54,7 +54,7 @@ describe('buildTrialOfferText', () => {
     expect(ariaLabel).toBe('Trial Offer: 1 free class. No gi only')
   })
 
-  it('uses notes in ariaLabel when no classes or days are set', () => {
+  it('given only notes, when the trial text is built, then the notes form the aria-label', () => {
     const { primaryPart, ariaLabel } = buildTrialOfferText({
       isAvailable: true,
       notes: 'Contact gym for details',
@@ -63,7 +63,7 @@ describe('buildTrialOfferText', () => {
     expect(ariaLabel).toBe('Trial Offer: Contact gym for details')
   })
 
-  it('uses fallback text in ariaLabel when nothing is set', () => {
+  it('given no details, when the trial text is built, then the fallback text is used', () => {
     const { primaryPart, ariaLabel } = buildTrialOfferText({
       isAvailable: true,
     })

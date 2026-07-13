@@ -45,7 +45,7 @@ describe('usePaginatedQuery', () => {
     vi.restoreAllMocks()
   })
 
-  it('returns undefined data while loading', () => {
+  it('given a pending fetch, when the hook renders, then data is undefined and loading is true', () => {
     const fetchFn = vi.fn(
       () => new Promise<PaginatedResponse<TestItem>>(() => {})
     )
@@ -62,7 +62,7 @@ describe('usePaginatedQuery', () => {
     expect(result.current.isLoading).toBe(true)
   })
 
-  it('returns data and pagination on success', async () => {
+  it('given a successful fetch, when the query resolves, then data and pagination are returned', async () => {
     const response = makePage(page1Items, { totalItems: 2 })
     const fetchFn = vi.fn().mockResolvedValue(response)
 
@@ -83,7 +83,7 @@ describe('usePaginatedQuery', () => {
     expect(result.current.error).toBeNull()
   })
 
-  it('starts at page 1 by default', async () => {
+  it('given no initial page, when the hook mounts, then page 1 is fetched', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 
     const { result } = renderHook(
@@ -102,7 +102,7 @@ describe('usePaginatedQuery', () => {
     expect(fetchFn).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }))
   })
 
-  it('respects initialParams.page', async () => {
+  it('given an initial page in params, when the hook mounts, then that page is current', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page2Items))
 
     const { result } = renderHook(
@@ -120,7 +120,7 @@ describe('usePaginatedQuery', () => {
     expect(result.current.currentPage).toBe(3)
   })
 
-  it('handlePageChange with explicit page number updates currentPage', async () => {
+  it('given a loaded query, when the page changes to an explicit number, then the current page updates', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 
     const { result } = renderHook(
@@ -142,7 +142,7 @@ describe('usePaginatedQuery', () => {
     expect(result.current.currentPage).toBe(2)
   })
 
-  it('handlePageChange extracts page number from URL query string', async () => {
+  it('given a pagination URL with a page param, when the page changes, then the page number is taken from the URL', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 
     const { result } = renderHook(
@@ -164,7 +164,7 @@ describe('usePaginatedQuery', () => {
     expect(result.current.currentPage).toBe(4)
   })
 
-  it('handlePageChange falls back to page 1 when URL has no page param', async () => {
+  it('given a pagination URL without a page param, when the page changes, then page 1 is used', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 
     const { result } = renderHook(
@@ -186,7 +186,7 @@ describe('usePaginatedQuery', () => {
     expect(result.current.currentPage).toBe(1)
   })
 
-  it('handlePageChange falls back to page 1 and warns when URL is malformed', async () => {
+  it('given a malformed pagination URL, when the page changes, then page 1 is used and a warning is logged', async () => {
     const { logger } = await import('@/lib/logger')
     const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {})
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
@@ -211,7 +211,7 @@ describe('usePaginatedQuery', () => {
     expect(warnSpy).toHaveBeenCalledOnce()
   })
 
-  it('keeps previous data visible while fetching the next page', async () => {
+  it('given a loaded page, when the next page is fetching, then the previous data stays visible', async () => {
     let resolveSecondPage: (
       value: PaginatedResponse<TestItem>
     ) => void = () => {}
@@ -251,7 +251,7 @@ describe('usePaginatedQuery', () => {
     await waitFor(() => expect(result.current.data).toEqual(page2Items))
   })
 
-  it('handlePageChange falls back to page 1 when URL is null', async () => {
+  it('given a null pagination URL, when the page changes, then page 1 is used', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 
     const { result } = renderHook(
@@ -273,7 +273,7 @@ describe('usePaginatedQuery', () => {
     expect(result.current.currentPage).toBe(1)
   })
 
-  it('updateFilters merges new filters and resets to page 1', async () => {
+  it('given active filters, when filters are updated, then they merge and the page resets to 1', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 
     const { result } = renderHook(
@@ -296,7 +296,7 @@ describe('usePaginatedQuery', () => {
     expect(result.current.params).toMatchObject({ category: 'no-gi', page: 1 })
   })
 
-  it('updateFilters triggers a new fetch with updated params', async () => {
+  it('given active filters, when filters are updated, then a new fetch uses the updated params', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 
     const { result } = renderHook(
@@ -322,7 +322,7 @@ describe('usePaginatedQuery', () => {
     )
   })
 
-  it('exposes error when fetchFn rejects', async () => {
+  it('given a failing fetch, when the query settles, then the error is exposed and data is undefined', async () => {
     const fetchFn = vi.fn().mockRejectedValue(new Error('Network error'))
 
     const { result } = renderHook(
@@ -340,7 +340,7 @@ describe('usePaginatedQuery', () => {
     expect(result.current.data).toBeUndefined()
   })
 
-  it('refetch re-calls fetchFn', async () => {
+  it('given a loaded query, when refetch is called, then the fetch runs again', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 
     const { result } = renderHook(
@@ -363,7 +363,7 @@ describe('usePaginatedQuery', () => {
     expect(fetchFn.mock.calls.length).toBeGreaterThan(callsBefore)
   })
 
-  it('passes initialParams to fetchFn', async () => {
+  it('given initial params, when the hook mounts, then the fetch receives them', async () => {
     const fetchFn = vi.fn().mockResolvedValue(makePage(page1Items))
 
     renderHook(

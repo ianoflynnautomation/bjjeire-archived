@@ -21,7 +21,7 @@ function captureQuery(): { getUrl: () => URL } {
 }
 
 describe('getGyms', () => {
-  it('sends page and pageSize with no other params when no filters are set', async () => {
+  it('given no filters, when gyms are requested, then only page and pageSize are sent', async () => {
     const { getUrl } = captureQuery()
 
     await getGyms(defaults)
@@ -32,7 +32,7 @@ describe('getGyms', () => {
     expect(params.has('county')).toBe(false)
   })
 
-  it('includes county param when a county is specified', async () => {
+  it('given a county filter, when gyms are requested, then the county param is sent', async () => {
     const { getUrl } = captureQuery()
 
     await getGyms({ ...defaults, county: 'Dublin' })
@@ -40,7 +40,7 @@ describe('getGyms', () => {
     expect(getUrl().searchParams.get('county')).toBe('Dublin')
   })
 
-  it('omits county param when county is "all"', async () => {
+  it('given the county filter is "all", when gyms are requested, then the county param is omitted', async () => {
     const { getUrl } = captureQuery()
 
     await getGyms({ ...defaults, county: 'all' })
@@ -48,7 +48,7 @@ describe('getGyms', () => {
     expect(getUrl().searchParams.has('county')).toBe(false)
   })
 
-  it('sends the requested page number', async () => {
+  it('given a specific page, when gyms are requested, then that page number is sent', async () => {
     const { getUrl } = captureQuery()
 
     await getGyms({ ...defaults, page: 2 })
@@ -56,7 +56,7 @@ describe('getGyms', () => {
     expect(getUrl().searchParams.get('page')).toBe('2')
   })
 
-  it('returns the paginated response from the API', async () => {
+  it('given the API responds with gyms, when gyms are requested, then the paginated response is returned', async () => {
     const gym = createGym({ name: 'Renzo Gracie Dublin' })
     server.use(
       http.get(API, () => HttpResponse.json(createPaginatedGyms([gym], 1, 1)))
@@ -70,7 +70,7 @@ describe('getGyms', () => {
     expect(result.pagination.totalPages).toBe(1)
   })
 
-  it('rejects when the API returns a non-2xx status', async () => {
+  it('given the API responds with an error status, when gyms are requested, then the request rejects', async () => {
     server.use(http.get(API, () => HttpResponse.json(null, { status: 500 })))
 
     await expect(getGyms(defaults)).rejects.toThrow()

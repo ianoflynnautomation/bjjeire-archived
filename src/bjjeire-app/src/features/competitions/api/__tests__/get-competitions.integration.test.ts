@@ -24,7 +24,7 @@ function captureQuery(): { getUrl: () => URL } {
 }
 
 describe('getCompetitions', () => {
-  it('sends page and pageSize with no other params when no filters are set', async () => {
+  it('given no filters, when competitions are requested, then only page and pageSize are sent', async () => {
     const { getUrl } = captureQuery()
 
     await getCompetitions(defaults)
@@ -35,7 +35,7 @@ describe('getCompetitions', () => {
     expect(params.has('organisation')).toBe(false)
   })
 
-  it('sends the requested page number', async () => {
+  it('given a specific page, when competitions are requested, then that page number is sent', async () => {
     const { getUrl } = captureQuery()
 
     await getCompetitions({ ...defaults, page: 2 })
@@ -43,7 +43,7 @@ describe('getCompetitions', () => {
     expect(getUrl().searchParams.get('page')).toBe('2')
   })
 
-  it('returns the paginated response from the API', async () => {
+  it('given the API responds with competitions, when competitions are requested, then the paginated response is returned', async () => {
     const competition = createCompetition({
       name: 'Dublin International Open IBJJF',
     })
@@ -61,7 +61,7 @@ describe('getCompetitions', () => {
     expect(result.pagination.totalPages).toBe(1)
   })
 
-  it('rejects when the API returns a non-2xx status', async () => {
+  it('given the API responds with an error status, when competitions are requested, then the request rejects', async () => {
     server.use(http.get(API, () => HttpResponse.json(null, { status: 500 })))
 
     await expect(getCompetitions(defaults)).rejects.toThrow()

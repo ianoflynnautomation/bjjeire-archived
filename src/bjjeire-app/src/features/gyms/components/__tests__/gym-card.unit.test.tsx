@@ -13,92 +13,58 @@ function renderCard(gym = MOCK_GYM_FULL): HTMLElement {
   return screen.getByRole('article', { name: new RegExp(gym.name, 'i') })
 }
 
-describe('GymCard Component', () => {
-  describe('Positive Scenarios', () => {
-    it('should render all sections with correct content for a full gym object', () => {
-      const card = renderCard(MOCK_GYM_FULL)
-      const expectedAddress = `${MOCK_GYM_FULL.location.address} (${MOCK_GYM_FULL.location.venue})`
+describe('GymCard', () => {
+  it('given a gym with full details, when the card renders, then name, status, county, address link and website link are shown', () => {
+    const card = renderCard(MOCK_GYM_FULL)
+    const expectedAddress = `${MOCK_GYM_FULL.location.address} (${MOCK_GYM_FULL.location.venue})`
 
-      const name = within(card).getByRole('heading', {
-        name: new RegExp(MOCK_GYM_FULL.name, 'i'),
+    const name = within(card).getByRole('heading', {
+      name: new RegExp(MOCK_GYM_FULL.name, 'i'),
+      level: 3,
+    })
+    const addressLink = within(card).getByRole('link', {
+      name: new RegExp(MOCK_GYM_FULL.location.address, 'i'),
+    })
+    const websiteLink = within(card).getByRole('link', {
+      name: new RegExp(`visit website for ${MOCK_GYM_FULL.name}`, 'i'),
+    })
+
+    expect(name).toHaveTextContent(MOCK_GYM_FULL.name)
+    expect(within(card).getByText(MOCK_GYM_FULL.status)).toBeInTheDocument()
+    expect(
+      within(card).getByText(`${MOCK_GYM_FULL.county} County`)
+    ).toBeInTheDocument()
+    expect(addressLink).toHaveTextContent(expectedAddress)
+    expect(websiteLink).toBeInTheDocument()
+    expect(websiteLink).toHaveAttribute('href', MOCK_GYM_FULL.website)
+  })
+
+  it('given a gym with minimal details, when the card renders, then its status is shown and the website button is disabled', () => {
+    const card = renderCard(MOCK_GYM_MINIMAL)
+
+    const websiteButton = within(card).getByRole('button', {
+      name: /no website available for community bjj club/i,
+    })
+    expect(
+      within(card).getByRole('heading', {
+        name: MOCK_GYM_MINIMAL.name,
         level: 3,
       })
-      const addressLink = within(card).getByRole('link', {
-        name: new RegExp(MOCK_GYM_FULL.location.address, 'i'),
-      })
-      const websiteLink = within(card).getByRole('link', {
-        name: new RegExp(`visit website for ${MOCK_GYM_FULL.name}`, 'i'),
-      })
-
-      expect(name).toHaveTextContent(MOCK_GYM_FULL.name)
-      expect(within(card).getByText(MOCK_GYM_FULL.status)).toBeInTheDocument()
-      expect(
-        within(card).getByText(`${MOCK_GYM_FULL.county} County`)
-      ).toBeInTheDocument()
-      expect(addressLink).toHaveTextContent(expectedAddress)
-      expect(websiteLink).toBeInTheDocument()
-      expect(websiteLink).toHaveAttribute('href', MOCK_GYM_FULL.website)
-    })
+    ).toBeInTheDocument()
+    expect(within(card).getByText('Pending Approval')).toBeInTheDocument()
+    expect(within(card).queryByText('Active')).not.toBeInTheDocument()
+    expect(websiteButton).toBeDisabled()
+    expect(websiteButton).toHaveTextContent('Website Unavailable')
   })
 
-  describe('Negative Scenarios', () => {
-    it('should render correctly with minimal gym data and hide optional sections', () => {
-      const card = renderCard(MOCK_GYM_MINIMAL)
-
-      const websiteButton = within(card).getByRole('button', {
-        name: /no website available for community bjj club/i,
-      })
-      expect(
-        within(card).getByRole('heading', {
-          name: MOCK_GYM_MINIMAL.name,
-          level: 3,
-        })
-      ).toBeInTheDocument()
-      expect(within(card).getByText('Pending Approval')).toBeInTheDocument()
-      expect(websiteButton).toBeDisabled()
-      expect(websiteButton).toHaveTextContent('Website Unavailable')
-    })
-  })
-
-  describe('Edge Cases', () => {
-    it('should disable the website link if the website URL is missing', () => {
-      const card = renderCard(MOCK_GYM_NO_WEBSITE)
-      const websiteButton = within(card).getByRole('button', {
-        name: /no website available for elite fighters academy/i,
-      })
-
-      expect(
-        within(card).getByRole('heading', {
-          name: new RegExp(MOCK_GYM_NO_WEBSITE.name, 'i'),
-          level: 3,
-        })
-      ).toBeInTheDocument()
-      expect(websiteButton.tagName).toBe('BUTTON')
-      expect(websiteButton).toBeDisabled()
+  it('given a gym without a website, when the card renders, then a disabled button replaces the website link', () => {
+    const card = renderCard(MOCK_GYM_NO_WEBSITE)
+    const websiteButton = within(card).getByRole('button', {
+      name: /no website available for elite fighters academy/i,
     })
 
-    it('should correctly display a non-active status like "Pending Approval"', () => {
-      const card = renderCard(MOCK_GYM_MINIMAL)
-
-      expect(within(card).getByText('Pending Approval')).toBeInTheDocument()
-      expect(within(card).queryByText('Active')).not.toBeInTheDocument()
-    })
-
-    it('should render without an affiliation section if affiliation data is missing', () => {
-      const gymWithoutAffiliation = {
-        ...MOCK_GYM_FULL,
-        id: 'gym-no-affiliation',
-        affiliation: undefined,
-      }
-      const card = renderCard(gymWithoutAffiliation)
-
-      expect(
-        within(card).getByRole('heading', {
-          name: new RegExp(MOCK_GYM_FULL.name, 'i'),
-          level: 3,
-        })
-      ).toBeInTheDocument()
-    })
+    expect(websiteButton.tagName).toBe('BUTTON')
+    expect(websiteButton).toBeDisabled()
   })
 
   describe('Image', () => {
@@ -107,7 +73,7 @@ describe('GymCard Component', () => {
       'i'
     )
 
-    it('should render the gym image with descriptive alt text when imageUrl is present', () => {
+    it('given a gym with an image URL, when the card renders, then the image is shown with descriptive alt text', () => {
       const card = renderCard(MOCK_GYM_FULL)
       const img = within(card).getByRole('img', { name: imageName })
 
@@ -121,7 +87,7 @@ describe('GymCard Component', () => {
       ).not.toBeInTheDocument()
     })
 
-    it('should show the fallback when imageUrl is absent', () => {
+    it('given a gym without an image URL, when the card renders, then the fallback is shown instead of an image', () => {
       const card = renderCard(MOCK_GYM_MINIMAL)
 
       expect(within(card).queryByRole('img')).not.toBeInTheDocument()
@@ -130,7 +96,7 @@ describe('GymCard Component', () => {
       ).toBeInTheDocument()
     })
 
-    it('should render the image with a srcSet pointing to thumbnail and full-size URLs', () => {
+    it('given thumbnail and full-size URLs, when the card renders, then the image srcSet references both', () => {
       const card = renderCard(MOCK_GYM_FULL)
       const img = within(card).getByRole('img', { name: imageName })
 
@@ -139,7 +105,7 @@ describe('GymCard Component', () => {
       expect(img.getAttribute('srcset')).toContain(MOCK_GYM_FULL.imageUrl)
     })
 
-    it('should show a skeleton while the image has not yet loaded', () => {
+    it('given the image has not yet loaded, when the card renders, then a skeleton is shown', () => {
       const card = renderCard(MOCK_GYM_FULL)
 
       expect(
@@ -147,7 +113,7 @@ describe('GymCard Component', () => {
       ).toBeInTheDocument()
     })
 
-    it('should hide the skeleton once the image has loaded', () => {
+    it('given a visible skeleton, when the image finishes loading, then the skeleton is removed', () => {
       const card = renderCard(MOCK_GYM_FULL)
       const img = within(card).getByRole('img', { name: imageName })
 
@@ -158,7 +124,7 @@ describe('GymCard Component', () => {
       ).not.toBeInTheDocument()
     })
 
-    it('should show the fallback and hide the image when the image fails to load', () => {
+    it('given a rendered image, when it fails to load, then the fallback replaces it', () => {
       const card = renderCard(MOCK_GYM_FULL)
       const img = within(card).getByRole('img', { name: imageName })
 

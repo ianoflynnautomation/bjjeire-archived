@@ -5,41 +5,41 @@ import {
 } from '../format-event-details'
 
 describe('formatPricingDisplay', () => {
-  it('returns "Free" for a free price regardless of total', () => {
+  it('given a free price, when the pricing is formatted, then "Free" is returned regardless of total', () => {
     expect(
       formatPricingDisplay({ total: 0, unit: 'free', currency: 'EUR' })
     ).toBe('Free')
   })
 
-  it('returns unavailable message when no price is given', () => {
+  it('given no price, when the pricing is formatted, then the unavailable message is returned', () => {
     expect(formatPricingDisplay(undefined)).toBe('Pricing details unavailable')
   })
 
-  it('formats flat rate without unit suffix', () => {
+  it('given a flat-rate price, when the pricing is formatted, then no unit suffix is appended', () => {
     expect(
       formatPricingDisplay({ total: 100, unit: 'event', currency: 'EUR' })
     ).toBe('EUR 100.00')
   })
 
-  it('appends "per day" for perDay prices', () => {
+  it('given a per-day price, when the pricing is formatted, then "per day" is appended', () => {
     expect(
       formatPricingDisplay({ total: 150, unit: 'perDay', currency: 'EUR' })
     ).toBe('EUR 150.00 per day')
   })
 
-  it('appends "per session" for perSession prices', () => {
+  it('given a per-session price, when the pricing is formatted, then "per session" is appended', () => {
     expect(
       formatPricingDisplay({ total: 60, unit: 'perSession', currency: 'EUR' })
     ).toBe('EUR 60.00 per session')
   })
 
-  it('appends "per week" when the calculated price is weekly', () => {
+  it('given a weekly calculated price, when the pricing is formatted, then "per week" is appended', () => {
     expect(
       formatPricingDisplay({ total: 60, unit: 'weekly', currency: 'EUR' })
     ).toBe('EUR 60.00 per week')
   })
 
-  it('prefixes the pricing option label when present', () => {
+  it('given a pricing option label, when the pricing is formatted, then the label is prefixed', () => {
     expect(
       formatPricingDisplay({
         label: 'Day pass',
@@ -50,7 +50,7 @@ describe('formatPricingDisplay', () => {
     ).toBe('Day pass: EUR 110.00 per day')
   })
 
-  it('prefixes the label on free prices', () => {
+  it('given a labelled free price, when the pricing is formatted, then the label is prefixed', () => {
     expect(
       formatPricingDisplay({
         label: 'Spectators',
@@ -61,7 +61,7 @@ describe('formatPricingDisplay', () => {
     ).toBe('Spectators: Free')
   })
 
-  it('omits currency prefix when currency is empty', () => {
+  it('given an empty currency, when the pricing is formatted, then the currency prefix is omitted', () => {
     expect(
       formatPricingDisplay({ total: 50, unit: 'event', currency: '' })
     ).toBe('50.00')
@@ -69,15 +69,15 @@ describe('formatPricingDisplay', () => {
 })
 
 describe('formatOrganiserDisplay', () => {
-  it('returns undefined when organiser is undefined', () => {
+  it('given an undefined organiser, when the display is formatted, then undefined is returned', () => {
     expect(formatOrganiserDisplay(undefined)).toBeUndefined()
   })
 
-  it('returns undefined when both name and website are absent', () => {
+  it('given an organiser with no name or website, when the display is formatted, then undefined is returned', () => {
     expect(formatOrganiserDisplay({ name: '', website: '' })).toBeUndefined()
   })
 
-  it('returns hostname without www when website is valid', () => {
+  it('given a valid website, when the display is formatted, then the hostname without www is returned', () => {
     expect(
       formatOrganiserDisplay({
         name: 'Org',
@@ -86,31 +86,31 @@ describe('formatOrganiserDisplay', () => {
     ).toBe('example.com')
   })
 
-  it('returns hostname without www when website has no scheme', () => {
+  it('given a scheme-less website, when the display is formatted, then the hostname without www is returned', () => {
     expect(
       formatOrganiserDisplay({ name: 'Org', website: 'www.example.com' })
     ).toBe('example.com')
   })
 
-  it('returns hostname for a scheme-less bare domain', () => {
+  it('given a bare domain, when the display is formatted, then the hostname is returned', () => {
     expect(
       formatOrganiserDisplay({ name: '', website: 'example.com/team' })
     ).toBe('example.com')
   })
 
-  it('returns name when website is invalid URL', () => {
+  it('given an invalid website URL, when the display is formatted, then the organiser name is returned', () => {
     expect(
       formatOrganiserDisplay({ name: 'My Org', website: 'not-a-url' })
     ).toBe('My Org')
   })
 
-  it('falls back to website string when name is empty and URL is invalid', () => {
+  it('given an empty name and invalid URL, when the display is formatted, then the raw website string is returned', () => {
     expect(formatOrganiserDisplay({ name: '', website: 'not-a-url' })).toBe(
       'not-a-url'
     )
   })
 
-  it('returns name when no website is provided', () => {
+  it('given no website, when the display is formatted, then the organiser name is returned', () => {
     expect(formatOrganiserDisplay({ name: 'Solo Org', website: '' })).toBe(
       'Solo Org'
     )

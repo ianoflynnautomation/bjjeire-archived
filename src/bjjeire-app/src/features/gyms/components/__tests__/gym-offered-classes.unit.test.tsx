@@ -4,49 +4,38 @@ import { GymOfferedClasses } from './../gym-card/gym-offered-classes'
 import { ClassCategory } from '@/types/gyms'
 import { getClassCategoryLabel } from '@/utils/gym-display-utils'
 
-describe('GymOfferedClasses Component', () => {
-  describe('Rendering Logic', () => {
-    it('should render nothing if the classes array is undefined', () => {
-      const { container } = render(<GymOfferedClasses classes={undefined} />)
+describe('GymOfferedClasses', () => {
+  it.each([
+    { classes: undefined, case: 'undefined' },
+    { classes: [], case: 'empty' },
+  ])(
+    'given a $case classes list, when the component renders, then nothing is shown',
+    ({ classes }) => {
+      const { container } = render(<GymOfferedClasses classes={classes} />)
 
       expect(container).toBeEmptyDOMElement()
-    })
+    }
+  )
 
-    it('should render nothing if the classes array is empty', () => {
-      const { container } = render(<GymOfferedClasses classes={[]} />)
-
-      expect(container).toBeEmptyDOMElement()
-    })
-  })
-
-  describe('Content and Accessibility', () => {
+  it('given a list of classes, when the component renders, then a label is shown for each class and no others', () => {
     const mockClasses = [
       ClassCategory.BJJGiAllLevels,
       ClassCategory.Wrestling,
       ClassCategory.KidsBJJ,
     ]
+    render(<GymOfferedClasses classes={mockClasses} />)
+    const offeredClassesSection = screen.getByLabelText('Offered Classes')
 
-    it('should render the correct labels for a given list of classes', () => {
-      render(<GymOfferedClasses classes={mockClasses} />)
-      const offeredClassesSection = screen.getByLabelText('Offered Classes')
-
-      mockClasses.forEach(category => {
-        const expectedLabel = getClassCategoryLabel(category)
-        expect(
-          within(offeredClassesSection).getByText(expectedLabel)
-        ).toBeInTheDocument()
-      })
-    })
-
-    it('should not render a label for a class that is not provided', () => {
-      const subsetOfClasses = [ClassCategory.BJJGiAllLevels]
-      render(<GymOfferedClasses classes={subsetOfClasses} />)
-      const offeredClassesSection = screen.getByLabelText('Offered Classes')
-      const missingLabel = getClassCategoryLabel(ClassCategory.KidsBJJ)
-
+    mockClasses.forEach(category => {
+      const expectedLabel = getClassCategoryLabel(category)
       expect(
-        within(offeredClassesSection).queryByText(missingLabel)
-      ).not.toBeInTheDocument()
+        within(offeredClassesSection).getByText(expectedLabel)
+      ).toBeInTheDocument()
     })
+    expect(
+      within(offeredClassesSection).queryByText(
+        getClassCategoryLabel(ClassCategory.BJJNoGiAllLevels)
+      )
+    ).not.toBeInTheDocument()
   })
 })

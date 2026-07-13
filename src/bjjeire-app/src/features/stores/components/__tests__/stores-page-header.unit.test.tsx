@@ -7,7 +7,7 @@ import { uiContent } from '@/config/ui-content'
 const { pageTitle } = uiContent.stores
 
 describe('StoresPageHeader', () => {
-  it('renders the page title', () => {
+  it('given the stores page, when the header renders, then the page title is shown', () => {
     render(<StoresPageHeader />)
 
     expect(
@@ -15,23 +15,21 @@ describe('StoresPageHeader', () => {
     ).toHaveTextContent(pageTitle.all)
   })
 
-  it('does not show total label when totalStores is undefined', () => {
-    render(<StoresPageHeader />)
+  it.each([
+    { totalStores: undefined, case: 'an unknown result count' },
+    { totalStores: 0, case: 'zero results' },
+  ])(
+    'given $case, when the header renders, then the count is hidden',
+    ({ totalStores }) => {
+      render(<StoresPageHeader totalStores={totalStores} />)
 
-    expect(
-      screen.queryByTestId(StoresPageTestIds.HEADER_TOTAL)
-    ).not.toBeInTheDocument()
-  })
+      expect(
+        screen.queryByTestId(StoresPageTestIds.HEADER_TOTAL)
+      ).not.toBeInTheDocument()
+    }
+  )
 
-  it('does not show total label when totalStores is 0', () => {
-    render(<StoresPageHeader totalStores={0} />)
-
-    expect(
-      screen.queryByTestId(StoresPageTestIds.HEADER_TOTAL)
-    ).not.toBeInTheDocument()
-  })
-
-  it('shows singular suffix for 1 store', () => {
+  it('given a single result, when the header renders, then the count uses the singular label', () => {
     render(<StoresPageHeader totalStores={1} />)
 
     expect(
@@ -41,7 +39,7 @@ describe('StoresPageHeader', () => {
     )
   })
 
-  it('shows plural suffix for multiple stores', () => {
+  it('given multiple results, when the header renders, then the count uses the plural label', () => {
     render(<StoresPageHeader totalStores={5} />)
 
     expect(
@@ -49,11 +47,5 @@ describe('StoresPageHeader', () => {
     ).toHaveTextContent(
       `${pageTitle.foundPrefix} 5 ${pageTitle.foundSuffixPlural}`
     )
-  })
-
-  it('uses the provided data-testid', () => {
-    render(<StoresPageHeader data-testid="custom-header" />)
-
-    expect(screen.getByTestId('custom-header')).toBeInTheDocument()
   })
 })

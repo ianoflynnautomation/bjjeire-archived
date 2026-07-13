@@ -11,12 +11,12 @@ afterEach(() => {
 })
 
 describe('useDebounce', () => {
-  it('returns the initial value immediately', () => {
+  it('given an initial value, when the hook first renders, then that value is returned immediately', () => {
     const { result } = renderHook(() => useDebounce('initial', 300))
     expect(result.current).toBe('initial')
   })
 
-  it('does not update the value before the delay has elapsed', () => {
+  it('given a changed value, when less than the delay has elapsed, then the previous value is still returned', () => {
     const { result, rerender } = renderHook(
       ({ value }) => useDebounce(value, 300),
       { initialProps: { value: 'first' } }
@@ -30,7 +30,7 @@ describe('useDebounce', () => {
     expect(result.current).toBe('first')
   })
 
-  it('updates the value after the delay has elapsed', () => {
+  it('given a changed value, when the delay elapses, then the new value is returned', () => {
     const { result, rerender } = renderHook(
       ({ value }) => useDebounce(value, 300),
       { initialProps: { value: 'first' } }
@@ -44,7 +44,7 @@ describe('useDebounce', () => {
     expect(result.current).toBe('second')
   })
 
-  it('restarts the delay when the value changes rapidly', () => {
+  it('given rapid successive changes, when each change restarts the delay, then only the last value is emitted after a full delay', () => {
     const { result, rerender } = renderHook(
       ({ value }) => useDebounce(value, 300),
       { initialProps: { value: 'first' } }
@@ -68,7 +68,7 @@ describe('useDebounce', () => {
     expect(result.current).toBe('third')
   })
 
-  it('uses the default delay of 300ms when none is provided', () => {
+  it('given no delay argument, when the value changes, then the default 300ms delay applies', () => {
     const { result, rerender } = renderHook(({ value }) => useDebounce(value), {
       initialProps: { value: 'first' },
     })

@@ -1,5 +1,5 @@
 import { render } from 'vitest-browser-react'
-import { userEvent, page } from '@vitest/browser/context'
+import { userEvent, page } from 'vitest/browser'
 import { describe, it, expect } from 'vitest'
 import { EventCard } from '../event-card/event-card'
 import {
@@ -21,7 +21,7 @@ import {
 
 describe('EventCard (browser)', () => {
   describe(':focus-within pseudo-class', () => {
-    it('card matches :focus-within when a child link receives keyboard focus', async () => {
+    it('given a rendered card, when a child link receives keyboard focus, then the card matches :focus-within', async () => {
       const screen = await render(
         <EventCard
           event={MOCK_EVENT_FULL}
@@ -37,7 +37,7 @@ describe('EventCard (browser)', () => {
       expect(card.matches(':focus-within')).toBe(true)
     })
 
-    it('card no longer matches :focus-within after focus leaves', async () => {
+    it('given a card with a focused child, when focus leaves, then the card no longer matches :focus-within', async () => {
       const screen = await render(
         <EventCard
           event={MOCK_EVENT_FULL}
@@ -55,7 +55,7 @@ describe('EventCard (browser)', () => {
   })
 
   describe('Tab sequence', () => {
-    it('disabled info button is not in the Tab sequence when event has no URL', async () => {
+    it('given an event without a URL, when tabbing through the card, then the disabled info button is skipped', async () => {
       const screen = await render(
         <EventCard
           event={MOCK_EVENT_NO_URL}
@@ -83,7 +83,7 @@ describe('EventCard (browser)', () => {
       }
     })
 
-    it('map link IS in the Tab sequence when the event has no URL', async () => {
+    it('given an event without a URL, when tabbing into the card, then the map link still receives focus', async () => {
       const screen = await render(
         <EventCard
           event={MOCK_EVENT_MINIMAL}
@@ -100,7 +100,7 @@ describe('EventCard (browser)', () => {
   })
 
   describe('Keyboard focus indicator', () => {
-    it('focused link matches :focus-visible after keyboard Tab', async () => {
+    it('given a rendered card, when a link is focused via keyboard Tab, then it matches :focus-visible', async () => {
       await render(
         <EventCard
           event={MOCK_EVENT_FULL}

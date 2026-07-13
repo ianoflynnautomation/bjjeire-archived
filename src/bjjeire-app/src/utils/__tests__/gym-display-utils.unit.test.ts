@@ -15,9 +15,12 @@ describe('getGymStatusLabel', () => {
     [GymStatus.OpeningSoon, 'Opening Soon'],
     [GymStatus.Draft, 'Draft'],
     [GymStatus.Rejected, 'Rejected'],
-  ] as const)('returns "%s" for %s', (status, expected) => {
-    expect(getGymStatusLabel(status)).toBe(expected)
-  })
+  ] as const)(
+    'given status %s, when it is resolved, then "%s" is returned',
+    (status, expected) => {
+      expect(getGymStatusLabel(status)).toBe(expected)
+    }
+  )
 })
 
 describe('getGymStatusColorScheme', () => {
@@ -29,27 +32,30 @@ describe('getGymStatusColorScheme', () => {
     [GymStatus.TemporarilyClosed, 'blue'],
     [GymStatus.PermanentlyClosed, 'red'],
     [GymStatus.Rejected, 'red'],
-  ] as const)('returns "%s" for %s', (status, expected) => {
-    expect(getGymStatusColorScheme(status)).toBe(expected)
-  })
+  ] as const)(
+    'given status %s, when it is resolved, then "%s" is returned',
+    (status, expected) => {
+      expect(getGymStatusColorScheme(status)).toBe(expected)
+    }
+  )
 })
 
 describe('getClassCategoryLabel', () => {
-  it('returns human-readable label for BJJGiAllLevels', () => {
+  it('given the BJJGiAllLevels category, when the label is resolved, then the human-readable label is returned', () => {
     expect(getClassCategoryLabel(ClassCategory.BJJGiAllLevels)).toBe(
       'BJJ Gi (All Levels)'
     )
   })
 
-  it('returns human-readable label for WomensOnly', () => {
+  it('given the WomensOnly category, when the label is resolved, then the human-readable label is returned', () => {
     expect(getClassCategoryLabel(ClassCategory.WomensOnly)).toBe("Women's Only")
   })
 
-  it('returns human-readable label for KidsBJJ', () => {
+  it('given the KidsBJJ category, when the label is resolved, then the human-readable label is returned', () => {
     expect(getClassCategoryLabel(ClassCategory.KidsBJJ)).toBe('Kids BJJ')
   })
 
-  it('returns human-readable label for CompetitionTraining', () => {
+  it('given the CompetitionTraining category, when the label is resolved, then the human-readable label is returned', () => {
     expect(getClassCategoryLabel(ClassCategory.CompetitionTraining)).toBe(
       'Competition Training'
     )
