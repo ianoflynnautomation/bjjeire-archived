@@ -108,7 +108,7 @@ runs:
 
     - name: Attest build provenance
       if: inputs.push == 'true' && inputs.attest == 'true' && steps.build.outputs.digest != ''
-      uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45  # v2
+      uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
       with:
         subject-name: ${{ inputs.image }}
         subject-digest: ${{ steps.build.outputs.digest }}
