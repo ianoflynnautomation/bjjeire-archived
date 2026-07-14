@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.28](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.27...frontend-v0.1.28) (2026-07-14)
+
+
+### ### Bug Fixes
+
+* contract testing ci validation ([#274](https://github.com/ianoflynnautomation/bjjeire/issues/274)) ([59fc33f](https://github.com/ianoflynnautomation/bjjeire/commit/59fc33fc9289f574701ba751e32c93966b477e8d))
+
 ## [0.1.27](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.26...frontend-v0.1.27) (2026-07-11)
 
 
