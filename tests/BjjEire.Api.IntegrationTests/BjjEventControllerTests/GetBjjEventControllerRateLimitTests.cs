@@ -75,7 +75,7 @@ public class GetBjjEventControllerRateLimitTests()
             _ = await HttpClient.GetAsync(ApiRoutes.BjjEvents);
         }
 
-        // Wait for the sliding window to expire
+        // Wait for the sliding window to expire.
         await Task.Delay(TimeSpan.FromSeconds(ConfiguredWindowInSeconds + 1));
 
         // Act

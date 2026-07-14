@@ -1,9 +1,5 @@
 name: Build & Push to GHCR
 
-# Thin orchestrator: path-filters the changed components and delegates the
-# actual build/push/attest/sign/scan to the shared reusable workflow in
-# ianoflynnautomation/bjjeire-ci-templates.
-
 on:
   workflow_call:
     inputs:
@@ -131,7 +127,6 @@ jobs:
         org.opencontainers.image.licenses=MIT
         org.opencontainers.image.url=https://bjjeire.com
     secrets:
-      # Public config baked into the SPA bundle — not credentials.
       SECRET_BUILD_ARGS: |
         VITE_APP_MSAL_CLIENT_ID=${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
         VITE_APP_MSAL_AUTHORITY=${{ secrets.VITE_APP_MSAL_AUTHORITY }}
