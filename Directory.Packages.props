@@ -3,8 +3,8 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <AspireVersion>13.4.6</AspireVersion>
-    <AspnetVersion>10.0.9</AspnetVersion>
-    <MicrosoftExtensionsVersion>10.0.9</MicrosoftExtensionsVersion>
+    <AspnetVersion>10.0.10</AspnetVersion>
+    <MicrosoftExtensionsVersion>10.0.10</MicrosoftExtensionsVersion>
   </PropertyGroup>
   <PropertyGroup>
     <IsPublishable>true</IsPublishable>
