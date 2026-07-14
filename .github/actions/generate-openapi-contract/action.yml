@@ -3,7 +3,7 @@ description: 'Runs the OpenAPI integration test that writes the public OpenAPI s
 
 inputs:
   output-path:
-    description: 'Path where the OpenAPI JSON artifact should be written. Relative paths are resolved against working-directory (container-safe — do not use ${{ github.workspace }}). Passed to the test host via OPENAPI_ARTIFACT_PATH.'
+    description: 'Path where the OpenAPI JSON artifact should be written. Relative paths are resolved against working-directory (container-safe — avoid the github.workspace expression). Passed to the test host via OPENAPI_ARTIFACT_PATH.'
     required: true
   working-directory:
     description: 'Working directory containing the .NET solution to test from.'
