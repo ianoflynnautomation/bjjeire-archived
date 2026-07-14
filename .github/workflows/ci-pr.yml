@@ -53,6 +53,7 @@ jobs:
   detect-changes:
     name: Detect Changed Paths
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       api: ${{ steps.filter.outputs.api }}
       frontend: ${{ steps.filter.outputs.frontend }}
@@ -302,7 +303,7 @@ jobs:
         uses: ./.github/actions/generate-openapi-contract
         with:
           working-directory: .
-          output-path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
+          output-path: artifacts/openapi/openapi-v1.json
           configuration: ${{ env.CONFIGURATION }}
           no-build: 'true'
       - name: Write OpenAPI summary
@@ -321,7 +322,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
           name: openapi-v1-json
-          path: ${{ github.workspace }}/artifacts/openapi/openapi-v1.json
+          path: artifacts/openapi/openapi-v1.json
           if-no-files-found: error
           retention-days: 30
 
@@ -335,59 +336,21 @@ jobs:
       contents: read
       packages: read
     steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
       - name: Download current OpenAPI contract
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
           name: openapi-v1-json
           path: artifacts/openapi
-      - uses: oras-project/setup-oras@38de303aac69abb66f3e6255b7198bff35f323e3  # v2.0.0
-      - name: Pull last published OpenAPI contract from GHCR
-        id: baseline
-        shell: bash
-        env:
-          GHCR_TOKEN: ${{ github.token }}
-          GHCR_USER: ${{ github.actor }}
-        run: |
-          echo "::add-mask::${GHCR_TOKEN}"
-          OPENAPI_IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/bjjeire-openapi-contract"
-          echo "::group::oras pull ${OPENAPI_IMAGE}:latest"
-          printf '%s' "$GHCR_TOKEN" | oras login ghcr.io -u "$GHCR_USER" --password-stdin \
-            || echo "::warning title=OpenAPI compatibility::oras login failed; falling back to anonymous pull"
-          if oras pull "${OPENAPI_IMAGE}:latest" -o baseline; then
-            spec="$(find baseline -type f -name '*.json' | head -n1)"
-            if [ -n "$spec" ]; then
-              echo "base_spec=${spec}" >> "$GITHUB_OUTPUT"
-              echo "skip=false" >> "$GITHUB_OUTPUT"
-            else
-              echo "::warning title=OpenAPI compatibility::Published baseline contained no JSON spec; skipping breaking-change check"
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-            fi
-          else
-            echo "::warning title=OpenAPI compatibility::No published contract at ${OPENAPI_IMAGE}:latest yet; skipping breaking-change check (first run)"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
-          echo "::endgroup::"
-      - name: Install oasdiff
-        if: steps.baseline.outputs.skip != 'true'
-        shell: bash
-        run: |
-          echo "::group::Install oasdiff v1.14.0"
-          curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.14.0 sh
-          echo "::endgroup::"
-      - name: Compare OpenAPI contracts
-        if: steps.baseline.outputs.skip != 'true'
-        shell: bash
-        env:
-          BASE_SPEC: ${{ steps.baseline.outputs.base_spec }}
-          CURRENT_SPEC: artifacts/openapi/openapi-v1.json
-        run: |
-          echo "::group::oasdiff breaking-change scan (vs last published contract)"
-          oasdiff breaking --fail-on ERR --format githubactions \
-            "$BASE_SPEC" \
-            "$CURRENT_SPEC"
-          echo "::endgroup::"
-          echo "::notice title=OpenAPI compatibility::No breaking changes vs last published contract"
-          echo "::notice title=OpenAPI compatibility::No breaking changes detected"
+      - name: Compare against last published contract
+        uses: ./.github/actions/openapi-breaking-gate
+        with:
+          current-spec: artifacts/openapi/openapi-v1.json
+          image: ghcr.io/${{ github.repository_owner }}/bjjeire-openapi-contract
+          token: ${{ github.token }}
+          user: ${{ github.actor }}
 
   check_frontend_api_compat:
     name: Check Frontend API Compatibility
