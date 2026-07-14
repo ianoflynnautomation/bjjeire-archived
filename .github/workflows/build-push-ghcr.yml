@@ -83,7 +83,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
     with:
       image-name: bjjeire-api
       dockerfile: ./src/BjjEire.Api/Dockerfile
@@ -110,7 +110,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
     with:
       image-name: bjjeire-frontend
       dockerfile: ./src/bjjeire-app/Dockerfile

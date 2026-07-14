@@ -104,7 +104,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-dotnet-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-dotnet-cached@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
       - name: Generate OpenAPI contract
         uses: ./.github/actions/generate-openapi-contract
         with:
@@ -135,7 +135,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'

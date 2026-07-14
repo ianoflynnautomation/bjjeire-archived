@@ -131,7 +131,7 @@ jobs:
     if: needs.detect-changes.outputs.api == 'true'
     permissions:
       contents: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/dotnet-build.yml@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/dotnet-build.yml@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
     with:
       solution-path: BjjEire.sln
       configuration: Release
@@ -165,7 +165,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-dotnet-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-dotnet-cached@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
       - name: Download build output (current)
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
@@ -242,7 +242,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
@@ -283,7 +283,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
@@ -312,7 +312,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
@@ -351,7 +351,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
