@@ -15,12 +15,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DOTNET_VERSION: "10.x"
-  NODE_VERSION: "24.x"
-  DOTNET_CONTAINER: "mcr.microsoft.com/dotnet/sdk:10.0"
-  NODE_CONTAINER: "node:26-bookworm-slim"
-  PLAYWRIGHT_CONTAINER: "mcr.microsoft.com/playwright:v1.61.0-noble"
-  SOLUTION_PATH: "BjjEire.sln"
   REACT_APP_PATH: "src/bjjeire-app"
   CONFIGURATION: Release
 
@@ -131,151 +125,30 @@ jobs:
       - name: Semgrep scan (ERROR severity only)
         run: pipx run semgrep==1.168.0 scan --config p/csharp --config p/typescript --config p/react --severity ERROR --error --quiet
 
-  lint_api:
-    name: Lint .NET
-    runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/dotnet/sdk:10.0
+  dotnet_build_test:
+    name: .NET Build & Test
     needs: detect-changes
     if: needs.detect-changes.outputs.api == 'true'
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-dotnet
-      - name: Check .NET code formatting
-        shell: bash
-        run: |
-          echo "::group::dotnet format whitespace"
-          dotnet format whitespace ${{ env.SOLUTION_PATH }} --include ./src/ --exclude ./src/BjjEire.Aspire.AppHost/ --verify-no-changes --verbosity diagnostic
-          echo "::endgroup::"
-          echo "::group::dotnet format style"
-          dotnet format style ${{ env.SOLUTION_PATH }} --include ./src/ --exclude ./src/BjjEire.Aspire.AppHost/ --verify-no-changes --verbosity diagnostic
-          echo "::endgroup::"
-          echo "::notice title=Lint .NET::Formatting checks passed"
-
-  build_dotnet_solution:
-    name: Build .NET Solution
-    runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/dotnet/sdk:10.0
-    needs: detect-changes
-    if: needs.detect-changes.outputs.api == 'true'
-    timeout-minutes: 15
-    outputs:
-      build_successful: ${{ steps.build_step.outcome == 'success' }}
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-dotnet
-      - name: Restore dependencies
-        shell: bash
-        run: |
-          echo "::group::dotnet restore"
-          dotnet restore "${{ env.SOLUTION_PATH }}"
-          echo "::endgroup::"
-      - name: Build
-        id: build_step
-        shell: bash
-        run: |
-          echo "::group::dotnet build"
-          dotnet build "${{ env.SOLUTION_PATH }}" --configuration ${{ env.CONFIGURATION }} --no-restore
-          echo "::endgroup::"
-          echo "::notice title=Build .NET::Solution built successfully (${{ env.CONFIGURATION }})"
-      - name: Upload build output
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
-        with:
-          name: dotnet-build
-          path: |
-            src/**/bin
-            src/**/obj
-            tests/**/bin
-            tests/**/obj
-          if-no-files-found: error
-          retention-days: 1
-
-  test_dotnet_unit:
-    name: Test .NET Unit
-    runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/dotnet/sdk:10.0
-    needs: build_dotnet_solution
-    if: needs.build_dotnet_solution.outputs.build_successful == 'true'
-    timeout-minutes: 30
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - test-type: ApiUnitTests
-            project-path: "tests/BjjEire.Api.UnitTests/BjjEire.Api.UnitTests.csproj"
-            test-filter-criteria: "Category!=Ignore"
-          - test-type: DomainUnitTests
-            project-path: "tests/BjjEire.Domain.UnitTests/BjjEire.Domain.UnitTests.csproj"
-            test-filter-criteria: "Category!=Ignore"
-          - test-type: ApplicationUnitTests
-            project-path: "tests/BjjEire.Application.UnitTests/BjjEire.Application.UnitTests.csproj"
-            test-filter-criteria: "Category!=Ignore"
-          - test-type: InfrastructureUnitTests
-            project-path: "tests/BjjEire.Infrastructure.UnitTests/BjjEire.Infrastructure.UnitTests.csproj"
-            test-filter-criteria: "Category!=Ignore"
-          - test-type: SeederUnitTests
-            project-path: "tests/BjjEire.Seeder.UnitTests/BjjEire.Seeder.UnitTests.csproj"
-            test-filter-criteria: "Category!=Ignore"
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Download build output
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
-        with:
-          name: dotnet-build
-          path: .
-      - name: Run .NET Tests - ${{ matrix.test-type }}
-        uses: ./.github/actions/dotnet-run-tests
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-          project-path: ${{ matrix.project-path }}
-          test-results-name-prefix: ${{ matrix.test-type }}
-          test-filter-criteria: ${{ matrix.test-filter-criteria }}
-          no-build: 'true'
-
-  test_dotnet_integration:
-    name: Test .NET Integration
-    runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/dotnet/sdk:10.0
-    needs: [build_dotnet_solution, test_dotnet_unit, lint_api]
-    if: needs.build_dotnet_solution.outputs.build_successful == 'true'
-    timeout-minutes: 30
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - test-type: ApplicationIntegrationTests
-            project-path: "tests/BjjEire.Application.IntegrationTests/BjjEire.Application.IntegrationTests.csproj"
-            test-filter-criteria: "Category!=Ignore"
-          - test-type: ApiIntegrationTests
-            project-path: "tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj"
-            test-filter-criteria: "Category!=Ignore"
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Download build output
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
-        with:
-          name: dotnet-build
-          path: .
-      - name: Run .NET Tests - ${{ matrix.test-type }}
-        uses: ./.github/actions/dotnet-run-tests
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-          project-path: ${{ matrix.project-path }}
-          test-results-name-prefix: ${{ matrix.test-type }}
-          test-filter-criteria: ${{ matrix.test-filter-criteria }}
-          no-build: 'true'
+    permissions:
+      contents: read
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/dotnet-build.yml@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
+    with:
+      solution-path: BjjEire.sln
+      configuration: Release
+      container-image: mcr.microsoft.com/dotnet/sdk:10.0
+      run-format-check: true
+      format-include: ./src/
+      format-exclude: ./src/BjjEire.Aspire.AppHost/
+      test-projects: >-
+        [
+          {"name":"ApiUnitTests","project":"tests/BjjEire.Api.UnitTests/BjjEire.Api.UnitTests.csproj","filter":"Category!=Ignore"},
+          {"name":"DomainUnitTests","project":"tests/BjjEire.Domain.UnitTests/BjjEire.Domain.UnitTests.csproj","filter":"Category!=Ignore"},
+          {"name":"ApplicationUnitTests","project":"tests/BjjEire.Application.UnitTests/BjjEire.Application.UnitTests.csproj","filter":"Category!=Ignore"},
+          {"name":"InfrastructureUnitTests","project":"tests/BjjEire.Infrastructure.UnitTests/BjjEire.Infrastructure.UnitTests.csproj","filter":"Category!=Ignore"},
+          {"name":"SeederUnitTests","project":"tests/BjjEire.Seeder.UnitTests/BjjEire.Seeder.UnitTests.csproj","filter":"Category!=Ignore"},
+          {"name":"ApplicationIntegrationTests","project":"tests/BjjEire.Application.IntegrationTests/BjjEire.Application.IntegrationTests.csproj","filter":"Category!=Ignore"},
+          {"name":"ApiIntegrationTests","project":"tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj","filter":"Category!=Ignore"}
+        ]
 
   openapi_contract:
     name: OpenAPI Contract
@@ -284,15 +157,15 @@ jobs:
       image: mcr.microsoft.com/dotnet/sdk:10.0
       volumes:
         - /var/run/docker.sock:/var/run/docker.sock
-    needs: [build_dotnet_solution]
-    if: needs.build_dotnet_solution.outputs.build_successful == 'true'
+    needs: [dotnet_build_test]
+    if: needs.dotnet_build_test.result == 'success'
     timeout-minutes: 15
     steps:
       - name: Checkout PR
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-dotnet
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-dotnet-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
       - name: Download build output (current)
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
@@ -369,7 +242,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-node
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
@@ -410,7 +283,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-node
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
@@ -439,7 +312,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-node
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
@@ -478,7 +351,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-node
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@35b8adf98e540ec8fe68ee0762b16bce8194ca32  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
@@ -517,11 +390,10 @@ jobs:
   publish_reports:
     name: Publish Test Reports
     runs-on: ubuntu-latest
-    needs: [test_dotnet_integration, test_dotnet_unit]
+    needs: [dotnet_build_test]
     if: |
       always() &&
-      (needs.test_dotnet_integration.result == 'success' || needs.test_dotnet_integration.result == 'failure') &&
-      (needs.test_dotnet_unit.result == 'success' || needs.test_dotnet_unit.result == 'failure')
+      (needs.dotnet_build_test.result == 'success' || needs.dotnet_build_test.result == 'failure')
     permissions:
       contents: read
       checks: write
@@ -541,10 +413,7 @@ jobs:
       - dependency_review
       - secret_scan
       - sast
-      - lint_api
-      - build_dotnet_solution
-      - test_dotnet_unit
-      - test_dotnet_integration
+      - dotnet_build_test
       - openapi_contract
       - check_openapi_breaking
       - check_frontend_api_compat
