@@ -24,25 +24,12 @@ permissions:
 jobs:
   lint_workflows:
     name: Lint Workflows
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions:
       contents: read
       checks: write
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Run actionlint
-        uses: reviewdog/action-actionlint@6fb7acc99f4a1008869fa8a0f09cfca740837d9d  # v1.72.0
-        with:
-          fail_level: error
-          reporter: github-check
-      - name: Zizmor (Actions security scan)
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pipx run zizmor==1.26.1 --format plain .github/workflows/
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/lint-workflows.yml@main
+    with:
+      zizmor-enforce: false
 
   detect-changes:
     name: Detect Changed Paths
@@ -131,7 +118,7 @@ jobs:
     if: needs.detect-changes.outputs.api == 'true'
     permissions:
       contents: read
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/dotnet-build.yml@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/dotnet-build.yml@main
     with:
       solution-path: BjjEire.sln
       configuration: Release
@@ -139,16 +126,15 @@ jobs:
       run-format-check: true
       format-include: ./src/
       format-exclude: ./src/BjjEire.Aspire.AppHost/
-      test-projects: >-
-        [
-          {"name":"ApiUnitTests","project":"tests/BjjEire.Api.UnitTests/BjjEire.Api.UnitTests.csproj","filter":"Category!=Ignore"},
-          {"name":"DomainUnitTests","project":"tests/BjjEire.Domain.UnitTests/BjjEire.Domain.UnitTests.csproj","filter":"Category!=Ignore"},
-          {"name":"ApplicationUnitTests","project":"tests/BjjEire.Application.UnitTests/BjjEire.Application.UnitTests.csproj","filter":"Category!=Ignore"},
-          {"name":"InfrastructureUnitTests","project":"tests/BjjEire.Infrastructure.UnitTests/BjjEire.Infrastructure.UnitTests.csproj","filter":"Category!=Ignore"},
-          {"name":"SeederUnitTests","project":"tests/BjjEire.Seeder.UnitTests/BjjEire.Seeder.UnitTests.csproj","filter":"Category!=Ignore"},
-          {"name":"ApplicationIntegrationTests","project":"tests/BjjEire.Application.IntegrationTests/BjjEire.Application.IntegrationTests.csproj","filter":"Category!=Ignore"},
-          {"name":"ApiIntegrationTests","project":"tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj","filter":"Category!=Ignore"}
-        ]
+      test-filter: "Category!=Ignore"
+      test-projects: |
+        tests/BjjEire.Api.UnitTests/BjjEire.Api.UnitTests.csproj
+        tests/BjjEire.Domain.UnitTests/BjjEire.Domain.UnitTests.csproj
+        tests/BjjEire.Application.UnitTests/BjjEire.Application.UnitTests.csproj
+        tests/BjjEire.Infrastructure.UnitTests/BjjEire.Infrastructure.UnitTests.csproj
+        tests/BjjEire.Seeder.UnitTests/BjjEire.Seeder.UnitTests.csproj
+        tests/BjjEire.Application.IntegrationTests/BjjEire.Application.IntegrationTests.csproj
+        tests/BjjEire.Api.IntegrationTests/BjjEire.Api.IntegrationTests.csproj
 
   openapi_contract:
     name: OpenAPI Contract
