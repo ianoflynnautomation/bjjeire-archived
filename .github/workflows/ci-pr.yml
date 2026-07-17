@@ -118,8 +118,10 @@ jobs:
     if: needs.detect-changes.outputs.api == 'true'
     permissions:
       contents: read
+      checks: write
     uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/dotnet-build.yml@main
     with:
+      publish-test-report: true
       solution-path: BjjEire.sln
       configuration: Release
       container-image: mcr.microsoft.com/dotnet/sdk:10.0
@@ -204,7 +206,8 @@ jobs:
           name: openapi-v1-json
           path: artifacts/openapi
       - name: Compare against last published contract
-        uses: ./.github/actions/openapi-breaking-gate
+        # TODO: pin to a commit SHA once the ci-templates push lands.
+        uses: ianoflynnautomation/bjjeire-ci-templates/actions/openapi-breaking-gate@main
         with:
           current-spec: artifacts/openapi/openapi-v1.json
           image: ghcr.io/${{ github.repository_owner }}/bjjeire-openapi-contract
@@ -373,22 +376,6 @@ jobs:
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
 
-  publish_reports:
-    name: Publish Test Reports
-    runs-on: ubuntu-latest
-    needs: [dotnet_build_test]
-    if: |
-      always() &&
-      (needs.dotnet_build_test.result == 'success' || needs.dotnet_build_test.result == 'failure')
-    permissions:
-      contents: read
-      checks: write
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/publish_reports
-
   pr_complete:
     name: PR Checks Complete
     runs-on: ubuntu-latest
@@ -407,7 +394,6 @@ jobs:
       - frontend_checks
       - test_frontend_integration
       - test_frontend_browser
-      - publish_reports
     steps:
       - name: Verify all required checks succeeded or were intentionally skipped
         shell: bash

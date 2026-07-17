@@ -217,7 +217,7 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "::notice title=GHCR targets::openapi=${openapi} pact=${pact}"
       - name: Gate — block publish on breaking changes
-        uses: ./.github/actions/openapi-breaking-gate
+        uses: ianoflynnautomation/bjjeire-ci-templates/actions/openapi-breaking-gate@main
         with:
           current-spec: ${{ env.OPENAPI_ARTIFACT_PATH }}
           image: ghcr.io/${{ github.repository_owner }}/bjjeire-openapi-contract

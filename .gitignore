@@ -158,6 +158,7 @@ allure*
 # Vitest browser test output
 **/__screenshots__/
 **/__traces__/
+**/.vitest-attachments/
 
 
 CLAUDE.local.md
