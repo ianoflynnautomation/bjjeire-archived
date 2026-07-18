@@ -1,0 +1,50 @@
+name: 'Detect Changed Paths'
+description: 'Single source of truth for the path filters that gate api/frontend jobs. Requires the repo to be checked out first (paths-filter diffs against the default branch on push events).'
+
+outputs:
+  api:
+    description: 'true when API source, tests, solution, or build props changed — gates build + test jobs.'
+    value: ${{ steps.filter.outputs.api }}
+  api_image:
+    description: 'true when API source changed excluding tests — gates image rebuilds (test-only changes never rebuild images).'
+    value: ${{ steps.filter.outputs.api_image }}
+  frontend:
+    description: 'true when the React app changed.'
+    value: ${{ steps.filter.outputs.frontend }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: filter
+      uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706  # v4.0.2
+      with:
+        filters: |
+          api:
+            - 'src/BjjEire*/**'
+            - 'tests/**'
+            - '*.sln'
+            - 'Directory.*.props'
+          api_image:
+            - 'src/BjjEire*/**'
+            - '*.sln'
+            - 'Directory.*.props'
+          frontend:
+            - 'src/bjjeire-app/**'
+
+    - name: Summarize detected changes
+      shell: bash
+      env:
+        API_CHANGED: ${{ steps.filter.outputs.api }}
+        API_IMAGE_CHANGED: ${{ steps.filter.outputs.api_image }}
+        FRONTEND_CHANGED: ${{ steps.filter.outputs.frontend }}
+      run: |
+        {
+          echo "### Detected changes"
+          echo ""
+          echo "| Layer | Changed |"
+          echo "| --- | --- |"
+          echo "| api | ${API_CHANGED} |"
+          echo "| api_image | ${API_IMAGE_CHANGED} |"
+          echo "| frontend | ${FRONTEND_CHANGED} |"
+        } >> "$GITHUB_STEP_SUMMARY"
+        echo "::notice title=Path filter::api=${API_CHANGED} api_image=${API_IMAGE_CHANGED} frontend=${FRONTEND_CHANGED}"

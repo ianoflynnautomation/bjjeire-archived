@@ -156,7 +156,7 @@ jobs:
       security-events: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
     with:
       image-name: bjjeire-api
       dockerfile: ./src/BjjEire.Api/Dockerfile
@@ -182,7 +182,7 @@ jobs:
       security-events: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
     with:
       image-name: bjjeire-seeder
       dockerfile: ./src/BjjEire.Seeder/Dockerfile
@@ -208,7 +208,7 @@ jobs:
       security-events: write
     needs: release-please
     if: needs.release-please.outputs.frontend_released == 'true'
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
     with:
       image-name: bjjeire-frontend
       dockerfile: ./src/bjjeire-app/Dockerfile

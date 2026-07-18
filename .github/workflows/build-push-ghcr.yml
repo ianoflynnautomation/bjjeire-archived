@@ -49,29 +49,16 @@ jobs:
   detect-changes:
     name: Detect Changed Paths
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
-      api: ${{ steps.filter.outputs.api }}
-      frontend: ${{ steps.filter.outputs.frontend }}
+      api: ${{ steps.changes.outputs.api_image }}
+      frontend: ${{ steps.changes.outputs.frontend }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - id: filter
-        uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706  # v4.0.2
-        with:
-          filters: |
-            api:
-              - 'src/BjjEire*/**'
-              - 'Directory.*.props'
-              - '*.sln'
-            frontend:
-              - 'src/bjjeire-app/**'
-      - name: Summarize detected changes
-        shell: bash
-        env:
-          API_CHANGED: ${{ steps.filter.outputs.api }}
-          FRONTEND_CHANGED: ${{ steps.filter.outputs.frontend }}
-        run: echo "::notice title=Path filter::api=${API_CHANGED} frontend=${FRONTEND_CHANGED}"
+      - id: changes
+        uses: ./.github/actions/detect-changes
 
   build-push-api:
     name: Build & Push API Image
@@ -83,7 +70,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
     with:
       image-name: bjjeire-api
       dockerfile: ./src/BjjEire.Api/Dockerfile
@@ -110,7 +97,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@4e6366c59f44ec71a5155b030b81274242fd7e66  # main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
     with:
       image-name: bjjeire-frontend
       dockerfile: ./src/bjjeire-app/Dockerfile
