@@ -119,7 +119,7 @@ jobs:
     permissions:
       contents: read
       checks: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/dotnet-build.yml@main
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/dotnet-build-test.yml@main
     with:
       publish-test-report: true
       solution-path: BjjEire.sln
@@ -206,7 +206,6 @@ jobs:
           name: openapi-v1-json
           path: artifacts/openapi
       - name: Compare against last published contract
-        # TODO: pin to a commit SHA once the ci-templates push lands.
         uses: ianoflynnautomation/bjjeire-ci-templates/actions/openapi-breaking-gate@main
         with:
           current-spec: artifacts/openapi/openapi-v1.json
