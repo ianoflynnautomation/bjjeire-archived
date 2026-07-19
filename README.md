@@ -4,7 +4,7 @@
 
 Development has moved to a new repository:
 
-👉 **[Repository Name](https://github.com/ianoflynnautomation/bjjeire)**
+👉 **[bjjeire](https://github.com/ianoflynnautomation/bjjeire)**
 
 ### What You Should Do
 - Clone or fork the new repository for the latest version and future contributions.
