@@ -30,10 +30,10 @@ on:
     outputs:
       api_image_digest:
         description: "Digest (sha256:...) of the pushed API image, if built."
-        value: ${{ jobs.build-push-api.outputs.image_digest }}
+        value: ${{ jobs.build-push-api.outputs.image-digest }}
       frontend_image_digest:
         description: "Digest (sha256:...) of the pushed frontend image, if built."
-        value: ${{ jobs.build-push-frontend.outputs.image_digest }}
+        value: ${{ jobs.build-push-frontend.outputs.image-digest }}
   workflow_dispatch:
     inputs:
       push_images:
@@ -42,11 +42,6 @@ on:
         type: boolean
         default: true
 
-env:
-  REGISTRY: ghcr.io
-  API_IMAGE: ghcr.io/${{ github.repository_owner }}/bjjeire-api
-  FRONTEND_IMAGE: ghcr.io/${{ github.repository_owner }}/bjjeire-frontend
-
 permissions:
   contents: read
 
@@ -54,33 +49,19 @@ jobs:
   detect-changes:
     name: Detect Changed Paths
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
-      api: ${{ steps.filter.outputs.api }}
-      frontend: ${{ steps.filter.outputs.frontend }}
+      api: ${{ steps.changes.outputs.api_image }}
+      frontend: ${{ steps.changes.outputs.frontend }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - id: filter
-        uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706  # v4.0.2
-        with:
-          filters: |
-            api:
-              - 'src/BjjEire*/**'
-              - 'Directory.*.props'
-              - '*.sln'
-            frontend:
-              - 'src/bjjeire-app/**'
-      - name: Summarize detected changes
-        shell: bash
-        env:
-          API_CHANGED: ${{ steps.filter.outputs.api }}
-          FRONTEND_CHANGED: ${{ steps.filter.outputs.frontend }}
-        run: echo "::notice title=Path filter::api=${API_CHANGED} frontend=${FRONTEND_CHANGED}"
+      - id: changes
+        uses: ./.github/actions/detect-changes
 
   build-push-api:
     name: Build & Push API Image
-    runs-on: ubuntu-latest
     needs: detect-changes
     if: needs.detect-changes.outputs.api == 'true' || startsWith(github.ref, 'refs/tags/')
     permissions:
@@ -88,42 +69,26 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    outputs:
-      image_digest: ${{ steps.build.outputs.digest }}
-      image_tag: ${{ steps.build.outputs.tag }}
-    env:
-      SHOULD_PUSH: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Build & push API image
-        id: build
-        uses: ./.github/actions/docker-build-push-ghcr
-        with:
-          component: api
-          image: ${{ env.API_IMAGE }}
-          dockerfile: ./src/BjjEire.Api/Dockerfile
-          cache_scope: api-${{ github.ref_name }}
-          push: ${{ env.SHOULD_PUSH }}
-          sign: ${{ env.SHOULD_PUSH }}
-          attest: ${{ env.SHOULD_PUSH }}
-          tags: |
-            type=sha,format=short
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-          labels: |
-            org.opencontainers.image.title=bjjeire-api
-            org.opencontainers.image.description=BjjEire Clean Architecture .NET 10 API
-            org.opencontainers.image.vendor=BjjEire
-            org.opencontainers.image.licenses=MIT
-            org.opencontainers.image.url=https://bjjeire.com
+      security-events: write
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
+    with:
+      image-name: bjjeire-api
+      dockerfile: ./src/BjjEire.Api/Dockerfile
+      push: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
+      tags: |
+        type=sha,format=short
+        type=semver,pattern={{version}}
+        type=semver,pattern={{major}}.{{minor}}
+        type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+      labels: |
+        org.opencontainers.image.title=bjjeire-api
+        org.opencontainers.image.description=BjjEire Clean Architecture .NET 10 API
+        org.opencontainers.image.vendor=BjjEire
+        org.opencontainers.image.licenses=MIT
+        org.opencontainers.image.url=https://bjjeire.com
 
   build-push-frontend:
     name: Build & Push Frontend Image
-    runs-on: ubuntu-latest
     needs: detect-changes
     if: needs.detect-changes.outputs.frontend == 'true' || startsWith(github.ref, 'refs/tags/')
     permissions:
@@ -131,140 +96,31 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    outputs:
-      image_digest: ${{ steps.build.outputs.digest }}
-      image_tag: ${{ steps.build.outputs.tag }}
-    env:
-      SHOULD_PUSH: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Build & push frontend image
-        id: build
-        uses: ./.github/actions/docker-build-push-ghcr
-        with:
-          component: frontend
-          image: ${{ env.FRONTEND_IMAGE }}
-          dockerfile: ./src/bjjeire-app/Dockerfile
-          cache_scope: frontend-${{ github.ref_name }}
-          push: ${{ env.SHOULD_PUSH }}
-          sign: ${{ env.SHOULD_PUSH }}
-          attest: ${{ env.SHOULD_PUSH }}
-          tags: |
-            type=sha,format=short
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-          labels: |
-            org.opencontainers.image.title=bjjeire-frontend
-            org.opencontainers.image.description=BjjEire React 19 + Vite + nginx frontend
-            org.opencontainers.image.vendor=BjjEire
-            org.opencontainers.image.licenses=MIT
-            org.opencontainers.image.url=https://bjjeire.com
-          build_args: |
-            VITE_APP_MSAL_CLIENT_ID=${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
-            VITE_APP_MSAL_AUTHORITY=${{ secrets.VITE_APP_MSAL_AUTHORITY }}
-            VITE_APP_MSAL_API_SCOPE=${{ secrets.VITE_APP_MSAL_API_SCOPE }}
-            VITE_APP_CF_BEACON_TOKEN=${{ secrets.VITE_APP_CF_BEACON_TOKEN }}
-            VITE_APP_APP_URL=${{ secrets.VITE_APP_URL }}
-            VITE_APP_CONTACT_EMAIL=${{ secrets.VITE_APP_CONTACT_EMAIL }}
-            VITE_APP_SOCIAL_INSTAGRAM_URL=${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
-            VITE_APP_SOCIAL_FACEBOOK_URL=${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
-            VITE_APP_GITHUB_URL=${{ secrets.VITE_APP_GITHUB_URL }}
-
-  scan-images:
-    name: Scan ${{ matrix.component }} Image (Trivy)
-    runs-on: ubuntu-latest
-    needs: [build-push-api, build-push-frontend]
-    permissions:
-      contents: read
-      packages: read
       security-events: write
-    if: |
-      always() &&
-      inputs.push_images &&
-      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) &&
-      (needs.build-push-api.result == 'success' || needs.build-push-frontend.result == 'success')
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - component: api
-            image: ghcr.io/${{ github.repository_owner }}/bjjeire-api
-          - component: frontend
-            image: ghcr.io/${{ github.repository_owner }}/bjjeire-frontend
-    steps:
-      - name: Resolve image reference
-        id: ref
-        shell: bash
-        env:
-          COMPONENT: ${{ matrix.component }}
-          IMAGE: ${{ matrix.image }}
-          TAG: ${{ matrix.component == 'api' && needs.build-push-api.outputs.image_tag || needs.build-push-frontend.outputs.image_tag }}
-        run: |
-          if [ -z "$TAG" ]; then
-            echo "::warning title=Trivy scan skipped::No tag available for ${COMPONENT} (upstream build skipped or failed)"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "image_ref=${IMAGE}:${TAG}" >> "$GITHUB_OUTPUT"
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Trivy scan target::${IMAGE}:${TAG}"
-          fi
-
-      - name: Login to ghcr.io
-        if: steps.ref.outputs.skip != 'true'
-        uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0  # v4.4.0
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Warm Docker daemon (surface push/registry errors before scan)
-        if: steps.ref.outputs.skip != 'true'
-        shell: bash
-        env:
-          IMAGE_REF: ${{ steps.ref.outputs.image_ref }} 
-        run: |
-          for i in 1 2 3; do
-            if docker pull "$IMAGE_REF"; then
-              exit 0
-            fi
-            echo "::warning::Pull attempt $i for $IMAGE_REF failed; retrying in 5s"
-            sleep 5
-          done
-          echo "::error title=Trivy::Image not pullable from registry: $IMAGE_REF"
-          exit 1
-
-      - name: Run Trivy vulnerability scanner
-        if: steps.ref.outputs.skip != 'true'
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
-        with:
-          image-ref: ${{ steps.ref.outputs.image_ref }}
-          format: sarif
-          output: trivy-${{ matrix.component }}.sarif
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: 0
-
-      - name: Upload Trivy SARIF to GitHub code scanning
-        if: steps.ref.outputs.skip != 'true'
-        uses: github/codeql-action/upload-sarif@54f647b7e1bb85c95cddabcd46b0c578ec92bc1a  # v4.36.3
-        with:
-          sarif_file: trivy-${{ matrix.component }}.sarif
-          category: trivy-${{ matrix.component }}
-
-      - name: Write scan summary
-        if: always() && steps.ref.outputs.skip != 'true'
-        shell: bash
-        env:
-          COMPONENT: ${{ matrix.component }}
-          IMAGE_REF: ${{ steps.ref.outputs.image_ref }}
-        run: |
-          {
-            echo "### Trivy scan — ${COMPONENT}"
-            echo ""
-            echo "- Image: \`${IMAGE_REF}\`"
-            echo "- Findings uploaded to **Security → Code scanning → trivy-${COMPONENT}**"
-          } >> "$GITHUB_STEP_SUMMARY"
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
+    with:
+      image-name: bjjeire-frontend
+      dockerfile: ./src/bjjeire-app/Dockerfile
+      push: ${{ inputs.push_images && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
+      tags: |
+        type=sha,format=short
+        type=semver,pattern={{version}}
+        type=semver,pattern={{major}}.{{minor}}
+        type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+      labels: |
+        org.opencontainers.image.title=bjjeire-frontend
+        org.opencontainers.image.description=BjjEire React 19 + Vite + nginx frontend
+        org.opencontainers.image.vendor=BjjEire
+        org.opencontainers.image.licenses=MIT
+        org.opencontainers.image.url=https://bjjeire.com
+    secrets:
+      SECRET_BUILD_ARGS: |
+        VITE_APP_MSAL_CLIENT_ID=${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
+        VITE_APP_MSAL_AUTHORITY=${{ secrets.VITE_APP_MSAL_AUTHORITY }}
+        VITE_APP_MSAL_API_SCOPE=${{ secrets.VITE_APP_MSAL_API_SCOPE }}
+        VITE_APP_CF_BEACON_TOKEN=${{ secrets.VITE_APP_CF_BEACON_TOKEN }}
+        VITE_APP_APP_URL=${{ secrets.VITE_APP_URL }}
+        VITE_APP_CONTACT_EMAIL=${{ secrets.VITE_APP_CONTACT_EMAIL }}
+        VITE_APP_SOCIAL_INSTAGRAM_URL=${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
+        VITE_APP_SOCIAL_FACEBOOK_URL=${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
+        VITE_APP_GITHUB_URL=${{ secrets.VITE_APP_GITHUB_URL }}

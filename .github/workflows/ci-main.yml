@@ -27,38 +27,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      api: ${{ steps.filter.outputs.api }}
-      frontend: ${{ steps.filter.outputs.frontend }}
+      api: ${{ steps.changes.outputs.api }}
+      frontend: ${{ steps.changes.outputs.frontend }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - id: filter
-        uses: dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706  # v4.0.2
-        with:
-          filters: |
-            api:
-              - 'src/BjjEire*/**'
-              - 'tests/**'
-              - '*.sln'
-              - 'Directory.*.props'
-            frontend:
-              - 'src/bjjeire-app/**'
-      - name: Summarize detected changes
-        shell: bash
-        env:
-          API_CHANGED: ${{ steps.filter.outputs.api }}
-          FRONTEND_CHANGED: ${{ steps.filter.outputs.frontend }}
-        run: |
-          {
-            echo "### Detected changes"
-            echo ""
-            echo "| Layer | Changed |"
-            echo "| --- | --- |"
-            echo "| api | ${API_CHANGED} |"
-            echo "| frontend | ${FRONTEND_CHANGED} |"
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice title=Path filter::api=${API_CHANGED} frontend=${FRONTEND_CHANGED}"
+      - id: changes
+        uses: ./.github/actions/detect-changes
 
   smoke_tests:
     name: Acceptance Tests (Docker Compose)
@@ -72,7 +48,7 @@ jobs:
       pages: write
       checks: write
       pull-requests: write
-    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@main # main
+    uses: ianoflynnautomation/bjjeire-tests/.github/workflows/playwright-docker.yml@main
     with:
       compose_files: |
           docker-compose.yml
@@ -85,8 +61,25 @@ jobs:
       api_base_url: http://localhost:5003
       test_repo: ianoflynnautomation/bjjeire-tests
       test_tags: "@acceptance"
-      playwright_projects: '["api","chromium-desktop","firefox-desktop","webkit-desktop","chromium-wide","snapshots","a11y","mobile-iphone","mobile-galaxy"]'
-      project_shard_overrides: '{"api":3,"firefox-desktop":4,"webkit-desktop":3,"chromium-wide":3,"snapshots":1,"a11y":1,"mobile-iphone":1,"mobile-galaxy":1}'
+      playwright_projects: |
+        api
+        chromium-desktop
+        firefox-desktop
+        webkit-desktop
+        chromium-wide
+        snapshots
+        a11y
+        mobile-iphone
+        mobile-galaxy
+      project_shard_overrides: |
+        api=3
+        firefox-desktop=4
+        webkit-desktop=3
+        chromium-wide=3
+        snapshots=1
+        a11y=1
+        mobile-iphone=1
+        mobile-galaxy=1
       publish_report: true
       fail_on_flaky: false
 
@@ -104,7 +97,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-dotnet
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-dotnet-cached@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
       - name: Generate OpenAPI contract
         uses: ./.github/actions/generate-openapi-contract
         with:
@@ -135,7 +128,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-node
+      - uses: ianoflynnautomation/bjjeire-ci-templates/actions/setup-node-cached@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
         with:
           working-directory: ${{ env.REACT_APP_PATH }}
           install: 'true'
@@ -200,7 +193,7 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "::notice title=GHCR targets::openapi=${openapi} pact=${pact}"
       - name: Gate — block publish on breaking changes
-        uses: ./.github/actions/openapi-breaking-gate
+        uses: ianoflynnautomation/bjjeire-ci-templates/actions/openapi-breaking-gate@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
         with:
           current-spec: ${{ env.OPENAPI_ARTIFACT_PATH }}
           image: ghcr.io/${{ github.repository_owner }}/bjjeire-openapi-contract
@@ -314,28 +307,13 @@ jobs:
       - build_push
       # - acceptance_tests
     steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions/check-required-jobs
       - name: Verify all required main-branch jobs succeeded or were intentionally skipped
-        shell: bash
-        env:
-          NEEDS_JSON: ${{ toJson(needs) }}
-        run: |
-          echo "::group::needs context"
-          echo "$NEEDS_JSON" | jq .
-          echo "::endgroup::"
-          FAILED=$(echo "$NEEDS_JSON" | jq -r 'to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key')
-          {
-            echo "### Main delivery"
-            echo ""
-            echo "| Job | Result |"
-            echo "| --- | --- |"
-            echo "$NEEDS_JSON" | jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"'
-          } >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "$FAILED" ]; then
-            echo "::error title=Main delivery::One or more required jobs did not pass"
-            printf '%s\n' "$FAILED" | while IFS= read -r job; do
-              echo "  - ${job}"
-            done
-            exit 1
-          fi
-          echo "::notice title=Main delivery::All required jobs succeeded or were skipped"
+        uses: ./.github/actions/check-required-jobs
+        with:
+          needs-json: ${{ toJson(needs) }}
+          summary-title: Main delivery
 

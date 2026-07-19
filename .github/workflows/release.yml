@@ -11,11 +11,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  REGISTRY: ghcr.io
-  DOTNET_CONTAINER: "mcr.microsoft.com/dotnet/sdk:10.0"
-  NODE_CONTAINER: "node:26-bookworm-slim"
-
 jobs:
   release-please:
     name: Release Please
@@ -153,111 +148,93 @@ jobs:
 
   build-push-api-image:
     name: Build & Push API Image (Release)
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
       id-token: write
       attestations: write
+      security-events: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Build & push API image
-        uses: ./.github/actions/docker-build-push-ghcr
-        with:
-          component: api
-          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-api
-          dockerfile: ./src/BjjEire.Api/Dockerfile
-          cache_scope: api-main
-          tags: |
-            type=raw,value=v${{ needs.release-please.outputs.api_version }}
-            type=raw,value=latest
-          labels: |
-            org.opencontainers.image.title=bjjeire-api
-            org.opencontainers.image.version=${{ needs.release-please.outputs.api_version }}
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-          build_args: |
-            APP_VERSION=${{ needs.release-please.outputs.api_version }}
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
+    with:
+      image-name: bjjeire-api
+      dockerfile: ./src/BjjEire.Api/Dockerfile
+      cache-scope: bjjeire-api-main
+      tags: |
+        type=raw,value=v${{ needs.release-please.outputs.api_version }}
+        type=raw,value=latest
+      labels: |
+        org.opencontainers.image.title=bjjeire-api
+        org.opencontainers.image.version=${{ needs.release-please.outputs.api_version }}
+        org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+        org.opencontainers.image.revision=${{ github.sha }}
+      build-args: |
+        APP_VERSION=${{ needs.release-please.outputs.api_version }}
 
   build-push-seeder-image:
     name: Build & Push Seeder Image (Release)
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
       id-token: write
       attestations: write
+      security-events: write
     needs: release-please
     if: needs.release-please.outputs.api_released == 'true'
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Build & push seeder image
-        uses: ./.github/actions/docker-build-push-ghcr
-        with:
-          component: seeder
-          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-seeder
-          dockerfile: ./src/BjjEire.Seeder/Dockerfile
-          cache_scope: seeder-main
-          tags: |
-            type=raw,value=v${{ needs.release-please.outputs.api_version }}
-            type=raw,value=latest
-          labels: |
-            org.opencontainers.image.title=bjjeire-seeder
-            org.opencontainers.image.version=${{ needs.release-please.outputs.api_version }}
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-          build_args: |
-            APP_VERSION=${{ needs.release-please.outputs.api_version }}
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
+    with:
+      image-name: bjjeire-seeder
+      dockerfile: ./src/BjjEire.Seeder/Dockerfile
+      cache-scope: bjjeire-seeder-main
+      tags: |
+        type=raw,value=v${{ needs.release-please.outputs.api_version }}
+        type=raw,value=latest
+      labels: |
+        org.opencontainers.image.title=bjjeire-seeder
+        org.opencontainers.image.version=${{ needs.release-please.outputs.api_version }}
+        org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+        org.opencontainers.image.revision=${{ github.sha }}
+      build-args: |
+        APP_VERSION=${{ needs.release-please.outputs.api_version }}
 
   build-push-frontend-image:
     name: Build & Push Frontend Image (Release)
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
       id-token: write
       attestations: write
+      security-events: write
     needs: release-please
     if: needs.release-please.outputs.frontend_released == 'true'
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Build & push frontend image
-        uses: ./.github/actions/docker-build-push-ghcr
-        with:
-          component: frontend
-          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/bjjeire-frontend
-          dockerfile: ./src/bjjeire-app/Dockerfile
-          cache_scope: frontend-main
-          tags: |
-            type=raw,value=v${{ needs.release-please.outputs.frontend_version }}
-            type=raw,value=latest
-          labels: |
-            org.opencontainers.image.title=bjjeire-frontend
-            org.opencontainers.image.version=${{ needs.release-please.outputs.frontend_version }}
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-          build_args: |
-            APP_VERSION=${{ needs.release-please.outputs.frontend_version }}
-            VITE_APP_MSAL_CLIENT_ID=${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
-            VITE_APP_MSAL_AUTHORITY=${{ secrets.VITE_APP_MSAL_AUTHORITY }}
-            VITE_APP_MSAL_API_SCOPE=${{ secrets.VITE_APP_MSAL_API_SCOPE }}
-            VITE_APP_CF_BEACON_TOKEN=${{ secrets.VITE_APP_CF_BEACON_TOKEN }}
-            VITE_APP_APP_URL=${{ secrets.VITE_APP_URL }}
-            VITE_APP_CONTACT_EMAIL=${{ secrets.VITE_APP_CONTACT_EMAIL }}
-            VITE_APP_SOCIAL_INSTAGRAM_URL=${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
-            VITE_APP_SOCIAL_FACEBOOK_URL=${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
-            VITE_APP_GITHUB_URL=${{ secrets.VITE_APP_GITHUB_URL }}
+    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/docker-build-push.yml@26e45d2ba093606c068491a8adfdcbcb768309e8  # main
+    with:
+      image-name: bjjeire-frontend
+      dockerfile: ./src/bjjeire-app/Dockerfile
+      cache-scope: bjjeire-frontend-main
+      tags: |
+        type=raw,value=v${{ needs.release-please.outputs.frontend_version }}
+        type=raw,value=latest
+      labels: |
+        org.opencontainers.image.title=bjjeire-frontend
+        org.opencontainers.image.version=${{ needs.release-please.outputs.frontend_version }}
+        org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+        org.opencontainers.image.revision=${{ github.sha }}
+      build-args: |
+        APP_VERSION=${{ needs.release-please.outputs.frontend_version }}
+    secrets:
+      # Public config baked into the SPA bundle — not credentials.
+      SECRET_BUILD_ARGS: |
+        VITE_APP_MSAL_CLIENT_ID=${{ secrets.VITE_APP_MSAL_CLIENT_ID }}
+        VITE_APP_MSAL_AUTHORITY=${{ secrets.VITE_APP_MSAL_AUTHORITY }}
+        VITE_APP_MSAL_API_SCOPE=${{ secrets.VITE_APP_MSAL_API_SCOPE }}
+        VITE_APP_CF_BEACON_TOKEN=${{ secrets.VITE_APP_CF_BEACON_TOKEN }}
+        VITE_APP_APP_URL=${{ secrets.VITE_APP_URL }}
+        VITE_APP_CONTACT_EMAIL=${{ secrets.VITE_APP_CONTACT_EMAIL }}
+        VITE_APP_SOCIAL_INSTAGRAM_URL=${{ secrets.VITE_APP_SOCIAL_INSTAGRAM_URL }}
+        VITE_APP_SOCIAL_FACEBOOK_URL=${{ secrets.VITE_APP_SOCIAL_FACEBOOK_URL }}
+        VITE_APP_GITHUB_URL=${{ secrets.VITE_APP_GITHUB_URL }}
 
   purge-cloudflare-cache:
     name: Purge Cloudflare CDN Cache

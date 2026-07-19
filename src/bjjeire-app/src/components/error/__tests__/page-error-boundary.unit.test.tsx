@@ -12,7 +12,6 @@ function Bomb({ shouldThrow }: { shouldThrow: boolean }): JSX.Element {
 }
 
 beforeEach(() => {
-  // React logs the caught error itself — keep test output clean
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
