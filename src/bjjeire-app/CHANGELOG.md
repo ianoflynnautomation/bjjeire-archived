@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.29](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.28...frontend-v0.1.29) (2026-07-19)
+
+
+### ### Features
+
+* implement ci templates ([#289](https://github.com/ianoflynnautomation/bjjeire/issues/289)) ([ea73820](https://github.com/ianoflynnautomation/bjjeire/commit/ea73820597160abd2147a6c87405138fc034d681))
+
 ## [0.1.28](https://github.com/ianoflynnautomation/bjjeire/compare/frontend-v0.1.27...frontend-v0.1.28) (2026-07-14)
 
 
