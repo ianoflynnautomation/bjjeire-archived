@@ -1,3 +1,20 @@
+## 📌 Archived Repository
+
+**This repository has been archived and is now read-only.**
+
+Development has moved to a new repository:
+
+👉 **[Repository Name](https://github.com/ianoflynnautomation/bjjeire)**
+
+### What You Should Do
+- Clone or fork the new repository for the latest version and future contributions.
+- This repository will remain available for historical reference.
+- Please update your bookmarks, documentation, and links to point to the new location.
+
+---
+
+*Last updated: July 19, 2026*
+
 
 # BJJ Éire
 
